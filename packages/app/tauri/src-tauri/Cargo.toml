@@ -27,6 +27,11 @@ tauri-plugin-dialog = "2"
 tauri-plugin-notification = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-deep-link = "2"
+# ONE shell per machine (2026-11-30 VPS incident): opening CoDM while it is already running started a
+# second shell whose daemon died on DATA_DIR_LOCKED and whose window hung waiting for it. A second
+# launch now hands its argv to the running shell, which shows its window, and exits. `deep-link`
+# routes a `codm://` opened while running to the SAME instance instead of a new one.
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 # PERSISTED SHELL LOG (2026-08-07 incident, part 2) — see src/lib.rs. Backs the `log` facade with a
 # real target for the first time in this shell: every `log::*` call was previously a no-op in a
 # packaged build.

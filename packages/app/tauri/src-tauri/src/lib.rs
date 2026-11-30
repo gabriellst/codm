@@ -35,6 +35,29 @@ mod system_preconditions;
 mod sidecars;
 mod updater;
 
+/// What a second launch turns into (`tauri_plugin_single_instance`): the RUNNING shell's `main`
+/// window, back in front. When that window was closed while the shell lived on (seen on the VPS,
+/// 2026-11-30: the process kept serving with no window), it is rebuilt from the same `main` entry of
+/// tauri.conf.json the first launch used — the person who clicked the icon gets a window either way.
+fn reveal_main_window(app: &tauri::AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
+        return;
+    }
+    let Some(config) = app.config().app.windows.iter().find(|window| window.label == "main") else {
+        log::warn!("[single-instance] second launch, but no `main` window in the config to rebuild");
+        return;
+    };
+    match tauri::WebviewWindowBuilder::from_config(app, config).and_then(|builder| builder.build()) {
+        Ok(window) => {
+            let _ = window.set_focus();
+        }
+        Err(error) => log::warn!("[single-instance] could not rebuild the main window: {error}"),
+    }
+}
+
 /// Cap for `shell.log` before `tauri_plugin_log::RotationStrategy::KeepOne` rotates it — same
 /// order of magnitude as the sidecar/crash rotation budgets (`sidecar_log::KEEP`, `crash::KEEP`),
 /// bounded so a noisy run cannot grow the data dir without limit.
@@ -79,6 +102,13 @@ pub fn run() {
                 .rotation_strategy(RotationStrategy::KeepOne)
                 .build(),
         )
+        // ONE SHELL PER MACHINE (2026-11-30 VPS incident) — registered right after the logger and
+        // before every plugin with side effects (updater, deep-link, autostart): a second launch must
+        // exit before it spawns sidecars that would only die on DATA_DIR_LOCKED and leave a window
+        // hanging. The running shell is handed the launch instead and brings its window back.
+        .plugin(tauri_plugin_single_instance::init(|app, _argv, _cwd| {
+            reveal_main_window(app);
+        }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
