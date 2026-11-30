@@ -65,6 +65,14 @@ export const RetryScheduledSchema = z.object({
 })
 export const SupervisorReviewSchema = z.object({ reason: z.enum(SuspicionReason), verdict: z.enum(SupervisorVerdict) })
 
+/** Where a viewer opens the artifact (fase 6): a signed proxy URL (expires) or a LINK's own URL. Optional:
+ *  rows stored before it, and daemons that never send it, stay valid. */
+export const ArtifactAccessSchema = z.object({
+	url: z.url({ protocol: /^https?$/ }).max(2048),
+	/** Absent for LINK (the URL is not ours to expire). */
+	expiresAt: z.iso.datetime().optional(),
+})
+
 const at = z.string()
 /** Stable per item — the source row (event, entry, queue item, artifact, stop), so a list key never shifts. */
 const id = z.string()
@@ -123,6 +131,11 @@ export const IssueTimelineItemSchema = z.discriminatedUnion('kind', [
 		artifactId: z.uuid(),
 		artifactKind: z.enum(ArtifactKind),
 		name: z.string(),
+		/**
+		 * How the cloud panel opens it (spec 2026-11-30 §4) — the whole object or nothing, like the `ask`.
+		 * Optional: the cloud keeps rows stored before it, and daemons that never send it stay valid.
+		 */
+		access: ArtifactAccessSchema.optional(),
 	}),
 	z.object({
 		kind: z.literal(IssueTimelineItemKind.STOP_RAISED),

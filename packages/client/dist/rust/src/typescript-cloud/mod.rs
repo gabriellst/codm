@@ -3810,6 +3810,25 @@ pub mod types {
     ///              "name"
     ///            ],
     ///            "properties": {
+    ///              "access": {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "url"
+    ///                ],
+    ///                "properties": {
+    ///                  "expiresAt": {
+    ///                    "type": "string",
+    ///                    "format": "date-time",
+    ///                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///                  },
+    ///                  "url": {
+    ///                    "type": "string",
+    ///                    "format": "uri",
+    ///                    "maxLength": 2048
+    ///                  }
+    ///                },
+    ///                "additionalProperties": false
+    ///              },
     ///              "artifactId": {
     ///                "type": "string",
     ///                "format": "uuid",
@@ -4993,6 +5012,25 @@ pub mod types {
     ///        "name"
     ///      ],
     ///      "properties": {
+    ///        "access": {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "url"
+    ///          ],
+    ///          "properties": {
+    ///            "expiresAt": {
+    ///              "type": "string",
+    ///              "format": "date-time",
+    ///              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///            },
+    ///            "url": {
+    ///              "type": "string",
+    ///              "format": "uri",
+    ///              "maxLength": 2048
+    ///            }
+    ///          },
+    ///          "additionalProperties": false
+    ///        },
     ///        "artifactId": {
     ///          "type": "string",
     ///          "format": "uuid",
@@ -5519,6 +5557,8 @@ pub mod types {
         },
         #[serde(rename = "ARTIFACT")]
         Artifact {
+            #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+            access: ::std::option::Option<GetPanelIssueResponseTimelineItemAccess>,
             #[serde(rename = "artifactId")]
             artifact_id: ::uuid::Uuid,
             #[serde(rename = "artifactKind")]
@@ -5634,6 +5674,49 @@ pub mod types {
     }
     impl ::std::convert::From<&Self> for GetPanelIssueResponseTimelineItem {
         fn from(value: &GetPanelIssueResponseTimelineItem) -> Self {
+            value.clone()
+        }
+    }
+    ///`GetPanelIssueResponseTimelineItemAccess`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "url"
+    ///  ],
+    ///  "properties": {
+    ///    "expiresAt": {
+    ///      "type": "string",
+    ///      "format": "date-time",
+    ///      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///    },
+    ///    "url": {
+    ///      "type": "string",
+    ///      "format": "uri",
+    ///      "maxLength": 2048
+    ///    }
+    ///  },
+    ///  "additionalProperties": false
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct GetPanelIssueResponseTimelineItemAccess {
+        #[serde(
+            rename = "expiresAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub url: ::std::string::String,
+    }
+    impl ::std::convert::From<&GetPanelIssueResponseTimelineItemAccess>
+    for GetPanelIssueResponseTimelineItemAccess {
+        fn from(value: &GetPanelIssueResponseTimelineItemAccess) -> Self {
             value.clone()
         }
     }
@@ -7636,6 +7719,24 @@ pub mod types {
     ///                    "name"
     ///                  ],
     ///                  "properties": {
+    ///                    "access": {
+    ///                      "type": "object",
+    ///                      "required": [
+    ///                        "url"
+    ///                      ],
+    ///                      "properties": {
+    ///                        "expiresAt": {
+    ///                          "type": "string",
+    ///                          "format": "date-time",
+    ///                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///                        },
+    ///                        "url": {
+    ///                          "type": "string",
+    ///                          "format": "uri",
+    ///                          "maxLength": 2048
+    ///                        }
+    ///                      }
+    ///                    },
     ///                    "artifactId": {
     ///                      "type": "string",
     ///                      "format": "uuid",
@@ -8481,6 +8582,24 @@ pub mod types {
     ///              "name"
     ///            ],
     ///            "properties": {
+    ///              "access": {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "url"
+    ///                ],
+    ///                "properties": {
+    ///                  "expiresAt": {
+    ///                    "type": "string",
+    ///                    "format": "date-time",
+    ///                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///                  },
+    ///                  "url": {
+    ///                    "type": "string",
+    ///                    "format": "uri",
+    ///                    "maxLength": 2048
+    ///                  }
+    ///                }
+    ///              },
     ///              "artifactId": {
     ///                "type": "string",
     ///                "format": "uuid",
@@ -9230,6 +9349,24 @@ pub mod types {
     ///        "name"
     ///      ],
     ///      "properties": {
+    ///        "access": {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "url"
+    ///          ],
+    ///          "properties": {
+    ///            "expiresAt": {
+    ///              "type": "string",
+    ///              "format": "date-time",
+    ///              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///            },
+    ///            "url": {
+    ///              "type": "string",
+    ///              "format": "uri",
+    ///              "maxLength": 2048
+    ///            }
+    ///          }
+    ///        },
     ///        "artifactId": {
     ///          "type": "string",
     ///          "format": "uuid",
@@ -9741,6 +9878,8 @@ pub mod types {
         },
         #[serde(rename = "ARTIFACT")]
         Artifact {
+            #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+            access: ::std::option::Option<SyncPanelBodyIssuesItemTimelineItemAccess>,
             #[serde(rename = "artifactId")]
             artifact_id: ::uuid::Uuid,
             #[serde(rename = "artifactKind")]
@@ -9856,6 +9995,47 @@ pub mod types {
     }
     impl ::std::convert::From<&Self> for SyncPanelBodyIssuesItemTimelineItem {
         fn from(value: &SyncPanelBodyIssuesItemTimelineItem) -> Self {
+            value.clone()
+        }
+    }
+    ///`SyncPanelBodyIssuesItemTimelineItemAccess`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "url"
+    ///  ],
+    ///  "properties": {
+    ///    "expiresAt": {
+    ///      "type": "string",
+    ///      "format": "date-time",
+    ///      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///    },
+    ///    "url": {
+    ///      "type": "string",
+    ///      "format": "uri",
+    ///      "maxLength": 2048
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct SyncPanelBodyIssuesItemTimelineItemAccess {
+        #[serde(
+            rename = "expiresAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub url: ::std::string::String,
+    }
+    impl ::std::convert::From<&SyncPanelBodyIssuesItemTimelineItemAccess>
+    for SyncPanelBodyIssuesItemTimelineItemAccess {
+        fn from(value: &SyncPanelBodyIssuesItemTimelineItemAccess) -> Self {
             value.clone()
         }
     }

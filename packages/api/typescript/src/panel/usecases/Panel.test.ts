@@ -187,6 +187,46 @@ describe('panel — sync, public reads, rotation', () => {
 		expect(card?.openAsks).toEqual([])
 	})
 
+	// Spec 2026-11-30 §4/§8: the access rides the sync and is read back — a field the schema did not declare would be
+	// stripped in silence on the way in and on the re-parse of the read, so the panel would never see the link.
+	it('fase 6 — an ARTIFACT synced with its access is stored and read back; one without it still reads', async () => {
+		const withAccess: IssueTimelineItem = {
+			kind: IssueTimelineItemKind.ARTIFACT,
+			id: 'art-1',
+			at: '2026-11-13T10:01:00.000Z',
+			artifactId: '019e4d24-6524-7041-9e1c-8108180cde41',
+			artifactKind: ArtifactKind.IMAGE,
+			name: 'tela.png',
+			access: {
+				url: 'https://a-b.trycloudflare.com/a/019e4d24-6524-7041-9e1c-8108180cde41?exp=1764590400&sig=abc',
+				expiresAt: '2026-11-14T10:00:00.000Z',
+			},
+		}
+		const link: IssueTimelineItem = {
+			kind: IssueTimelineItemKind.ARTIFACT,
+			id: 'art-2',
+			at: '2026-11-13T10:02:00.000Z',
+			artifactId: '019e4d24-6524-7041-9e1c-8108180cde42',
+			artifactKind: ArtifactKind.LINK,
+			name: 'Prévia',
+			access: { url: 'https://preview.example.com/pr/12' },
+		}
+		const without: IssueTimelineItem = {
+			kind: IssueTimelineItemKind.ARTIFACT,
+			id: 'art-3',
+			at: '2026-11-13T10:03:00.000Z',
+			artifactId: '019e4d24-6524-7041-9e1c-8108180cde43',
+			artifactKind: ArtifactKind.FILE,
+			name: 'fix.diff',
+		}
+		const timeline = [TURN, withAccess, link, without]
+		await sync(OWNER, [{ threadId: GROUP, name: 'A' }], [issue({ timeline })])
+		const token = await tokenOf(OWNER, GROUP)
+		const detail = await testBed.resolve(GetPanelIssue).execute({ token, issueId: ISSUE })
+		expect(detail.timeline).toEqual(timeline)
+		expect((await testBed.resolve(GetPanelBoard).execute({ token })).issues[0]?.artifactCount).toBe(3)
+	})
+
 	it('a late retry never overwrites a newer snapshot', async () => {
 		await sync(OWNER, [{ threadId: GROUP, name: 'A' }], [issue({ lifeState: IssueLifeState.DONE, updatedAt: '2026-11-13T11:00:00.000Z' })])
 		await sync(
