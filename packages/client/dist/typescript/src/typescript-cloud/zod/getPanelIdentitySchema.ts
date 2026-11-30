@@ -10,7 +10,7 @@ export const getPanelIdentityPathParamsSchema = z.object({
     })
 
 /**
- * @description Who this device is on a group\'s panel, from its device cookie (public)
+ * @description Who this device is on a group\'s panel, from its person or device cookie (public)
  */
 export const getPanelIdentity200Schema = z.object({
     "member": z.optional(z.object({

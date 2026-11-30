@@ -1751,9 +1751,10 @@ type VerifyPanelCodeJSONBody struct {
 type SyncPanelRosterJSONBody struct {
 	Groups []struct {
 		Members []struct {
-			CanRelease bool   `json:"canRelease"`
-			MemberId   string `json:"memberId"`
-			Name       string `json:"name"`
+			CanRelease bool    `json:"canRelease"`
+			MemberId   string  `json:"memberId"`
+			Name       string  `json:"name"`
+			PersonId   *string `json:"personId,omitempty"`
 		} `json:"members"`
 		OpenStops *[]struct {
 			Ask         *SyncPanelRosterJSONBody_Groups_OpenStops_Ask `json:"ask,omitempty"`
@@ -4211,6 +4212,9 @@ type ClientInterface interface {
 	// ForgetPanelDevice request
 	ForgetPanelDevice(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListPanelGroups request
+	ListPanelGroups(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RequestPanelCodeWithBody request with any body
 	RequestPanelCodeWithBody(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -4491,6 +4495,18 @@ func (c *Client) GetPanelBoard(ctx context.Context, token string, reqEditors ...
 
 func (c *Client) ForgetPanelDevice(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewForgetPanelDeviceRequest(c.Server, token)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListPanelGroups(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListPanelGroupsRequest(c.Server, token)
 	if err != nil {
 		return nil, err
 	}
@@ -5280,6 +5296,40 @@ func NewForgetPanelDeviceRequest(server string, token string) (*http.Request, er
 	return req, nil
 }
 
+// NewListPanelGroupsRequest generates requests for ListPanelGroups
+func NewListPanelGroupsRequest(server string, token string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "token", token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/panel/g/%s/groups", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRequestPanelCodeRequest calls the generic RequestPanelCode builder with application/json body
 func NewRequestPanelCodeRequest(server string, token string, body RequestPanelCodeJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -5898,6 +5948,9 @@ type ClientWithResponsesInterface interface {
 	// ForgetPanelDeviceWithResponse request
 	ForgetPanelDeviceWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*ForgetPanelDeviceResponse, error)
 
+	// ListPanelGroupsWithResponse request
+	ListPanelGroupsWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*ListPanelGroupsResponse, error)
+
 	// RequestPanelCodeWithBodyWithResponse request with any body
 	RequestPanelCodeWithBodyWithResponse(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RequestPanelCodeResponse, error)
 
@@ -6469,6 +6522,42 @@ func (r ForgetPanelDeviceResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ForgetPanelDeviceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListPanelGroupsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		Groups []struct {
+			Current bool   `json:"current"`
+			Name    string `json:"name"`
+			Token   string `json:"token"`
+		} `json:"groups"`
+	}
+}
+
+// Status returns HTTPResponse.Status
+func (r ListPanelGroupsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListPanelGroupsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListPanelGroupsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -7113,6 +7202,15 @@ func (c *ClientWithResponses) ForgetPanelDeviceWithResponse(ctx context.Context,
 	return ParseForgetPanelDeviceResponse(rsp)
 }
 
+// ListPanelGroupsWithResponse request returning *ListPanelGroupsResponse
+func (c *ClientWithResponses) ListPanelGroupsWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*ListPanelGroupsResponse, error) {
+	rsp, err := c.ListPanelGroups(ctx, token, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListPanelGroupsResponse(rsp)
+}
+
 // RequestPanelCodeWithBodyWithResponse request with arbitrary body returning *RequestPanelCodeResponse
 func (c *ClientWithResponses) RequestPanelCodeWithBodyWithResponse(ctx context.Context, token string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RequestPanelCodeResponse, error) {
 	rsp, err := c.RequestPanelCodeWithBody(ctx, token, contentType, body, reqEditors...)
@@ -7723,6 +7821,38 @@ func ParseForgetPanelDeviceResponse(rsp *http.Response) (*ForgetPanelDeviceRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListPanelGroupsResponse parses an HTTP response from a ListPanelGroupsWithResponse call
+func ParseListPanelGroupsResponse(rsp *http.Response) (*ListPanelGroupsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListPanelGroupsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			Groups []struct {
+				Current bool   `json:"current"`
+				Name    string `json:"name"`
+				Token   string `json:"token"`
+			} `json:"groups"`
+		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

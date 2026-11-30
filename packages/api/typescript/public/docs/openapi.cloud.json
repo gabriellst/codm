@@ -1626,6 +1626,12 @@
                               },
                               "canRelease": {
                                 "type": "boolean"
+                              },
+                              "personId": {
+                                "type": "string",
+                                "minLength": 16,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z0-9_-]+$"
                               }
                             },
                             "required": [
@@ -3274,6 +3280,67 @@
         }
       }
     },
+    "/panel/g/{token}/groups": {
+      "get": {
+        "tags": [
+          "panel"
+        ],
+        "description": "The groups this device's person is on, from its person or device cookie (public)",
+        "operationId": "ListPanelGroups",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "kq3pE1aV0m9xT2yR8wB5nC7dF4gH6jL1sZ0uQ3iO9eA"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The groups this device's person is on, from its person or device cookie (public)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "token": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "current": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "token",
+                          "name",
+                          "current"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "groups"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/g/{token}/identify": {
       "post": {
         "tags": [
@@ -3432,7 +3499,7 @@
         "tags": [
           "panel"
         ],
-        "description": "Who this device is on a group's panel, from its device cookie (public)",
+        "description": "Who this device is on a group's panel, from its person or device cookie (public)",
         "operationId": "GetPanelIdentity",
         "parameters": [
           {
@@ -3447,7 +3514,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Who this device is on a group's panel, from its device cookie (public)",
+            "description": "Who this device is on a group's panel, from its person or device cookie (public)",
             "content": {
               "application/json": {
                 "schema": {

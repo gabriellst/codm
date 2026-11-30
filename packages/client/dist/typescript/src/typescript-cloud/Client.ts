@@ -14,6 +14,7 @@ import {
 	getPanelIssue,
 	getSession,
 	health,
+	listPanelGroups,
 	listPanelMembers,
 	panelAsset,
 	panelPage,
@@ -97,6 +98,10 @@ export class TypescriptCloudClient {
 
 	health(...args: Parameters<typeof health>): ReturnType<typeof health> {
 		return (health as (...a: any[]) => ReturnType<typeof health>)(...args.slice(0, -1), { baseURL: this.config.baseUrl, client: this.config.fetch, ...(args.at(-1) as object | undefined) })
+	}
+
+	listPanelGroups(...args: Parameters<typeof listPanelGroups>): ReturnType<typeof listPanelGroups> {
+		return (listPanelGroups as (...a: any[]) => ReturnType<typeof listPanelGroups>)(...args.slice(0, -1), { baseURL: this.config.baseUrl, client: this.config.fetch, ...(args.at(-1) as object | undefined) })
 	}
 
 	listPanelMembers(...args: Parameters<typeof listPanelMembers>): ReturnType<typeof listPanelMembers> {

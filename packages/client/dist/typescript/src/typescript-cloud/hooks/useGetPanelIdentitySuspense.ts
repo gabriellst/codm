@@ -27,7 +27,7 @@ export function getPanelIdentitySuspenseQueryOptions(token: GetPanelIdentityPath
 }
 
 /**
- * @description Who this device is on a group's panel, from its device cookie (public)
+ * @description Who this device is on a group's panel, from its person or device cookie (public)
  * {@link /panel/g/:token/me}
  */
 export function useGetPanelIdentitySuspense<TData = GetPanelIdentityQueryResponse, TQueryKey extends QueryKey = GetPanelIdentitySuspenseQueryKey>(token: GetPanelIdentityPathParams["token"], options: 
