@@ -54899,6 +54899,3205 @@
               ]
             }
           ]
+        },
+        {
+          "type": "frame",
+          "id": "t3s5Ip",
+          "name": "Proposta / Painel — Pendências e loops",
+          "layout": "vertical",
+          "gap": 30,
+          "children": [
+            {
+              "type": "frame",
+              "id": "prL4y",
+              "name": "Heading",
+              "layout": "vertical",
+              "gap": 5,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "lcC6s",
+                  "name": "Title",
+                  "fill": "$foreground",
+                  "content": "Painel — Pendências no topo e loops ativos",
+                  "fontFamily": "$font-sans",
+                  "fontSize": 30,
+                  "fontWeight": "800",
+                  "letterSpacing": -0.7
+                },
+                {
+                  "type": "text",
+                  "id": "r65Z9A",
+                  "name": "Subtitle",
+                  "fill": "#4f5a46",
+                  "content": "N8: ao entrar na tarefa, o que espera resposta aparece fixo no topo da conversa (alternativas A/B, ⭐ recomendada, prazo ou 🔒 bloqueada). N9: os loops agendados do grupo aparecem no quadro, com cadência, próxima execução e estado.",
+                  "fontFamily": "$font-mono",
+                  "fontSize": 13,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lsgxL",
+              "name": "Screens",
+              "gap": 56,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "mUpgp",
+                  "name": "Screen — N8 · Tarefa com pendências no topo (tela larga)",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PVD0t",
+                      "name": "Canvas Caption",
+                      "fill": "$canvas-label",
+                      "content": "N8 · Tarefa na tela larga — o que espera resposta fica FIXO no topo da conversa (A/B uma por linha, ⭐ recomendada com prazo, 🔒 quando não há recomendada); Voltar no canto superior direito",
+                      "fontFamily": "$font-mono",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "I07dhR",
+                      "name": "Browser",
+                      "clip": true,
+                      "width": 1280,
+                      "height": 844,
+                      "fill": "$bg",
+                      "cornerRadius": [
+                        24,
+                        24,
+                        24,
+                        8
+                      ],
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "Kvaz0",
+                          "name": "Browser Bar",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$card",
+                          "gap": 16,
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "WWBUb",
+                              "name": "Traffic Lights",
+                              "width": 120,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "IAfpE",
+                                  "name": "Light",
+                                  "fill": "#FF5F57",
+                                  "width": 12,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "wamoB",
+                                  "name": "Light",
+                                  "fill": "#FEBC2E",
+                                  "width": 12,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "jQ1XZ",
+                                  "name": "Light",
+                                  "fill": "#28C840",
+                                  "width": 12,
+                                  "height": 12
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "n5DJX",
+                              "name": "URL Wrap",
+                              "width": "fill_container",
+                              "justifyContent": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "C43pL",
+                                  "name": "URL",
+                                  "width": 440,
+                                  "height": 28,
+                                  "fill": "$bg",
+                                  "cornerRadius": [
+                                    11,
+                                    11,
+                                    11,
+                                    4
+                                  ],
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "apkdC",
+                                      "name": "Lock",
+                                      "width": 11,
+                                      "height": 11,
+                                      "icon": "lock",
+                                      "library": "lucide",
+                                      "fill": "$caption-foreground"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "vF0cr",
+                                      "name": "Text",
+                                      "fill": "$muted-foreground",
+                                      "content": "codm.app/panel/g/••••••#APP-12",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11.5,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Zjq49",
+                              "name": "Spacer",
+                              "width": 120,
+                              "height": 1
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "cGYgg",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "KsAjT",
+                              "name": "Task List",
+                              "width": 330,
+                              "height": "fill_container",
+                              "fill": "$sidebar",
+                              "stroke": "$sidebar-border",
+                              "strokeWidth": {
+                                "right": 1
+                              },
+                              "layout": "vertical",
+                              "gap": 12,
+                              "padding": [
+                                18,
+                                16
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "SsW1U",
+                                  "name": "Group Row",
+                                  "width": "fill_container",
+                                  "gap": 10,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "Os0KX",
+                                      "name": "Group Avatar",
+                                      "width": 36,
+                                      "height": 36,
+                                      "fill": "$accent",
+                                      "cornerRadius": 18,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "laAWz",
+                                          "name": "Initials",
+                                          "fill": "$secondary-foreground",
+                                          "content": "AL",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "kPV8d",
+                                      "name": "Group Name",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 1,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "m5ZILw",
+                                          "name": "Name",
+                                          "fill": "$foreground",
+                                          "content": "Aurora Labs",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 16,
+                                          "fontWeight": "800"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "hkBgK",
+                                          "name": "Sub",
+                                          "fill": "$caption-foreground",
+                                          "content": "Você · Ana · pode liberar",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lRWbl",
+                                  "name": "Health",
+                                  "width": "fill_container",
+                                  "fill": "$bg",
+                                  "cornerRadius": [
+                                    11,
+                                    11,
+                                    11,
+                                    4
+                                  ],
+                                  "gap": 8,
+                                  "padding": [
+                                    8,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "LHP4h",
+                                      "name": "Dot",
+                                      "fill": "$primary",
+                                      "width": 6,
+                                      "height": 6
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "JJqeP",
+                                      "name": "Text",
+                                      "fill": "$muted-foreground",
+                                      "textGrowth": "fixed-width",
+                                      "width": "fill_container",
+                                      "content": "agora · cota ok · vagas 3/4 · 1 na fila",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "IC8nW",
+                                  "type": "ref",
+                                  "ref": "c3IFgg",
+                                  "name": "Tarefa / APP-12",
+                                  "width": "fill_container",
+                                  "stroke": "$foreground",
+                                  "strokeWidth": 1.5,
+                                  "descendants": {
+                                    "gDT7K": {
+                                      "content": "APP-12"
+                                    },
+                                    "jkLAk": {
+                                      "fill": "$foreground"
+                                    },
+                                    "jkLAk/OyFlr": {
+                                      "fill": "$success-bright"
+                                    },
+                                    "jkLAk/y6Atm": {
+                                      "fill": "#ffffff",
+                                      "content": "Precisa de você"
+                                    },
+                                    "J5rbMM": {
+                                      "content": "Botão de cupom some no iPhone SE"
+                                    },
+                                    "mx7hu": {
+                                      "fill": "$foreground",
+                                      "icon": "message-circle-question-mark"
+                                    },
+                                    "CgSHw": {
+                                      "fill": "$foreground",
+                                      "content": "D1 · publico agora ou no fim do dia?",
+                                      "fontWeight": "600"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "K3gQ6",
+                                  "type": "ref",
+                                  "ref": "c3IFgg",
+                                  "name": "Tarefa / APP-14",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "gDT7K": {
+                                      "content": "APP-14"
+                                    },
+                                    "jkLAk": {
+                                      "fill": "$muted"
+                                    },
+                                    "jkLAk/OyFlr": {
+                                      "fill": "$primary"
+                                    },
+                                    "jkLAk/y6Atm": {
+                                      "fill": "$foreground",
+                                      "content": "Fazendo"
+                                    },
+                                    "J5rbMM": {
+                                      "content": "Página de frete grátis acima de R$ 199"
+                                    },
+                                    "mx7hu": {
+                                      "icon": "paperclip"
+                                    },
+                                    "CgSHw": {
+                                      "content": "2 artefatos"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "DFMt0",
+                                  "type": "ref",
+                                  "ref": "c3IFgg",
+                                  "name": "Tarefa / APP-15",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "gDT7K": {
+                                      "content": "APP-15"
+                                    },
+                                    "jkLAk": {
+                                      "fill": "$muted"
+                                    },
+                                    "jkLAk/OyFlr": {
+                                      "fill": "$status-paused"
+                                    },
+                                    "jkLAk/y6Atm": {
+                                      "fill": "$foreground",
+                                      "content": "Esperando"
+                                    },
+                                    "J5rbMM": {
+                                      "content": "Relatório semanal de vendas"
+                                    },
+                                    "mx7hu": {
+                                      "icon": "clock-3"
+                                    },
+                                    "CgSHw": {
+                                      "content": "volta às 14:00"
+                                    }
+                                  }
+                                },
+                                {
+                                  "id": "AdA8C",
+                                  "type": "ref",
+                                  "ref": "c3IFgg",
+                                  "name": "Tarefa / APP-11",
+                                  "width": "fill_container",
+                                  "descendants": {
+                                    "gDT7K": {
+                                      "content": "APP-11"
+                                    },
+                                    "jkLAk": {
+                                      "fill": "$attention-surface"
+                                    },
+                                    "jkLAk/OyFlr": {
+                                      "fill": "$status-attention"
+                                    },
+                                    "jkLAk/y6Atm": {
+                                      "fill": "$attention-foreground",
+                                      "content": "Parada"
+                                    },
+                                    "J5rbMM": {
+                                      "content": "Integração Pix — sandbox fora do ar"
+                                    },
+                                    "mx7hu": {
+                                      "fill": "$attention-foreground",
+                                      "icon": "triangle-alert"
+                                    },
+                                    "CgSHw": {
+                                      "fill": "$attention-foreground",
+                                      "content": "escalada pelo supervisor"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "O6rV1",
+                              "name": "Task",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "gap": 14,
+                              "padding": [
+                                20,
+                                28
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "QKy4c",
+                                  "name": "Task Header",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "TZSob",
+                                      "name": "Identity",
+                                      "width": "fill_container",
+                                      "layout": "vertical",
+                                      "gap": 5,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "bIUwu",
+                                          "name": "Key Row",
+                                          "gap": 10,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "ZERPk",
+                                              "name": "Key",
+                                              "fill": "$foreground",
+                                              "content": "APP-12",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 17,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "ZGt9b",
+                                              "name": "Title",
+                                              "fill": "$foreground",
+                                              "content": "Botão de cupom some no iPhone SE",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 17,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "EtzvK",
+                                          "name": "Status Row",
+                                          "gap": 10,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "id": "L6EqSI",
+                                              "type": "ref",
+                                              "ref": "iAULp",
+                                              "name": "Pill / Precisa de você",
+                                              "fill": "$foreground",
+                                              "descendants": {
+                                                "OyFlr": {
+                                                  "fill": "$success-bright"
+                                                },
+                                                "y6Atm": {
+                                                  "fill": "#ffffff",
+                                                  "content": "Precisa de você"
+                                                }
+                                              }
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "cicvf",
+                                              "name": "Meta",
+                                              "fill": "$caption-foreground",
+                                              "content": "pedida por Ana Ribeiro · 10:02 · 1 decisão aberta",
+                                              "fontFamily": "$font-mono",
+                                              "fontSize": 11.5,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "rwpyV",
+                                      "name": "Actions",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "X6ZiU",
+                                          "name": "Button / Pausar",
+                                          "height": 36,
+                                          "cornerRadius": [
+                                            16,
+                                            16,
+                                            16,
+                                            5
+                                          ],
+                                          "stroke": "$fg-20",
+                                          "strokeWidth": 1,
+                                          "strokeAlignment": "inner",
+                                          "gap": 7,
+                                          "padding": [
+                                            0,
+                                            14
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "fRCHY",
+                                              "name": "Glyph",
+                                              "width": 15,
+                                              "height": 15,
+                                              "icon": "pause",
+                                              "library": "lucide",
+                                              "fill": "$fg-60"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "FnPtM",
+                                              "name": "Label",
+                                              "fill": "$fg-60",
+                                              "content": "Pausar",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "RsQP6",
+                                          "name": "Button / Voltar",
+                                          "height": 36,
+                                          "cornerRadius": [
+                                            16,
+                                            16,
+                                            16,
+                                            5
+                                          ],
+                                          "stroke": "$fg-20",
+                                          "strokeWidth": 1,
+                                          "strokeAlignment": "inner",
+                                          "gap": 7,
+                                          "padding": [
+                                            0,
+                                            14
+                                          ],
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "BilVI",
+                                              "name": "Glyph",
+                                              "width": 15,
+                                              "height": 15,
+                                              "icon": "chevron-left",
+                                              "library": "lucide",
+                                              "fill": "$fg-60"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "I7zamA",
+                                              "name": "Label",
+                                              "fill": "$fg-60",
+                                              "content": "Voltar",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13,
+                                              "fontWeight": "700"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "p9EjN",
+                                  "name": "Pendências",
+                                  "width": "fill_container",
+                                  "fill": "$attention-surface",
+                                  "cornerRadius": [
+                                    20,
+                                    20,
+                                    20,
+                                    7
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 10,
+                                  "padding": 14,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "UzlX3",
+                                      "name": "Pendências / Head",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "X8Hxb",
+                                          "name": "Glyph",
+                                          "width": 14,
+                                          "height": 14,
+                                          "icon": "pin",
+                                          "library": "lucide",
+                                          "fill": "$attention-foreground"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "WSclK",
+                                          "name": "Title",
+                                          "fill": "$attention-foreground",
+                                          "content": "Esperando resposta (2)",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "hvjpS",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "dq2yk",
+                                          "name": "Hint",
+                                          "fill": "$attention-foreground",
+                                          "content": "responda aqui ou no grupo citando",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "dJI3a",
+                                      "name": "Pendência / Decisão",
+                                      "width": "fill_container",
+                                      "fill": "$foreground",
+                                      "cornerRadius": [
+                                        20,
+                                        20,
+                                        20,
+                                        7
+                                      ],
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "padding": 16,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "izQ8A",
+                                          "name": "Head",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "qJN9J",
+                                              "name": "Kind",
+                                              "fill": "$success-bright",
+                                              "content": "❓ Decisão",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "im6R8",
+                                              "name": "Spacer",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "HO9ES",
+                                              "name": "Age",
+                                              "fill": "$on-dark-muted",
+                                              "content": "há 8 min",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11.5,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "oi5nZ",
+                                          "name": "Question",
+                                          "fill": "#ffffff",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "A prévia está pronta. Publico o ajuste do cupom agora ou espero o fim do dia?",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 15,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "DFDvD",
+                                          "name": "Options",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 6,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "L7Xtc7",
+                                              "name": "Option A",
+                                              "width": "fill_container",
+                                              "height": 38,
+                                              "fill": "$primary",
+                                              "cornerRadius": [
+                                                16,
+                                                16,
+                                                16,
+                                                5
+                                              ],
+                                              "gap": 10,
+                                              "padding": [
+                                                0,
+                                                14
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "S5Dpr",
+                                                  "name": "Letter",
+                                                  "fill": "$primary-foreground",
+                                                  "content": "A)",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 13,
+                                                  "fontWeight": "700"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "K9L1hS",
+                                                  "name": "Label",
+                                                  "fill": "$primary-foreground",
+                                                  "content": "Publicar agora",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "600"
+                                                },
+                                                {
+                                                  "type": "frame",
+                                                  "id": "L6SJD",
+                                                  "name": "Spacer",
+                                                  "width": "fill_container",
+                                                  "height": 1
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "EswT5",
+                                                  "name": "Recommended",
+                                                  "fill": "$primary-foreground",
+                                                  "content": "⭐ recomendada",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "xDGOs",
+                                              "name": "Option B",
+                                              "width": "fill_container",
+                                              "height": 38,
+                                              "fill": "#00000000",
+                                              "cornerRadius": [
+                                                16,
+                                                16,
+                                                16,
+                                                5
+                                              ],
+                                              "stroke": "$fg-inverse-20",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "gap": 10,
+                                              "padding": [
+                                                0,
+                                                14
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "T0Z3On",
+                                                  "name": "Letter",
+                                                  "fill": "#ffffff",
+                                                  "content": "B)",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 13,
+                                                  "fontWeight": "700"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "C4suEK",
+                                                  "name": "Label",
+                                                  "fill": "#ffffff",
+                                                  "content": "Esperar o fim do dia",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "600"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "q1GGZu",
+                                          "name": "Note",
+                                          "fill": "$on-dark-muted",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Sem resposta em 2 h, sigo com A · quem decide: Ana",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "tpwnC",
+                                      "name": "Pendência / Bloqueada",
+                                      "width": "fill_container",
+                                      "fill": "$foreground",
+                                      "cornerRadius": [
+                                        20,
+                                        20,
+                                        20,
+                                        7
+                                      ],
+                                      "layout": "vertical",
+                                      "gap": 10,
+                                      "padding": 16,
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "bkhq9",
+                                          "name": "Head",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "oPTZ2",
+                                              "name": "Kind",
+                                              "fill": "#ffb4a2",
+                                              "content": "🔒 Bloqueada",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "r4JbX",
+                                              "name": "Spacer",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "DyREE",
+                                              "name": "Age",
+                                              "fill": "$on-dark-muted",
+                                              "content": "há 3 h",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 11.5,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "NANJm",
+                                          "name": "Question",
+                                          "fill": "#ffffff",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Para testar no iPhone SE preciso do login da conta de teste no navegador do agente.",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 15,
+                                          "fontWeight": "600"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "ESvPJ",
+                                          "name": "Options",
+                                          "width": "fill_container",
+                                          "layout": "vertical",
+                                          "gap": 6,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "X5j27",
+                                              "name": "Option A",
+                                              "width": "fill_container",
+                                              "height": 38,
+                                              "fill": "#00000000",
+                                              "cornerRadius": [
+                                                16,
+                                                16,
+                                                16,
+                                                5
+                                              ],
+                                              "stroke": "$fg-inverse-20",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "gap": 10,
+                                              "padding": [
+                                                0,
+                                                14
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "j7kTq",
+                                                  "name": "Letter",
+                                                  "fill": "#ffffff",
+                                                  "content": "A)",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 13,
+                                                  "fontWeight": "700"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "CDuQW",
+                                                  "name": "Label",
+                                                  "fill": "#ffffff",
+                                                  "content": "Já loguei",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "600"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "teIWZ",
+                                              "name": "Option B",
+                                              "width": "fill_container",
+                                              "height": 38,
+                                              "fill": "#00000000",
+                                              "cornerRadius": [
+                                                16,
+                                                16,
+                                                16,
+                                                5
+                                              ],
+                                              "stroke": "$fg-inverse-20",
+                                              "strokeWidth": 1,
+                                              "strokeAlignment": "inner",
+                                              "gap": 10,
+                                              "padding": [
+                                                0,
+                                                14
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "RMVee",
+                                                  "name": "Letter",
+                                                  "fill": "#ffffff",
+                                                  "content": "B)",
+                                                  "fontFamily": "$font-mono",
+                                                  "fontSize": 13,
+                                                  "fontWeight": "700"
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "BuSMF",
+                                                  "name": "Label",
+                                                  "fill": "#ffffff",
+                                                  "content": "Deixa para depois",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 14,
+                                                  "fontWeight": "600"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "euZo5",
+                                          "name": "Note",
+                                          "fill": "#ffb4a2",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Parada até alguém responder · lembrete no grupo a cada 4 h",
+                                          "lineHeight": 1.4,
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "MVf6E",
+                                  "name": "Transcript",
+                                  "clip": true,
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 12,
+                                  "justifyContent": "end",
+                                  "children": [
+                                    {
+                                      "id": "q3MDv",
+                                      "type": "ref",
+                                      "ref": "aVxsx",
+                                      "name": "Evento / criada",
+                                      "descendants": {
+                                        "TwuPO": {
+                                          "content": "tarefa criada a partir da mensagem de Ana · roteada por regra"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "uax6i",
+                                      "type": "ref",
+                                      "ref": "QAXvX",
+                                      "name": "Pessoa / Ana",
+                                      "descendants": {
+                                        "bmOZr": {
+                                          "enabled": false
+                                        },
+                                        "Ed2Ga": {
+                                          "content": "No grupo"
+                                        },
+                                        "QQ6dF": {
+                                          "content": "o botão de cupom some no iPhone SE 🙁"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "lleu0",
+                                      "type": "ref",
+                                      "ref": "p4ukFa",
+                                      "name": "Agente / prévia",
+                                      "descendants": {
+                                        "LRitO": {
+                                          "content": "Prévia no ar. Testei no SE, no 15 e no desktop — o checkout do desktop não mudou."
+                                        },
+                                        "OpBML": {
+                                          "content": "10:31"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "JCDgB",
+                                      "type": "ref",
+                                      "ref": "g1WZy9",
+                                      "name": "Artefato / prévia"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "id": "i79w6X",
+                                  "type": "ref",
+                                  "ref": "UrvbL",
+                                  "name": "Compositor",
+                                  "width": "fill_container"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "UnFu9",
+                              "name": "Side Panel",
+                              "width": 300,
+                              "height": "fill_container",
+                              "layout": "vertical",
+                              "gap": 20,
+                              "padding": [
+                                20,
+                                24,
+                                20,
+                                0
+                              ],
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "hhTug",
+                                  "name": "Artefatos",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "uEfO9",
+                                      "name": "Section Label",
+                                      "width": "fill_container",
+                                      "stroke": "$border",
+                                      "strokeWidth": {
+                                        "bottom": 1
+                                      },
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        0,
+                                        8,
+                                        0
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "cqyrJ",
+                                          "name": "Text",
+                                          "fill": "$foreground",
+                                          "content": "Artefatos · 3",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "L2L0Aj",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "pT830",
+                                      "name": "Grid Row",
+                                      "width": "fill_container",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "id": "JiH4Y",
+                                          "type": "ref",
+                                          "ref": "PA8HH",
+                                          "name": "Tile / prévia",
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "XeNe2": {
+                                              "height": 76,
+                                              "fill": "$accent"
+                                            },
+                                            "uKNEN": {
+                                              "fill": "$secondary-foreground",
+                                              "icon": "link"
+                                            },
+                                            "GyJHz": {
+                                              "content": "Prévia — fix/cupom-se"
+                                            },
+                                            "uFxgI": {
+                                              "content": "Link"
+                                            },
+                                            "iXTzt": {
+                                              "content": "10:31"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "id": "djTgR",
+                                          "type": "ref",
+                                          "ref": "PA8HH",
+                                          "name": "Tile / print",
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "XeNe2": {
+                                              "height": 76,
+                                              "fill": "$card"
+                                            },
+                                            "uKNEN": {
+                                              "fill": "$muted-foreground",
+                                              "icon": "image"
+                                            },
+                                            "GyJHz": {
+                                              "content": "cupom-iphone-se.png"
+                                            },
+                                            "uFxgI": {
+                                              "content": "Imagem"
+                                            },
+                                            "iXTzt": {
+                                              "content": "10:28"
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "aw1yy",
+                                      "name": "Grid Row",
+                                      "width": "fill_container",
+                                      "gap": 10,
+                                      "children": [
+                                        {
+                                          "id": "DiTmd",
+                                          "type": "ref",
+                                          "ref": "PA8HH",
+                                          "name": "Tile / diff",
+                                          "width": "fill_container",
+                                          "descendants": {
+                                            "XeNe2": {
+                                              "height": 76,
+                                              "fill": "$card"
+                                            },
+                                            "uKNEN": {
+                                              "fill": "$muted-foreground",
+                                              "icon": "file-diff"
+                                            },
+                                            "GyJHz": {
+                                              "content": "fix-cupom-se.diff"
+                                            },
+                                            "uFxgI": {
+                                              "content": "Arquivo"
+                                            },
+                                            "iXTzt": {
+                                              "content": "10:30"
+                                            }
+                                          }
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "kHbkp",
+                                          "name": "Empty Slot",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "B1nQx",
+                                  "name": "Detalhes",
+                                  "width": "fill_container",
+                                  "layout": "vertical",
+                                  "gap": 10,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "v9P5T",
+                                      "name": "Section Label",
+                                      "width": "fill_container",
+                                      "stroke": "$border",
+                                      "strokeWidth": {
+                                        "bottom": 1
+                                      },
+                                      "gap": 8,
+                                      "padding": [
+                                        0,
+                                        0,
+                                        8,
+                                        0
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "A6981",
+                                          "name": "Text",
+                                          "fill": "$foreground",
+                                          "content": "Detalhes",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 13.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "hQj9A",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Yakz8",
+                                      "name": "Row / Pedida por",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "nGjN5",
+                                          "name": "Key",
+                                          "fill": "$muted-foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": 88,
+                                          "content": "Pedida por",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "PvvkB",
+                                          "name": "Value",
+                                          "fill": "$foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "No grupo",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "WUBEf",
+                                      "name": "Row / Agente",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "E3zSQ",
+                                          "name": "Key",
+                                          "fill": "$muted-foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": 88,
+                                          "content": "Agente",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "s3eWNU",
+                                          "name": "Value",
+                                          "fill": "$foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "Claude Code",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "JpRzY",
+                                      "name": "Row / Lote",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "EXIYK",
+                                          "name": "Key",
+                                          "fill": "$muted-foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": 88,
+                                          "content": "Lote",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "w9V40v",
+                                          "name": "Value",
+                                          "fill": "$foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "L-31 · item 2",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "ts3HO",
+                                      "name": "Row / Atualizada",
+                                      "width": "fill_container",
+                                      "gap": 8,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "pXmJO",
+                                          "name": "Key",
+                                          "fill": "$muted-foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": 88,
+                                          "content": "Atualizada",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "normal"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "YzN2U",
+                                          "name": "Value",
+                                          "fill": "$foreground",
+                                          "textGrowth": "fixed-width",
+                                          "width": "fill_container",
+                                          "content": "há 1 min",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SiYY4",
+                  "name": "Screen — N9 · Quadro com loops ativos (tela larga)",
+                  "layout": "vertical",
+                  "gap": 12,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "UkxHm",
+                      "name": "Canvas Caption",
+                      "fill": "$canvas-label",
+                      "content": "N9 · Quadro na tela larga — os loops agendados do grupo aparecem acima do kanban: o que roda, quando, a próxima execução e se está ativo ou pausado",
+                      "fontFamily": "$font-mono",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Y2cuNo",
+                      "name": "Browser",
+                      "clip": true,
+                      "width": 1440,
+                      "height": 900,
+                      "fill": "$bg",
+                      "cornerRadius": [
+                        24,
+                        24,
+                        24,
+                        8
+                      ],
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "strokeAlignment": "inner",
+                      "layout": "vertical",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "OzuYB",
+                          "name": "Browser Bar",
+                          "width": "fill_container",
+                          "height": 44,
+                          "fill": "$card",
+                          "gap": 16,
+                          "padding": [
+                            0,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "HN7ke",
+                              "name": "Traffic Lights",
+                              "width": 120,
+                              "gap": 8,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "ellipse",
+                                  "id": "zWxF9",
+                                  "name": "Light",
+                                  "fill": "#FF5F57",
+                                  "width": 12,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "w5liJ",
+                                  "name": "Light",
+                                  "fill": "#FEBC2E",
+                                  "width": 12,
+                                  "height": 12
+                                },
+                                {
+                                  "type": "ellipse",
+                                  "id": "I6nDd",
+                                  "name": "Light",
+                                  "fill": "#28C840",
+                                  "width": 12,
+                                  "height": 12
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "Nmn5n",
+                              "name": "URL Wrap",
+                              "width": "fill_container",
+                              "justifyContent": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "T2iXfk",
+                                  "name": "URL",
+                                  "width": 440,
+                                  "height": 28,
+                                  "fill": "$bg",
+                                  "cornerRadius": [
+                                    11,
+                                    11,
+                                    11,
+                                    4
+                                  ],
+                                  "gap": 6,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "V0jhI9",
+                                      "name": "Lock",
+                                      "width": 11,
+                                      "height": 11,
+                                      "icon": "lock",
+                                      "library": "lucide",
+                                      "fill": "$caption-foreground"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "WApa3",
+                                      "name": "Text",
+                                      "fill": "$muted-foreground",
+                                      "content": "codm.app/panel/g/••••••",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11.5,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "VxxVq",
+                              "name": "Spacer",
+                              "width": 120,
+                              "height": 1
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "VPAhI",
+                          "name": "Body",
+                          "width": "fill_container",
+                          "height": "fill_container",
+                          "layout": "vertical",
+                          "gap": 18,
+                          "padding": [
+                            20,
+                            24,
+                            24,
+                            24
+                          ],
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "ZhH1i",
+                              "name": "Header",
+                              "width": "fill_container",
+                              "gap": 12,
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "vhnlO",
+                                  "name": "Group Avatar",
+                                  "width": 40,
+                                  "height": 40,
+                                  "fill": "$accent",
+                                  "cornerRadius": 20,
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "M489zl",
+                                      "name": "Initials",
+                                      "fill": "$secondary-foreground",
+                                      "content": "AL",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "800"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Fscxx",
+                                  "name": "Group Name",
+                                  "layout": "vertical",
+                                  "gap": 1,
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "JBA0L",
+                                      "name": "Name",
+                                      "fill": "$foreground",
+                                      "content": "Aurora Labs",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 20,
+                                      "fontWeight": "800",
+                                      "letterSpacing": -0.4
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "rEV5s",
+                                      "name": "Sub",
+                                      "fill": "$caption-foreground",
+                                      "content": "13 tarefas abertas · 12 concluídas",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12.5,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "p0XuIY",
+                                  "name": "Spacer",
+                                  "width": "fill_container",
+                                  "height": 1
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rFE9E",
+                                  "name": "Health",
+                                  "height": 32,
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    11,
+                                    11,
+                                    11,
+                                    4
+                                  ],
+                                  "gap": 8,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "ellipse",
+                                      "id": "nIskV",
+                                      "name": "Dot",
+                                      "fill": "$primary",
+                                      "width": 6,
+                                      "height": 6
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "kSe9w",
+                                      "name": "Text",
+                                      "fill": "$muted-foreground",
+                                      "content": "atualizado agora · cota ok · vagas 3/4 · 1 na fila",
+                                      "fontFamily": "$font-mono",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "lP570",
+                                  "name": "Batch",
+                                  "height": 32,
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    11,
+                                    11,
+                                    11,
+                                    4
+                                  ],
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    12
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "QrCBc",
+                                      "name": "Glyph",
+                                      "width": 13,
+                                      "height": 13,
+                                      "icon": "layers",
+                                      "library": "lucide",
+                                      "fill": "$muted-foreground"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "E19HAI",
+                                      "name": "Text",
+                                      "fill": "$muted-foreground",
+                                      "content": "Lote L-31",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "600"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "RWtlV",
+                                  "name": "Me Chip",
+                                  "height": 32,
+                                  "fill": "$muted",
+                                  "cornerRadius": [
+                                    11,
+                                    11,
+                                    11,
+                                    4
+                                  ],
+                                  "gap": 6,
+                                  "padding": [
+                                    0,
+                                    12,
+                                    0,
+                                    5
+                                  ],
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "yb2aT",
+                                      "name": "Avatar",
+                                      "width": 22,
+                                      "height": 22,
+                                      "fill": "$secondary",
+                                      "cornerRadius": 11,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "S2nU8",
+                                          "name": "Initials",
+                                          "fill": "$secondary-foreground",
+                                          "content": "AN",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 9,
+                                          "fontWeight": "800"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "Q7rowk",
+                                      "name": "Label",
+                                      "fill": "$foreground",
+                                      "content": "Você · Ana",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "700"
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PDlWs",
+                              "name": "Loops",
+                              "width": "fill_container",
+                              "layout": "vertical",
+                              "gap": 10,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Y7rOX",
+                                  "name": "Loops / Head",
+                                  "width": "fill_container",
+                                  "gap": 8,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "icon",
+                                      "id": "I3Lp3",
+                                      "name": "Glyph",
+                                      "width": 14,
+                                      "height": 14,
+                                      "icon": "repeat",
+                                      "library": "lucide",
+                                      "fill": "$foreground"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "j3vgsp",
+                                      "name": "Title",
+                                      "fill": "$foreground",
+                                      "content": "Loops ativos (2)",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 13,
+                                      "fontWeight": "700"
+                                    },
+                                    {
+                                      "type": "text",
+                                      "id": "e1V6K2",
+                                      "name": "Sub",
+                                      "fill": "$muted-foreground",
+                                      "content": "· 1 pausado",
+                                      "fontFamily": "$font-sans",
+                                      "fontSize": 12,
+                                      "fontWeight": "normal"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Im1Ni",
+                                  "name": "Loops / Cards",
+                                  "width": "fill_container",
+                                  "gap": 12,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "WgML7",
+                                      "name": "Loop / Envio diário de push",
+                                      "width": "fill_container",
+                                      "fill": "$card",
+                                      "cornerRadius": [
+                                        16,
+                                        16,
+                                        16,
+                                        5
+                                      ],
+                                      "stroke": "$border",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        12,
+                                        14
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "kvf50",
+                                          "name": "Head",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "gKy5B",
+                                              "name": "Title",
+                                              "fill": "$foreground",
+                                              "content": "Envio diário de push",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13.5,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jYVw4",
+                                              "name": "Spacer",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jS3Kc",
+                                              "name": "Pill",
+                                              "fill": "$secondary",
+                                              "cornerRadius": 999,
+                                              "gap": 5,
+                                              "padding": [
+                                                3,
+                                                9
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "QA3lW",
+                                                  "name": "Dot",
+                                                  "fill": "$success-bright",
+                                                  "width": 6,
+                                                  "height": 6
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "LAvd7",
+                                                  "name": "Label",
+                                                  "fill": "$secondary-foreground",
+                                                  "content": "Ativo",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 11.5,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "eFBxz",
+                                          "name": "Meta",
+                                          "width": "fill_container",
+                                          "gap": 6,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "GLDeI",
+                                              "name": "Clock",
+                                              "width": 12,
+                                              "height": 12,
+                                              "icon": "clock-3",
+                                              "library": "lucide",
+                                              "fill": "$muted-foreground"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "qfnJd",
+                                              "name": "Cadence",
+                                              "fill": "$muted-foreground",
+                                              "content": "Todo dia às 13:00 · próximo hoje 13:00",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "cL9ga",
+                                          "name": "Last",
+                                          "fill": "$caption-foreground",
+                                          "content": "Última: ontem 13:00 · enviado",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Z1kdjF",
+                                      "name": "Loop / Relatório semanal de vendas",
+                                      "width": "fill_container",
+                                      "fill": "$card",
+                                      "cornerRadius": [
+                                        16,
+                                        16,
+                                        16,
+                                        5
+                                      ],
+                                      "stroke": "$border",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        12,
+                                        14
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "DMOi4",
+                                          "name": "Head",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "XfIlO",
+                                              "name": "Title",
+                                              "fill": "$foreground",
+                                              "content": "Relatório semanal de vendas",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13.5,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "HQzGw",
+                                              "name": "Spacer",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "thtTI",
+                                              "name": "Pill",
+                                              "fill": "$secondary",
+                                              "cornerRadius": 999,
+                                              "gap": 5,
+                                              "padding": [
+                                                3,
+                                                9
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "X3Rvo",
+                                                  "name": "Dot",
+                                                  "fill": "$success-bright",
+                                                  "width": 6,
+                                                  "height": 6
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "lSLAy",
+                                                  "name": "Label",
+                                                  "fill": "$secondary-foreground",
+                                                  "content": "Ativo",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 11.5,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "UIpbM",
+                                          "name": "Meta",
+                                          "width": "fill_container",
+                                          "gap": 6,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "G0PYxD",
+                                              "name": "Clock",
+                                              "width": 12,
+                                              "height": 12,
+                                              "icon": "clock-3",
+                                              "library": "lucide",
+                                              "fill": "$muted-foreground"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "jchIC",
+                                              "name": "Cadence",
+                                              "fill": "$muted-foreground",
+                                              "content": "Segunda às 09:00 · próximo seg 01/12 09:00",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "fNopv",
+                                          "name": "Last",
+                                          "fill": "$caption-foreground",
+                                          "content": "Última: seg 24/11 · relatório no grupo",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Obyjw",
+                                      "name": "Loop / Checagem de estoque",
+                                      "opacity": 0.7,
+                                      "width": "fill_container",
+                                      "fill": "$card",
+                                      "cornerRadius": [
+                                        16,
+                                        16,
+                                        16,
+                                        5
+                                      ],
+                                      "stroke": "$border",
+                                      "strokeWidth": 1,
+                                      "strokeAlignment": "inner",
+                                      "layout": "vertical",
+                                      "gap": 6,
+                                      "padding": [
+                                        12,
+                                        14
+                                      ],
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "N5Kwg",
+                                          "name": "Head",
+                                          "width": "fill_container",
+                                          "gap": 8,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "Iirt7",
+                                              "name": "Title",
+                                              "fill": "$foreground",
+                                              "content": "Checagem de estoque",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 13.5,
+                                              "fontWeight": "700"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "jMSJa",
+                                              "name": "Spacer",
+                                              "width": "fill_container",
+                                              "height": 1
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "I99Uvx",
+                                              "name": "Pill",
+                                              "fill": "$muted",
+                                              "cornerRadius": 999,
+                                              "gap": 5,
+                                              "padding": [
+                                                3,
+                                                9
+                                              ],
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "R5quoU",
+                                                  "name": "Dot",
+                                                  "fill": "$status-paused",
+                                                  "width": 6,
+                                                  "height": 6
+                                                },
+                                                {
+                                                  "type": "text",
+                                                  "id": "rsL8v",
+                                                  "name": "Label",
+                                                  "fill": "$muted-foreground",
+                                                  "content": "Pausado",
+                                                  "fontFamily": "$font-sans",
+                                                  "fontSize": 11.5,
+                                                  "fontWeight": "700"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "NbLsn",
+                                          "name": "Meta",
+                                          "width": "fill_container",
+                                          "gap": 6,
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "icon",
+                                              "id": "BA2Xx",
+                                              "name": "Clock",
+                                              "width": 12,
+                                              "height": 12,
+                                              "icon": "clock-3",
+                                              "library": "lucide",
+                                              "fill": "$muted-foreground"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "YUDel",
+                                              "name": "Cadence",
+                                              "fill": "$muted-foreground",
+                                              "content": "A cada 2 h · pausado por Ana em 26/11",
+                                              "fontFamily": "$font-sans",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "o257z",
+                                          "name": "Last",
+                                          "fill": "$caption-foreground",
+                                          "content": "Retome no app ou peça no grupo",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "k82T0",
+                              "name": "Kanban",
+                              "width": "fill_container",
+                              "height": "fill_container",
+                              "gap": 12,
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "C73WaQ",
+                                  "name": "Coluna / Na fila",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    18,
+                                    18,
+                                    18,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "NMyvm",
+                                      "name": "Header",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#00000000",
+                                      "cornerRadius": [
+                                        12,
+                                        12,
+                                        12,
+                                        4
+                                      ],
+                                      "gap": 7,
+                                      "padding": [
+                                        0,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "Qrz0O",
+                                          "name": "Dot",
+                                          "fill": "$caption-foreground",
+                                          "width": 7,
+                                          "height": 7
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "r9wW4",
+                                          "name": "Label",
+                                          "fill": "$foreground",
+                                          "content": "Na fila",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "m96Uf",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "WFvKi",
+                                          "name": "Count",
+                                          "fill": "$caption-foreground",
+                                          "content": "2",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "v4DC6",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-16",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-16"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Traduzir e-mails de carrinho abandonado",
+                                          "fontSize": 14
+                                        },
+                                        "KMgIV": {
+                                          "enabled": false
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "list-ordered"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "próxima da fila",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "zQ50J",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-17",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-17"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Ajustar banner da Black Friday",
+                                          "fontSize": 14
+                                        },
+                                        "KMgIV": {
+                                          "enabled": false
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "layers"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "lote L-31 · item 4",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "Mj4pf",
+                                  "name": "Coluna / Fazendo",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    18,
+                                    18,
+                                    18,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "NOkxu",
+                                      "name": "Header",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#00000000",
+                                      "cornerRadius": [
+                                        12,
+                                        12,
+                                        12,
+                                        4
+                                      ],
+                                      "gap": 7,
+                                      "padding": [
+                                        0,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "cnX2f",
+                                          "name": "Dot",
+                                          "fill": "$primary",
+                                          "width": 7,
+                                          "height": 7
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "l39aa",
+                                          "name": "Label",
+                                          "fill": "$foreground",
+                                          "content": "Fazendo",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "foIXE",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Tvvil",
+                                          "name": "Count",
+                                          "fill": "$caption-foreground",
+                                          "content": "3",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "c1i61",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-14",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-14"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Página de frete grátis acima de R$ 199",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "paperclip"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "2 artefatos",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "aaI8y",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-13",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-13"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Corrigir ordenação da busca",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "paperclip"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "1 artefato",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "Ufjjy",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-18",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-18"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Página de troca e devolução",
+                                          "fontSize": 14
+                                        },
+                                        "KMgIV": {
+                                          "enabled": false
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "play"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "começou 10:41",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "pcpiR",
+                                  "name": "Coluna / Precisa de você",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    18,
+                                    18,
+                                    18,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "cTjDJ",
+                                      "name": "Header",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "$foreground",
+                                      "cornerRadius": [
+                                        12,
+                                        12,
+                                        12,
+                                        4
+                                      ],
+                                      "gap": 7,
+                                      "padding": [
+                                        0,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "GzR7j",
+                                          "name": "Dot",
+                                          "fill": "$success-bright",
+                                          "width": 7,
+                                          "height": 7
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "KKlX3",
+                                          "name": "Label",
+                                          "fill": "#ffffff",
+                                          "content": "Precisa de você",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Tk5W8",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "j9WODq",
+                                          "name": "Count",
+                                          "fill": "$on-dark-muted",
+                                          "content": "2",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "jQxgD",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-12",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-12"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Botão de cupom some no iPhone SE",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$foreground",
+                                          "icon": "message-circle-question-mark"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$foreground",
+                                          "content": "D1 · publico agora ou no fim do dia?",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "600"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "Aniuc",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-10",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-10"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Migrar cupons antigos",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$foreground",
+                                          "icon": "message-circle-question-mark"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$foreground",
+                                          "content": "P1 · segue com “não” às 11:15",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "600"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "rArmq",
+                                  "name": "Coluna / Esperando cota",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    18,
+                                    18,
+                                    18,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "g22W1",
+                                      "name": "Header",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#00000000",
+                                      "cornerRadius": [
+                                        12,
+                                        12,
+                                        12,
+                                        4
+                                      ],
+                                      "gap": 7,
+                                      "padding": [
+                                        0,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "fPziT",
+                                          "name": "Dot",
+                                          "fill": "$status-paused",
+                                          "width": 7,
+                                          "height": 7
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "UVmzP",
+                                          "name": "Label",
+                                          "fill": "$foreground",
+                                          "content": "Esperando",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "aaxkL",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "S0RVeg",
+                                          "name": "Count",
+                                          "fill": "$caption-foreground",
+                                          "content": "2",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "Rkdbp",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-15",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-15"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Relatório semanal de vendas",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "clock-3"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "volta às 14:00",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "feuLC",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-09",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-09"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Revisar textos do app",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "refresh-cw"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "nova tentativa às 10:52",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "N6OnId",
+                                  "name": "Coluna / Parada",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    18,
+                                    18,
+                                    18,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "tcNdJ",
+                                      "name": "Header",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#00000000",
+                                      "cornerRadius": [
+                                        12,
+                                        12,
+                                        12,
+                                        4
+                                      ],
+                                      "gap": 7,
+                                      "padding": [
+                                        0,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "S09d3c",
+                                          "name": "Dot",
+                                          "fill": "$status-attention",
+                                          "width": 7,
+                                          "height": 7
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "R4Txz",
+                                          "name": "Label",
+                                          "fill": "$foreground",
+                                          "content": "Parada",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "L5CAi",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "bdysl",
+                                          "name": "Count",
+                                          "fill": "$caption-foreground",
+                                          "content": "2",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "TWVkU",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-11",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-11"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Integração Pix — sandbox fora do ar",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$attention-foreground",
+                                          "icon": "triangle-alert"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$attention-foreground",
+                                          "content": "escalada pelo supervisor",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "PIS70",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-08",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-08"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Export de pedidos em CSV",
+                                          "fontSize": 14
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "pause"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "pausada",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "vvg54",
+                                  "name": "Coluna / Concluída",
+                                  "width": "fill_container",
+                                  "height": "fill_container",
+                                  "fill": "$card",
+                                  "cornerRadius": [
+                                    18,
+                                    18,
+                                    18,
+                                    6
+                                  ],
+                                  "layout": "vertical",
+                                  "gap": 8,
+                                  "padding": 8,
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "O2hx3",
+                                      "name": "Header",
+                                      "width": "fill_container",
+                                      "height": 30,
+                                      "fill": "#00000000",
+                                      "cornerRadius": [
+                                        12,
+                                        12,
+                                        12,
+                                        4
+                                      ],
+                                      "gap": 7,
+                                      "padding": [
+                                        0,
+                                        9
+                                      ],
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "ellipse",
+                                          "id": "NyQ7O",
+                                          "name": "Dot",
+                                          "fill": "$fg-20",
+                                          "width": 7,
+                                          "height": 7
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "J1Iz1c",
+                                          "name": "Label",
+                                          "fill": "$foreground",
+                                          "content": "Concluída",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12.5,
+                                          "fontWeight": "700"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "Q9Dzz",
+                                          "name": "Spacer",
+                                          "width": "fill_container",
+                                          "height": 1
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "iNQqE",
+                                          "name": "Count",
+                                          "fill": "$caption-foreground",
+                                          "content": "12",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "700"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "TBEMa",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-07",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-07"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Favicon novo",
+                                          "fontSize": 14
+                                        },
+                                        "KMgIV": {
+                                          "enabled": false
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "check"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "concluída 09:58",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "id": "lNOw5",
+                                      "type": "ref",
+                                      "ref": "c3IFgg",
+                                      "name": "Tarefa / APP-06",
+                                      "width": "fill_container",
+                                      "descendants": {
+                                        "gDT7K": {
+                                          "content": "APP-06"
+                                        },
+                                        "jkLAk": {
+                                          "enabled": false
+                                        },
+                                        "J5rbMM": {
+                                          "content": "Corrigir link do rodapé",
+                                          "fontSize": 14
+                                        },
+                                        "KMgIV": {
+                                          "enabled": false
+                                        },
+                                        "mx7hu": {
+                                          "fill": "$caption-foreground",
+                                          "icon": "check"
+                                        },
+                                        "CgSHw": {
+                                          "width": "fill_container",
+                                          "fill": "$caption-foreground",
+                                          "content": "concluída ontem",
+                                          "textGrowth": "fixed-width",
+                                          "fontWeight": "normal"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "zDu3q",
+                                      "name": "More",
+                                      "width": "fill_container",
+                                      "padding": [
+                                        6,
+                                        8
+                                      ],
+                                      "justifyContent": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "wJDbM",
+                                          "name": "Label",
+                                          "fill": "$muted-foreground",
+                                          "content": "+ 10 concluídas",
+                                          "fontFamily": "$font-sans",
+                                          "fontSize": 12,
+                                          "fontWeight": "600"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         }
       ]
     }
