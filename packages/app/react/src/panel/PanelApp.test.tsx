@@ -3,7 +3,11 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { configureClient } from '@codm/client-typescript/http'
-import type { GetPanelIdentityQueryResponse, GetPanelIssueQueryResponse } from '@codm/client-typescript/typescript-cloud'
+import type {
+	GetPanelIdentityQueryResponse,
+	GetPanelIssueQueryResponse,
+	ListPanelGroupsQueryResponse,
+} from '@codm/client-typescript/typescript-cloud'
 import i18n from '@/lib/i18n'
 import { useDialogStore } from '@/stores/useDialogStore'
 import { fetchStub } from '../../tests/support/fetchStub'
@@ -11,6 +15,8 @@ import { PanelApp } from './PanelApp'
 import {
 	ISSUE_APP12,
 	PANEL_BOARD,
+	PANEL_GROUPS,
+	PANEL_GROUPS_ONE,
 	PANEL_ISSUE_APP12,
 	PANEL_ME_MEMBER,
 	PANEL_ME_NOBODY,
@@ -48,6 +54,7 @@ interface Routes {
 	board?: { status: number; body?: unknown }
 	issue?: GetPanelIssueQueryResponse
 	me?: GetPanelIdentityQueryResponse
+	groups?: ListPanelGroupsQueryResponse
 }
 
 const json = (body: unknown, status = 200) =>
@@ -67,6 +74,7 @@ async function answer(request: Request): Promise<Response> {
 	if (path === `${BASE}/board`) return json(routes.board?.body ?? PANEL_BOARD, routes.board?.status ?? 200)
 	if (path === `${BASE}/me`) return json(routes.me ?? PANEL_ME_RELEASER)
 	if (path === `${BASE}/members`) return json(PANEL_MEMBERS)
+	if (path === `${BASE}/groups`) return json(routes.groups ?? PANEL_GROUPS_ONE)
 	if (path === `${BASE}/issues/${ISSUE_APP12}`) return json(routes.issue ?? PANEL_ISSUE_APP12)
 	if (path === `${BASE}/actions` && request.method === 'POST')
 		return json({ actionId: '9a9a9a9a-1a2b-4c3d-8e4f-000000000001', status: 'PENDING' })
@@ -250,6 +258,40 @@ describe('PanelApp — the cloud panel', () => {
 		)
 		expect(dialog.textContent).toContain('fora do escopo deste grupo')
 		expect(dialog.textContent).toContain(i18n.t('panel.batch.item', { n: 4, destination: i18n.t('panel.batch.noDestination') }))
+	})
+
+	it('painel por pessoa — the board header offers the person’s groups (2+), the current one chosen, asked only after /me', async () => {
+		routes.groups = PANEL_GROUPS
+		await mount()
+		const switcher = await waitFor(() => document.querySelector<HTMLElement>('[data-testid="panel-group-switcher"]'))
+		expect(switcher.getAttribute('aria-label')).toBe(i18n.t('panel.groups.label'))
+		expect(switcher.textContent).toContain('Aurora Labs')
+		const me = sent.findIndex(request => request.path === `${BASE}/me`)
+		const groups = sent.findIndex(request => request.path === `${BASE}/groups`)
+		expect(me).toBeGreaterThanOrEqual(0)
+		expect(groups).toBeGreaterThan(me)
+	})
+
+	it('painel por pessoa — no switcher with a single group, and the list is never asked for a device that is nobody', async () => {
+		routes.groups = PANEL_GROUPS_ONE
+		await mount()
+		await waitFor(() => document.querySelector('[data-testid="panel-identity"]'))
+		await waitFor(() => sent.some(request => request.path === `${BASE}/groups`))
+		await act(async () => {
+			await new Promise(resolve => setTimeout(resolve, 40))
+		})
+		expect(document.querySelector('[data-testid="panel-group-switcher"]')).toBeNull()
+		await act(async () => {
+			root?.unmount()
+		})
+		host?.remove()
+
+		sent = []
+		routes = { me: PANEL_ME_NOBODY, groups: PANEL_GROUPS }
+		await mount()
+		await waitFor(() => buttonWithText(i18n.t('panel.identity.identify')))
+		expect(sent.some(request => request.path === `${BASE}/groups`)).toBe(false)
+		expect(document.querySelector('[data-testid="panel-group-switcher"]')).toBeNull()
 	})
 
 	it('an invalid link (the board answers 404) shows only that', async () => {

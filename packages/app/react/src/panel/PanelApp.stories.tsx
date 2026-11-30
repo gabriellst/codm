@@ -5,8 +5,10 @@ import {
 	getPanelBoardQueryOptions,
 	getPanelIdentityQueryOptions,
 	getPanelIssueQueryOptions,
+	listPanelGroupsQueryOptions,
 	listPanelMembersQueryOptions,
 	type GetPanelIdentityQueryResponse,
+	type ListPanelGroupsQueryResponse,
 } from '@codm/client-typescript/typescript-cloud'
 import { mockQuery } from '@/storybook'
 import { useDialogStore } from '@/stores/useDialogStore'
@@ -15,6 +17,8 @@ import { PanelApp } from './PanelApp'
 import {
 	ISSUE_APP12,
 	PANEL_BOARD,
+	PANEL_GROUPS,
+	PANEL_GROUPS_ONE,
 	PANEL_ISSUE_APP12,
 	PANEL_ME_NOBODY,
 	PANEL_ME_RELEASER,
@@ -57,11 +61,12 @@ const withPanel: Decorator = (Story, context) => {
 	)
 }
 
-const handlers = (me: GetPanelIdentityQueryResponse) => [
+const handlers = (me: GetPanelIdentityQueryResponse, groups: ListPanelGroupsQueryResponse = PANEL_GROUPS_ONE) => [
 	mockQuery(getPanelBoardQueryOptions(PANEL_TOKEN), PANEL_BOARD),
 	mockQuery(getPanelIssueQueryOptions(PANEL_TOKEN, ISSUE_APP12), PANEL_ISSUE_APP12),
 	mockQuery(getPanelIdentityQueryOptions(PANEL_TOKEN), me),
 	mockQuery(listPanelMembersQueryOptions(PANEL_TOKEN), PANEL_MEMBERS),
+	mockQuery(listPanelGroupsQueryOptions(PANEL_TOKEN), groups),
 ]
 
 const meta = {
@@ -77,6 +82,17 @@ type Story = StoryObj<typeof meta>
 
 /** N6 — the kanban on a wide screen: six columns, "Precisa de você" emphasized, health and batch in the header. */
 export const BoardWide: Story = {}
+
+/** Painel por pessoa — the board of someone on three groups: the group switcher beside "Você · Ana", top right. */
+export const BoardWideGroups: Story = {
+	parameters: { msw: { handlers: handlers(PANEL_ME_RELEASER, PANEL_GROUPS) } },
+}
+
+/** Painel por pessoa — the same on a phone: the switcher wraps with the identity chip under the title. */
+export const BoardPhoneGroups: Story = {
+	parameters: { msw: { handlers: handlers(PANEL_ME_RELEASER, PANEL_GROUPS) } },
+	globals: { viewport: { value: 'mobile2', isRotated: false } },
+}
 
 /** N7 — the same board on a phone (390 px): column tabs over a snap strip. */
 export const BoardPhone: Story = {

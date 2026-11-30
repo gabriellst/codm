@@ -6,7 +6,7 @@ import { KanbanColumn, KanbanColumnHeader } from '@codm/app-ui/kanban'
 import { statusDotVariants } from '@codm/app-ui/status-pill'
 import { groupByTaskColumn, TASK_COLUMNS, type TaskColumn } from '@/lib/task/issueBoard'
 import { cn } from '@/lib/utils'
-import { BatchChips, GroupTitle, HealthLine, IdentityChip } from './PanelHeader'
+import { BatchChips, GroupSwitcher, GroupTitle, HealthLine, IdentityChip } from './PanelHeader'
 import { PanelTaskCard } from './PanelTaskCard'
 import { usePanelToken } from './panelToken'
 
@@ -14,7 +14,7 @@ const columnId = (column: TaskColumn) => `panel-column-${column}`
 
 /**
  * THE BOARD (N6 wide, N7 phone — one tree, the cut is `md`): the group's header (name and counts, health, the
- * batches, who this device is) and the six columns by live state, "Precisa de você" emphasized. On a phone the
+ * batches, the person's other groups and who this device is) and the six columns by live state, "Precisa de você" emphasized. On a phone the
  * columns become a horizontal snap strip, one column at a time, with tabs above it that jump to a column.
  */
 export function PanelBoard({ className, ...props }: ComponentProps<'div'>) {
@@ -22,7 +22,10 @@ export function PanelBoard({ className, ...props }: ComponentProps<'div'>) {
 		<div className={cn('flex h-full min-h-0 flex-col gap-4 px-4 pt-4 pb-2 md:px-6 md:pt-6', className)} {...props}>
 			<header className="flex flex-wrap items-center justify-between gap-3">
 				<GroupTitle />
-				<IdentityChip className="md:order-last" />
+				<div className="flex min-w-0 items-center gap-2 md:order-last">
+					<GroupSwitcher />
+					<IdentityChip />
+				</div>
 				<div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:flex-1 md:justify-end">
 					<HealthLine />
 					<BatchChips />

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
 	getPanelIdentityQueryKey,
 	getPanelIssueQueryKey,
+	listPanelGroupsQueryKey,
 	requestPanelCodeMutationRequestSchema,
 	useListPanelMembers,
 	useRequestPanelCode,
@@ -167,6 +168,8 @@ function CodeStep({
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: getPanelIdentityQueryKey(token) })
 				queryClient.invalidateQueries({ queryKey: [{ url: getPanelIssueQueryKey(token, undefined)[0].url }] })
+				// A person session opens their other groups too (painel por pessoa).
+				queryClient.invalidateQueries({ queryKey: listPanelGroupsQueryKey(token) })
 				hide()
 			},
 		},
