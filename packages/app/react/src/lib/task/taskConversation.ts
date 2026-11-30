@@ -7,6 +7,9 @@ export type TimelineItem = GetIssueTimelineQueryResponse['items'][number]
 
 type ItemOf<K extends IssueTimelineItemKind> = Extract<TimelineItem, { kind: K }>
 
+/** An ARTIFACT item of the timeline — what the conversation's artifact chip shows and a surface may link. */
+export type ArtifactTimelineItem = ItemOf<'ARTIFACT'>
+
 /**
  * A stop that is open right now, as the surface knows it: the desktop from the needs-you panel, the cloud
  * panel from the issue's `openStops`. `A` is that surface's ask view (same shape, generated twice).

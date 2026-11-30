@@ -1119,7 +1119,11 @@
 			"updated": "Atualizada",
 			"steerTooLong": "A orientação passa de 2000 caracteres.",
 			"steerHint": "Chega só ao agente desta tarefa — o grupo não vê.",
-			"artifactsNote": "Para abrir um artefato, use o app do codm."
+			"artifactsNote": "Os arquivos abrem direto do computador do codm. Cada link vale até 24 h e se renova enquanto ele sincroniza; sem link, abra no app do codm.",
+			"artifactLink": {
+				"expired": "Link expirado",
+				"unavailable": "Link indisponível"
+			}
 		},
 		"action": {
 			"sending": "Enviando…",

@@ -101,6 +101,23 @@ export const ProductEnvSchema = z.object({
 	// O PAINEL REACT DA NUVEM (spec 2026-11-24 §6): `required` na imagem da nuvem (o build exige o bundle),
 	// `optional` em dev — a casca responde 503 com a instrução de buildar o painel em vez de uma página vazia.
 	CODM_PANEL_WEB: z.enum(['required', 'optional']).default('optional'),
+
+	// DE ONDE O PAINEL DA NUVEM PODE CARREGAR MÍDIA DOS ARTEFATOS (spec 2026-11-30 §6/§7): as origens que entram no
+	// `img-src` e no `media-src` da CSP da casca (`panel/controllers/PanelPage.ts`). O padrão é o Cloudflare Quick
+	// Tunnel, cujo subdomínio muda a cada restart do cloudflared; um subdomínio fixo depois é só trocar esta lista.
+	// Separadas por vírgula, como `CORS_ALLOWED_ORIGINS`. Cada uma é validada aqui porque vai parar num cabeçalho de
+	// resposta: só `http(s)://host[:porta]`, com um `*.` opcional à esquerda — nunca caminho, aspas, espaço ou `;`
+	// (que abriria outra diretiva). Um valor fora disso falha ALTO no boot. Vazia = só `'self'`.
+	CODM_PANEL_ARTIFACT_ORIGINS: z
+		.string()
+		.default('https://*.trycloudflare.com')
+		.transform(value =>
+			value
+				.split(',')
+				.map(origin => origin.trim())
+				.filter(origin => origin.length > 0),
+		)
+		.pipe(z.array(z.string().regex(/^https?:\/\/(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*(:\d{1,5})?$/i))),
 })
 
 /** Structural parity export — compared against REPO.env (owners: ts-product | billing-gateway). */

@@ -25,6 +25,16 @@ const at = (hhmm: string) => {
 	return date.toISOString()
 }
 
+/**
+ * The artifacts' links (spec 2026-11-30 §4): the screenshot's signed link still holds (it expires a day from NOW, so
+ * the fixture never rots), the preview is a LINK's own URL (no expiry), the video's link expired days ago, and the
+ * diff came without one (a daemon that sends none).
+ */
+export const ARTIFACT_IMAGE_URL = 'https://aurora-demo.trycloudflare.com/a/a2?exp=1&sig=demo'
+export const ARTIFACT_LINK_URL = 'https://preview.aurora.example/fix/cupom-se'
+const ARTIFACT_VIDEO_URL = 'https://aurora-demo.trycloudflare.com/a/a1?exp=1&sig=demo'
+const inADay = new Date(Date.now() + 20 * 60 * 60 * 1000).toISOString()
+
 type BoardIssue = GetPanelBoardQueryResponse['issues'][number]
 
 const issue = (n: number, title: string, lifeState: BoardIssue['lifeState'], extra: Partial<BoardIssue> = {}): BoardIssue => ({
@@ -127,7 +137,15 @@ export const PANEL_ISSUE_APP12: GetPanelIssueQueryResponse = {
 		{ kind: 'CREATED', id: 't1', at: at('10:02'), title: 'Botão de cupom some no iPhone SE' },
 		{ kind: 'MESSAGE', id: 't2', at: at('10:02'), entryId: 'e1', transcriptKind: 'CONTACT', text: 'o botão de cupom some no iPhone SE 🙁' },
 		{ kind: 'BATCH_LINKED', id: 't3', at: at('10:02'), batchCode: 'L-31', n: 2 },
-		{ kind: 'ARTIFACT', id: 't4', at: at('10:03'), artifactId: 'a1', artifactKind: 'VIDEO', name: 'repro-se.mp4' },
+		{
+			kind: 'ARTIFACT',
+			id: 't4',
+			at: at('10:03'),
+			artifactId: 'a1',
+			artifactKind: 'VIDEO',
+			name: 'repro-se.mp4',
+			access: { url: ARTIFACT_VIDEO_URL, expiresAt: at('10:04') },
+		},
 		{
 			kind: 'STEER',
 			id: 't5',
@@ -136,7 +154,15 @@ export const PANEL_ISSUE_APP12: GetPanelIssueQueryResponse = {
 			readAt: at('10:09'),
 			reminder: false,
 		},
-		{ kind: 'ARTIFACT', id: 't6', at: at('10:28'), artifactId: 'a2', artifactKind: 'IMAGE', name: 'cupom-iphone-se.png' },
+		{
+			kind: 'ARTIFACT',
+			id: 't6',
+			at: at('10:28'),
+			artifactId: 'a2',
+			artifactKind: 'IMAGE',
+			name: 'cupom-iphone-se.png',
+			access: { url: ARTIFACT_IMAGE_URL, expiresAt: inADay },
+		},
 		{ kind: 'ARTIFACT', id: 't7', at: at('10:30'), artifactId: 'a3', artifactKind: 'FILE', name: 'fix-cupom-se.diff' },
 		{
 			kind: 'MESSAGE',
@@ -147,7 +173,15 @@ export const PANEL_ISSUE_APP12: GetPanelIssueQueryResponse = {
 			text: 'Prévia no ar. Testei no SE, no 15 e no desktop.',
 			routing: 'GROUP',
 		},
-		{ kind: 'ARTIFACT', id: 't9', at: at('10:31'), artifactId: 'a4', artifactKind: 'LINK', name: 'Prévia — fix/cupom-se' },
+		{
+			kind: 'ARTIFACT',
+			id: 't9',
+			at: at('10:31'),
+			artifactId: 'a4',
+			artifactKind: 'LINK',
+			name: 'Prévia — fix/cupom-se',
+			access: { url: ARTIFACT_LINK_URL },
+		},
 		{
 			kind: 'STOP_RAISED',
 			id: 't10',

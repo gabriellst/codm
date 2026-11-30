@@ -9,6 +9,8 @@ import { useDialogStore } from '@/stores/useDialogStore'
 import { fetchStub } from '../../tests/support/fetchStub'
 import { PanelApp } from './PanelApp'
 import {
+	ARTIFACT_IMAGE_URL,
+	ARTIFACT_LINK_URL,
 	ISSUE_APP12,
 	PANEL_BOARD,
 	PANEL_ISSUE_APP12,
@@ -185,6 +187,38 @@ describe('PanelApp — the cloud panel', () => {
 		await click(back)
 		expect(window.location.hash).toBe('')
 		await waitFor(() => all('[data-column]').length === 6)
+	})
+
+	// Spec 2026-11-30 §6: an artifact opens by its signed link while it holds — and never by a dead one.
+	it('an artifact with a valid link opens it in a new tab (the image as its thumbnail); an expired or missing one says why', async () => {
+		await mount('#APP-12')
+		await waitFor(() => all('[data-testid="panel-artifact"]').length === 4)
+		const tile = (name: string) => all('[data-testid="panel-artifact"]').find(el => el.textContent?.includes(name))
+
+		// The screenshot: the whole tile is a link to the signed URL, without a referrer, and shows the image itself.
+		const image = tile('cupom-iphone-se.png')?.querySelector('a')
+		expect(image?.getAttribute('href')).toBe(ARTIFACT_IMAGE_URL)
+		expect(image?.getAttribute('target')).toBe('_blank')
+		expect(image?.getAttribute('rel')).toContain('noreferrer')
+		expect(image?.querySelector('img')?.getAttribute('src')).toBe(ARTIFACT_IMAGE_URL)
+		// The preview: a LINK opens its own URL (no expiry).
+		expect(tile('Prévia — fix/cupom-se')?.querySelector('a')?.getAttribute('href')).toBe(ARTIFACT_LINK_URL)
+
+		// The video's link expired: no link, no player — the tile says why.
+		const expired = tile('repro-se.mp4')
+		expect(expired?.querySelector('a, video')).toBeNull()
+		expect(expired?.textContent).toContain(i18n.t('panel.task.artifactLink.expired'))
+		// The diff came with no link at all.
+		const missing = tile('fix-cupom-se.diff')
+		expect(missing?.querySelector('a')).toBeNull()
+		expect(missing?.textContent).toContain(i18n.t('panel.task.artifactLink.unavailable'))
+
+		// The conversation's chips follow the same links: the image opens, the expired video does not.
+		const chip = (name: string) => all('[data-testid="task-artifact"]').find(el => el.textContent?.includes(name))
+		expect(chip('cupom-iphone-se.png')?.tagName).toBe('A')
+		expect(chip('cupom-iphone-se.png')?.getAttribute('href')).toBe(ARTIFACT_IMAGE_URL)
+		expect(chip('repro-se.mp4')?.tagName).toBe('DIV')
+		expect(chip('repro-se.mp4')?.hasAttribute('href')).toBe(false)
 	})
 
 	it('answering the decision POSTs the exact ANSWER_ASK body, then says the request was sent', async () => {

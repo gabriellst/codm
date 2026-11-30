@@ -336,6 +336,20 @@ export type GetPanelIssue200 = {
          * @type string
         */
         name: string;
+        /**
+         * @type object | undefined
+        */
+        access?: {
+            /**
+             * @maxLength 2048
+             * @type string, uri
+            */
+            url: string;
+            /**
+             * @type string | undefined, date-time
+            */
+            expiresAt?: string;
+        };
     } | {
         /**
          * @type string

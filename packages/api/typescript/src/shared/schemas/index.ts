@@ -3,6 +3,7 @@
 // EMITI-LA — e o middleware que a carimba vive aqui.
 export { SessionSchema, type Session } from './SessionSchema'
 export {
+	ArtifactAccessSchema,
 	IssueTimelineItemSchema,
 	NudgeMarkSchema,
 	PublishRunSchema,

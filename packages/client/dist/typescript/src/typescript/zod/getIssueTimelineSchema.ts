@@ -74,7 +74,11 @@ get "routing"(){
 get "artifactKind"(){
                 return artifactKindSchema
               },
-"name": z.string()
+"name": z.string(),
+"access": z.optional(z.object({
+    "url": z.url().max(2048),
+"expiresAt": z.optional(z.iso.datetime())
+    }))
     }), z.object({
     "kind": z.enum(["STOP_RAISED"]),
 "id": z.string(),
