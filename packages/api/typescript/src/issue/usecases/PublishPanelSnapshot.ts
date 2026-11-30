@@ -4,6 +4,7 @@ import { and, eq, gt, isNull, or } from 'drizzle-orm'
 import { Handler, LibSqlDatabaseDriver, LoggingService, z } from '@codm/core-typescript'
 import { issues, threads } from '@codm/contracts/db'
 import type { IssueStatus } from '@codm/contracts-typescript/wire/enums'
+import { ArtifactAccess } from '@artifact/services/ArtifactAccess'
 import { PanelPublisher, type PanelIssueSnapshot } from '../services/PanelPublisher'
 import { lifeStateByIssue } from '../utils/issueLifeState'
 import { providerWaitByIssue } from '../utils/providerWaitByIssue'
@@ -45,6 +46,7 @@ export class PublishPanelSnapshot extends Handler<typeof PublishPanelSnapshotInp
 	constructor(
 		private readonly driver: LibSqlDatabaseDriver,
 		private readonly publisher: PanelPublisher,
+		private readonly artifactAccess: ArtifactAccess,
 		private readonly logging: LoggingService,
 	) {
 		super()
@@ -75,11 +77,17 @@ export class PublishPanelSnapshot extends Handler<typeof PublishPanelSnapshotInp
 		])
 
 		const changed: { snapshot: PanelIssueSnapshot; fingerprint: string }[] = []
-		const now = new Date().toISOString()
+		const now = new Date()
 		for (const row of rows) {
 			const lifeState = life.get(row.issueId)
 			if (!lifeState) continue
-			const timeline = (await assembleIssueTimeline(this.driver, row.issueId, row.title)).slice(-TIMELINE_LIMIT)
+			// The artifacts' `access` links (fase 6) go in BEFORE the fingerprint: a link is part of what the
+			// cloud holds, so a new 6 h bucket or a new tunnel hostname resends the issue — and a link that did
+			// not change does not. Signed links are bucketed, so this is not a resend every 15 s.
+			const timeline = await this.artifactAccess.decorate(
+				(await assembleIssueTimeline(this.driver, row.issueId, row.title)).slice(-TIMELINE_LIMIT),
+				now,
+			)
 			const card = {
 				issueId: row.issueId,
 				threadId: row.threadId,
@@ -92,7 +100,8 @@ export class PublishPanelSnapshot extends Handler<typeof PublishPanelSnapshotInp
 				timeline,
 			}
 			const fingerprint = createHash('sha1').update(JSON.stringify(card)).digest('hex')
-			if (this.publisher.changed(row.issueId, fingerprint)) changed.push({ snapshot: { ...card, updatedAt: now }, fingerprint })
+			if (this.publisher.changed(row.issueId, fingerprint))
+				changed.push({ snapshot: { ...card, updatedAt: now.toISOString() }, fingerprint })
 		}
 		const batch = changed.slice(0, BATCH_LIMIT)
 

@@ -1,5 +1,5 @@
 import { injectable } from 'tsyringe-neo'
-import { desc, eq } from 'drizzle-orm'
+import { desc, eq, inArray } from 'drizzle-orm'
 import { LibSqlDatabaseDriver, tryCatchAsync, LibSqlTransaction } from '@codm/core-typescript'
 import { artifacts } from '@codm/contracts/db'
 import type { ArtifactKind } from '@codm/contracts-typescript/wire/enums'
@@ -26,6 +26,19 @@ export class LibSqlArtifactRepository extends ArtifactRepository {
 		const dbc = tx ?? this.driver.db
 		const result = await tryCatchAsync(async () =>
 			dbc.select().from(artifacts).where(eq(artifacts.threadId, threadId)).orderBy(desc(artifacts.recordedAt)),
+		)
+		if (!result.success || !result.data) return []
+		return result.data.map(r => this.toDomain(r))
+	}
+
+	async findByIds(ids: readonly string[], tx?: LibSqlTransaction): Promise<Artifact[]> {
+		if (ids.length === 0) return []
+		const dbc = tx ?? this.driver.db
+		const result = await tryCatchAsync(async () =>
+			dbc
+				.select()
+				.from(artifacts)
+				.where(inArray(artifacts.id, [...ids])),
 		)
 		if (!result.success || !result.data) return []
 		return result.data.map(r => this.toDomain(r))

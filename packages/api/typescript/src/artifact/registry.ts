@@ -4,6 +4,7 @@ import './errors' // Side-effect: registers this context's error codes with the 
 import { type InstanceRegistry, expandBindings } from '@codm/core-typescript'
 import { ArtifactRepository, LibSqlArtifactRepository, MockArtifactRepository } from './repositories/ArtifactRepository'
 import { MediaStore, DiskMediaStore, MockMediaStore } from './services/MediaStore'
+import { ArtifactAccess } from './services/ArtifactAccess'
 import { ArtifactLinkSigner, HmacArtifactLinkSigner, MockArtifactLinkSigner } from './services/ArtifactLinkSigner'
 import { ArtifactLinkServer, MockArtifactLinkServer } from './services/ArtifactLinkServer'
 import {
@@ -36,6 +37,9 @@ export const INSTANCE_REGISTRY: InstanceRegistry = expandBindings([
 		integration: MockArtifactLinkServer,
 		real: CONFIGURED_ARTIFACT_ORIGIN_SOURCE.server,
 	},
+	// The panel publisher's door to the above (issue → artifact): one decorator, the same in every env —
+	// what varies is the tokens it composes.
+	{ token: ArtifactAccess, mock: ArtifactAccess, real: ArtifactAccess },
 	{
 		token: ArtifactSourcePolicy,
 		mock: MockArtifactSourcePolicy,

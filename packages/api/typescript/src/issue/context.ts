@@ -6,6 +6,8 @@ export default {
 
 	kind: 'domain',
 	consumes: {
+		artifact:
+			"Artefatos via túnel (fase 6): PublishPanelSnapshot asks ArtifactAccess (services surface) to attach each ARTIFACT timeline item's `access` — a signed proxy URL on the tunnel origin, or a LINK's own URL — before the per-issue fingerprint. The signing key, the origin, the serve policy and the listener are all artifact's; issue only hands it the assembled timeline.",
 		agent:
 			'Pausa como comando (fase 2, item 2): the issue owns the pause fact and its two in-context handlers command the agent turn runtime — AbortIssueTurnOnPause kills the running turn through IssueTurnAborter (services surface), ReleaseIssueWorkOnResume releases the held items through MailboxRepository (repositories surface; the mailbox is a queue, the stance thread/handlers/ResumeIssueOnStopResolved already takes). The pause itself is the issues.paused flag; these only make it immediate.',
 	},

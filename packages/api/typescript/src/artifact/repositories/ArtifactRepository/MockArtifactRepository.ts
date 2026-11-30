@@ -12,6 +12,9 @@ export class MockArtifactRepository extends ArtifactRepository {
 	async listByThread(threadId: string): Promise<Artifact[]> {
 		return [...this.store.values()].filter(a => a.threadId === threadId)
 	}
+	async findByIds(ids: readonly string[]): Promise<Artifact[]> {
+		return ids.flatMap(id => this.store.get(id) ?? [])
+	}
 	async save(entity: Artifact): Promise<Artifact> {
 		this.store.set(entity.id.value, entity)
 		return entity
