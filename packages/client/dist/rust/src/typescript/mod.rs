@@ -9094,6 +9094,11 @@ pub mod types {
     ///                      "DECISION_REQUESTED"
     ///                    ]
     ///                  },
+    ///                  "number": {
+    ///                    "type": "integer",
+    ///                    "maximum": 9007199254740991.0,
+    ///                    "minimum": 1.0
+    ///                  },
     ///                  "question": {
     ///                    "type": "string"
     ///                  },
@@ -9162,6 +9167,9 @@ pub mod types {
     ///                  "defaultLabel": {
     ///                    "type": "string"
     ///                  },
+    ///                  "defaultOptionId": {
+    ///                    "type": "string"
+    ///                  },
     ///                  "dueAt": {
     ///                    "type": "string"
     ///                  },
@@ -9170,6 +9178,11 @@ pub mod types {
     ///                    "enum": [
     ///                      "QUESTION_ASKED"
     ///                    ]
+    ///                  },
+    ///                  "number": {
+    ///                    "type": "integer",
+    ///                    "maximum": 9007199254740991.0,
+    ///                    "minimum": 1.0
     ///                  },
     ///                  "question": {
     ///                    "type": "string"
@@ -9309,6 +9322,11 @@ pub mod types {
     ///                "DECISION_REQUESTED"
     ///              ]
     ///            },
+    ///            "number": {
+    ///              "type": "integer",
+    ///              "maximum": 9007199254740991.0,
+    ///              "minimum": 1.0
+    ///            },
     ///            "question": {
     ///              "type": "string"
     ///            },
@@ -9377,6 +9395,9 @@ pub mod types {
     ///            "defaultLabel": {
     ///              "type": "string"
     ///            },
+    ///            "defaultOptionId": {
+    ///              "type": "string"
+    ///            },
     ///            "dueAt": {
     ///              "type": "string"
     ///            },
@@ -9385,6 +9406,11 @@ pub mod types {
     ///              "enum": [
     ///                "QUESTION_ASKED"
     ///              ]
+    ///            },
+    ///            "number": {
+    ///              "type": "integer",
+    ///              "maximum": 9007199254740991.0,
+    ///              "minimum": 1.0
     ///            },
     ///            "question": {
     ///              "type": "string"
@@ -9534,6 +9560,11 @@ pub mod types {
     ///            "DECISION_REQUESTED"
     ///          ]
     ///        },
+    ///        "number": {
+    ///          "type": "integer",
+    ///          "maximum": 9007199254740991.0,
+    ///          "minimum": 1.0
+    ///        },
     ///        "question": {
     ///          "type": "string"
     ///        },
@@ -9602,6 +9633,9 @@ pub mod types {
     ///        "defaultLabel": {
     ///          "type": "string"
     ///        },
+    ///        "defaultOptionId": {
+    ///          "type": "string"
+    ///        },
     ///        "dueAt": {
     ///          "type": "string"
     ///        },
@@ -9610,6 +9644,11 @@ pub mod types {
     ///          "enum": [
     ///            "QUESTION_ASKED"
     ///          ]
+    ///        },
+    ///        "number": {
+    ///          "type": "integer",
+    ///          "maximum": 9007199254740991.0,
+    ///          "minimum": 1.0
     ///        },
     ///        "question": {
     ///          "type": "string"
@@ -9670,6 +9709,8 @@ pub mod types {
         #[serde(rename = "DECISION_REQUESTED")]
         DecisionRequested {
             code: ::std::string::String,
+            #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+            number: ::std::option::Option<::std::num::NonZeroU64>,
             question: ::std::string::String,
             #[serde(rename = "releaseRequired")]
             release_required: bool,
@@ -9681,11 +9722,19 @@ pub mod types {
             #[serde(rename = "defaultLabel")]
             default_label: ::std::string::String,
             #[serde(
+                rename = "defaultOptionId",
+                default,
+                skip_serializing_if = "::std::option::Option::is_none"
+            )]
+            default_option_id: ::std::option::Option<::std::string::String>,
+            #[serde(
                 rename = "dueAt",
                 default,
                 skip_serializing_if = "::std::option::Option::is_none"
             )]
             due_at: ::std::option::Option<::std::string::String>,
+            #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+            number: ::std::option::Option<::std::num::NonZeroU64>,
             question: ::std::string::String,
             reply: GetNeedsYouPanelResponseStopsItemAskReply,
         },

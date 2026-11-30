@@ -73,6 +73,7 @@ get "resolutions"(){
 "ask": z.optional(z.union([z.object({
     "kind": z.enum(["DECISION_REQUESTED"]),
 "code": z.string(),
+"number": z.optional(z.int().min(1).max(9007199254740991)),
 "question": z.string(),
 "reply": z.union([z.object({
     "kind": z.enum(["OPTION"]),
@@ -86,6 +87,7 @@ get "options"(){
     }), z.object({
     "kind": z.enum(["QUESTION_ASKED"]),
 "code": z.string(),
+"number": z.optional(z.int().min(1).max(9007199254740991)),
 "question": z.string(),
 "reply": z.union([z.object({
     "kind": z.enum(["OPTION"]),
@@ -96,6 +98,7 @@ get "options"(){
     "kind": z.enum(["TEXT"])
     })]),
 "defaultLabel": z.string(),
+"defaultOptionId": z.optional(z.string()),
 "dueAt": z.optional(z.string())
     })]))
     })).max(200))

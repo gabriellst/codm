@@ -683,6 +683,12 @@ export type GetPanelIssue200 = {
             */
             code: string;
             /**
+             * @minLength 1
+             * @maxLength 9007199254740991
+             * @type integer | undefined
+            */
+            number?: number;
+            /**
              * @type string
             */
             question: string;
@@ -715,6 +721,12 @@ export type GetPanelIssue200 = {
             */
             code: string;
             /**
+             * @minLength 1
+             * @maxLength 9007199254740991
+             * @type integer | undefined
+            */
+            number?: number;
+            /**
              * @type string
             */
             question: string;
@@ -737,6 +749,10 @@ export type GetPanelIssue200 = {
              * @type string
             */
             defaultLabel: string;
+            /**
+             * @type string | undefined
+            */
+            defaultOptionId?: string;
             /**
              * @type string | undefined
             */

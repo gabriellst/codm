@@ -1697,6 +1697,11 @@
                                       "code": {
                                         "type": "string"
                                       },
+                                      "number": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
                                       "question": {
                                         "type": "string"
                                       },
@@ -1759,6 +1764,11 @@
                                       "code": {
                                         "type": "string"
                                       },
+                                      "number": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 9007199254740991
+                                      },
                                       "question": {
                                         "type": "string"
                                       },
@@ -1800,6 +1810,9 @@
                                         ]
                                       },
                                       "defaultLabel": {
+                                        "type": "string"
+                                      },
+                                      "defaultOptionId": {
                                         "type": "string"
                                       },
                                       "dueAt": {
@@ -2234,6 +2247,11 @@
                                     "code": {
                                       "type": "string"
                                     },
+                                    "number": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    },
                                     "question": {
                                       "type": "string"
                                     },
@@ -2299,6 +2317,11 @@
                                     "code": {
                                       "type": "string"
                                     },
+                                    "number": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 9007199254740991
+                                    },
                                     "question": {
                                       "type": "string"
                                     },
@@ -2342,6 +2365,9 @@
                                       ]
                                     },
                                     "defaultLabel": {
+                                      "type": "string"
+                                    },
+                                    "defaultOptionId": {
                                       "type": "string"
                                     },
                                     "dueAt": {
@@ -3107,6 +3133,11 @@
                                   "code": {
                                     "type": "string"
                                   },
+                                  "number": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
                                   "question": {
                                     "type": "string"
                                   },
@@ -3172,6 +3203,11 @@
                                   "code": {
                                     "type": "string"
                                   },
+                                  "number": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
                                   "question": {
                                     "type": "string"
                                   },
@@ -3215,6 +3251,9 @@
                                     ]
                                   },
                                   "defaultLabel": {
+                                    "type": "string"
+                                  },
+                                  "defaultOptionId": {
                                     "type": "string"
                                   },
                                   "dueAt": {
