@@ -211,8 +211,11 @@ pub mod types {
     ///    "AGENT_TOOLS_UNSUPPORTED",
     ///    "AGENT_TRANSPORT_STOP_NOT_DECLARABLE",
     ///    "ARTIFACT_FILE_MISSING",
+    ///    "ARTIFACT_LINK_EXPIRED",
+    ///    "ARTIFACT_LINK_INVALID",
     ///    "ARTIFACT_NOT_FOUND",
     ///    "ARTIFACT_NOT_PREVIEWABLE",
+    ///    "ARTIFACT_NOT_SERVABLE",
     ///    "ARTIFACT_TOO_LARGE",
     ///    "CANNOT_CONVERT_INPUT",
     ///    "CHANNEL_MEDIA_UNSUPPORTED",
@@ -353,10 +356,16 @@ pub mod types {
         AgentTransportStopNotDeclarable,
         #[serde(rename = "ARTIFACT_FILE_MISSING")]
         ArtifactFileMissing,
+        #[serde(rename = "ARTIFACT_LINK_EXPIRED")]
+        ArtifactLinkExpired,
+        #[serde(rename = "ARTIFACT_LINK_INVALID")]
+        ArtifactLinkInvalid,
         #[serde(rename = "ARTIFACT_NOT_FOUND")]
         ArtifactNotFound,
         #[serde(rename = "ARTIFACT_NOT_PREVIEWABLE")]
         ArtifactNotPreviewable,
+        #[serde(rename = "ARTIFACT_NOT_SERVABLE")]
+        ArtifactNotServable,
         #[serde(rename = "ARTIFACT_TOO_LARGE")]
         ArtifactTooLarge,
         #[serde(rename = "CANNOT_CONVERT_INPUT")]
@@ -598,8 +607,11 @@ pub mod types {
                     f.write_str("AGENT_TRANSPORT_STOP_NOT_DECLARABLE")
                 }
                 Self::ArtifactFileMissing => f.write_str("ARTIFACT_FILE_MISSING"),
+                Self::ArtifactLinkExpired => f.write_str("ARTIFACT_LINK_EXPIRED"),
+                Self::ArtifactLinkInvalid => f.write_str("ARTIFACT_LINK_INVALID"),
                 Self::ArtifactNotFound => f.write_str("ARTIFACT_NOT_FOUND"),
                 Self::ArtifactNotPreviewable => f.write_str("ARTIFACT_NOT_PREVIEWABLE"),
+                Self::ArtifactNotServable => f.write_str("ARTIFACT_NOT_SERVABLE"),
                 Self::ArtifactTooLarge => f.write_str("ARTIFACT_TOO_LARGE"),
                 Self::CannotConvertInput => f.write_str("CANNOT_CONVERT_INPUT"),
                 Self::ChannelMediaUnsupported => f.write_str("CHANNEL_MEDIA_UNSUPPORTED"),
@@ -748,8 +760,11 @@ pub mod types {
                     Ok(Self::AgentTransportStopNotDeclarable)
                 }
                 "ARTIFACT_FILE_MISSING" => Ok(Self::ArtifactFileMissing),
+                "ARTIFACT_LINK_EXPIRED" => Ok(Self::ArtifactLinkExpired),
+                "ARTIFACT_LINK_INVALID" => Ok(Self::ArtifactLinkInvalid),
                 "ARTIFACT_NOT_FOUND" => Ok(Self::ArtifactNotFound),
                 "ARTIFACT_NOT_PREVIEWABLE" => Ok(Self::ArtifactNotPreviewable),
+                "ARTIFACT_NOT_SERVABLE" => Ok(Self::ArtifactNotServable),
                 "ARTIFACT_TOO_LARGE" => Ok(Self::ArtifactTooLarge),
                 "CANNOT_CONVERT_INPUT" => Ok(Self::CannotConvertInput),
                 "CHANNEL_MEDIA_UNSUPPORTED" => Ok(Self::ChannelMediaUnsupported),

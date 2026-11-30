@@ -11,4 +11,10 @@ export default {
 		issue:
 			'RecordArtifact validates the optional issue exists via IssueRepository (same sink posture). SendArtifact refuses to deliver the artifact of a HELD issue through IssueHold (services surface; fase 2, item 2 — pausa como comando).',
 	},
+	reads: {
+		thread:
+			"Artefatos via túnel (fase 6): artifactRoots joins threads → workspace_workspaces to find the realpath of the artifact's OWN thread's workspace — the containment root a signed link may serve from. Read-only; one row per artifact judged.",
+		workspace:
+			'Same join (fase 6): workspace_workspaces.path is the root a signed artifact link is contained in. The workspace context has no repository read by thread id, and the judgement is a single join, so it stays a table read.',
+	},
 } satisfies ContextDecl

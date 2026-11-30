@@ -9,7 +9,8 @@ import type { HttpControllerRequest } from '@codm/core-typescript'
 import { ArtifactKind } from '@codm/contracts-typescript/wire/enums'
 import { MOCK_CLOUD_OWNER_ID } from '@shared/services/CloudSession/MockCloudSession'
 import { RecordArtifact } from '../usecases/RecordArtifact'
-import { GetArtifactContentController, parseRange } from './GetArtifactContent'
+import { parseRange } from '../utils/byteStream'
+import { GetArtifactContentController } from './GetArtifactContent'
 
 /** Ten bytes with distinguishable content, so a byte window can be asserted by VALUE, not by length. */
 const BODY = '0123456789'

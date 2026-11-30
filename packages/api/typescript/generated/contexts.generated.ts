@@ -104,6 +104,16 @@ export const TABLE_READ_EDGES: readonly { consumer: ContextId; schema: string; n
 		note: 'The same reader NOT EXISTS-correlates each candidate issue against the outbox table to rule out a pending-but-not-yet-dispatched turn: an issue can be WORKING with its mailbox already drained while its outbox entry (the fact that re-enqueues the next turn) is still unprocessed, and reading only the mailbox would misclassify that issue as stalled.',
 	},
 	{
+		consumer: 'artifact',
+		schema: 'thread',
+		note: "Artefatos via túnel (fase 6): artifactRoots joins threads → workspace_workspaces to find the realpath of the artifact's OWN thread's workspace — the containment root a signed link may serve from. Read-only; one row per artifact judged.",
+	},
+	{
+		consumer: 'artifact',
+		schema: 'workspace',
+		note: 'Same join (fase 6): workspace_workspaces.path is the root a signed artifact link is contained in. The workspace context has no repository read by thread id, and the judgement is a single join, so it stays a table read.',
+	},
+	{
 		consumer: 'issue',
 		schema: 'thread',
 		note: 'T04/T12 read models join threads + transcript entries for display fields (read-services cross-tabela, BUILD-LOG:64).',

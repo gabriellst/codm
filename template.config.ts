@@ -660,6 +660,37 @@ export const REPO = {
 			doc: 'Ceiling on a provider usage-limit pause, ms — the mailbox retries the provider after at most this long',
 			advanced: true,
 		},
+		// ARTEFATOS NO PAINEL VIA TÚNEL (fase 6, `.specs/2026-11-30-artefatos-via-tunel-design.md` §5). Só o
+		// daemon lê; o shell não encaminha nada (a env do processo pai chega ao sidecar por herança). O que
+		// cada valor de CODM_ARTIFACT_ORIGIN liga é a tabela `artifact/services/ArtifactPublicOrigin/sources.ts`.
+		CODM_ARTIFACT_ORIGIN: {
+			consumers: ['apiTs'],
+			schema: 'product',
+			example: 'off',
+			doc: 'origem pública dos links de artefato do painel: off (default — sem listener, sem link, sem ref de LINK na nuvem) | quick_tunnel (hostname do cloudflared) | fixed (CODM_ARTIFACT_PUBLIC_URL)',
+			advanced: true,
+		},
+		CODM_ARTIFACT_PORT: {
+			consumers: ['apiTs'],
+			schema: 'product',
+			example: '47331',
+			doc: 'porta do listener de artefatos em 127.0.0.1 (o túnel aponta para ela); só sobe com CODM_ARTIFACT_ORIGIN != off',
+			advanced: true,
+		},
+		CODM_ARTIFACT_TUNNEL_METRICS_URL: {
+			consumers: ['apiTs'],
+			schema: 'product',
+			example: 'http://127.0.0.1:20241',
+			doc: 'métricas do cloudflared (--metrics); GET <url>/quicktunnel devolve o hostname do quick tunnel',
+			advanced: true,
+		},
+		CODM_ARTIFACT_PUBLIC_URL: {
+			consumers: ['apiTs'],
+			schema: 'product',
+			example: 'https://artefatos.example.com',
+			doc: 'origem https fixa dos links de artefato, usada com CODM_ARTIFACT_ORIGIN=fixed',
+			advanced: true,
+		},
 		// ── frontend (only VITE_* reach the browser) ──
 		VITE_API_URL: { consumers: ['appReact'], example: 'http://localhost:3030' },
 		// The desktop console's OWN VITE_-mirrored twin of CODM_CLOUD_URL (SP2 Task T6): the browser

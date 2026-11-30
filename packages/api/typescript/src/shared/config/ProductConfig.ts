@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+const ARTIFACT_ORIGIN_SOURCE_VALUES = ['off', 'quick_tunnel', 'fixed'] as const
+
 /**
  * Product env seam — the product-specific analog of the kernel `Config`
  * (`@codm/core-typescript` → `core/src/utils/Config.ts`), mirroring the origin fork's decision to keep
@@ -78,7 +80,27 @@ const ProductEnvSchema = z.object({
 	// que não responde ao próprio nome. O literal fica neste arquivo, que é a config DO PRODUTO, e não
 	// mais espalhado por uma regra de domínio.
 	CODM_MENTION_FALLBACK_TAG: z.string().trim().min(1).default('codm'),
+
+	// ARTEFATOS NO PAINEL VIA TÚNEL (fase 6, `.specs/2026-11-30-artefatos-via-tunel-design.md` §5).
+	//
+	// DE ONDE vem a origem pública dos links assinados de artefato. `off` (default): nenhum listener,
+	// nenhum link, e nenhum `ref` de LINK sai para a nuvem — uma instalação que não liga nada não muda
+	// de exposição. `quick_tunnel`: a origem é o hostname que o `cloudflared` anuncia na rota
+	// `/quicktunnel` das métricas. `fixed`: a origem é `CODM_ARTIFACT_PUBLIC_URL`. O que cada valor
+	// liga é uma TABELA (`artifact/services/ArtifactPublicOrigin/sources.ts`), não um `if`.
+	CODM_ARTIFACT_ORIGIN: z.enum(ARTIFACT_ORIGIN_SOURCE_VALUES).default('off'),
+	// A porta do listener de artefatos (sempre em 127.0.0.1) — é para ela que o túnel aponta.
+	CODM_ARTIFACT_PORT: z.coerce.number().int().min(0).max(65_535).default(47_331),
+	// Onde o `cloudflared --metrics` responde; `/quicktunnel` devolve `{"hostname": …}`. Fixado na
+	// unit systemd (`--metrics 127.0.0.1:20241`): sem a flag ele tenta 20241..20245.
+	CODM_ARTIFACT_TUNNEL_METRICS_URL: z.url({ protocol: /^https?$/ }).default('http://127.0.0.1:20241'),
+	// A origem pública com `CODM_ARTIFACT_ORIGIN=fixed` (um subdomínio próprio na frente do listener).
+	// Só https: o painel da nuvem é https e não carrega mídia de origem insegura.
+	CODM_ARTIFACT_PUBLIC_URL: z.url({ protocol: /^https$/ }).optional(),
 })
+
+/** Os valores de `CODM_ARTIFACT_ORIGIN` — as chaves da tabela de fontes do contexto `artifact`. */
+export type ArtifactOriginSource = z.output<typeof ProductEnvSchema>['CODM_ARTIFACT_ORIGIN']
 
 /** Structural parity export — compared against REPO.env (owners: ts-product | billing-gateway). */
 export const PRODUCT_ENV_KEYS = Object.keys(ProductEnvSchema.shape)

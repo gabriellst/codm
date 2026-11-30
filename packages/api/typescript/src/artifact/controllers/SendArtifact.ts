@@ -25,7 +25,10 @@ export const SendArtifactControllerOutputSchema = SendArtifactOutputSchema
  * (the use case) for the validation order and `DeliverChannelAttachment` for the actual send.
  */
 @injectable()
-export class SendArtifactController extends Controller<typeof SendArtifactControllerInputSchema, typeof SendArtifactControllerOutputSchema> {
+export class SendArtifactController extends Controller<
+	typeof SendArtifactControllerInputSchema,
+	typeof SendArtifactControllerOutputSchema
+> {
 	/** Reachable as an MCP tool under this surface — see `agent/mcp/exposure.ts`. */
 	static override readonly mcpScopes = [McpScope.ISSUE_HANDLING, McpScope.orchestration]
 	readonly path = '/threads/:threadId/artifacts/:artifactId/send'
