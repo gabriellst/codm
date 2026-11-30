@@ -3,7 +3,7 @@ import { Handler, z, BaseError } from '@codm/core-typescript'
 import type { Transaction } from '@codm/core-typescript'
 import { PanelIdentityStore } from '../services/PanelIdentityStore'
 import { PANEL_IDENTITY, newPanelDeviceToken, panelCodeMatches, panelDeviceTokenHash } from '../utils/panelIdentity'
-import { PanelMemberSchema } from './SyncPanelRoster'
+import { PanelMemberSchema, publicPanelMember } from './SyncPanelRoster'
 import type { ApplicationErrors } from '../errors'
 
 export const VerifyPanelCodeInputSchema = z.object({
@@ -15,11 +15,18 @@ export const VerifyPanelCodeOutputSchema = z.object({
 	/** The device session token — the controller puts it in an HttpOnly cookie and never in the body. */
 	deviceToken: z.string(),
 	member: PanelMemberSchema,
+	/**
+	 * The session is a PERSON session (painel por pessoa — the member has a person id): the token goes in
+	 * the person cookie, which every group's panel gets. Otherwise it goes in this group's own cookie, as
+	 * before — a roster from a daemon without person ids behaves exactly as it always did.
+	 */
+	person: z.boolean(),
 })
 
 /**
  * The person typed the code WhatsApp delivered (fase 2, item 6a). Right code → this browser is that
- * member for 30 days.
+ * member for 30 days — and, when the member has a person id (painel por pessoa), that person on every
+ * group of this owner whose roster has them.
  *
  * Only the member's LATEST issued code counts. The try is SPENT before comparing, by one conditional
  * statement that commits on its own — never inside the transaction a refusal rolls back, or a wrong
@@ -65,12 +72,13 @@ export class VerifyPanelCode extends Handler<typeof VerifyPanelCodeInputSchema, 
 					ownerId: group.ownerId,
 					threadId: group.threadId,
 					memberId: member.memberId,
+					personId: member.personId ?? null,
 					createdAt: now,
 					expiresAt: new Date(now.getTime() + PANEL_IDENTITY.sessionTtlMs),
 				},
 				tx,
 			)
 		})
-		return { deviceToken, member }
+		return { deviceToken, member: publicPanelMember(member), person: member.personId !== undefined }
 	}
 }

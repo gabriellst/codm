@@ -2,6 +2,7 @@ import type {
 	GetPanelBoardQueryResponse,
 	GetPanelIdentityQueryResponse,
 	GetPanelIssueQueryResponse,
+	ListPanelGroupsQueryResponse,
 	ListPanelMembersQueryResponse,
 } from '@codm/client-typescript/typescript-cloud'
 
@@ -229,3 +230,17 @@ export const PANEL_ME_MEMBER: GetPanelIdentityQueryResponse = {
 }
 
 export const PANEL_ME_NOBODY: GetPanelIdentityQueryResponse = {}
+
+/** The person's groups as `/groups` answers (painel por pessoa): this one current, two others of the same owner. */
+export const PANEL_GROUPS: ListPanelGroupsQueryResponse = {
+	groups: [
+		{ token: PANEL_TOKEN, name: 'Aurora Labs', current: true },
+		{ token: 'borealis-demo-token', name: 'Borealis', current: false },
+		{ token: 'cometa-demo-token', name: 'Cometa Studio', current: false },
+	],
+}
+
+/** A person (or a per-group session) on this group only — the switcher stays out. */
+export const PANEL_GROUPS_ONE: ListPanelGroupsQueryResponse = {
+	groups: [{ token: PANEL_TOKEN, name: 'Aurora Labs', current: true }],
+}

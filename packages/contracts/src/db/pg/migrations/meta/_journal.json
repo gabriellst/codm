@@ -71,6 +71,13 @@
       "when": 1795108961749,
       "tag": "0009_perfect_the_fury",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796071205532,
+      "tag": "0010_real_dragon_lord",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,7 @@ export type GetPanelIdentityPathParams = {
 };
 
 /**
- * @description Who this device is on a group\'s panel, from its device cookie (public)
+ * @description Who this device is on a group\'s panel, from its person or device cookie (public)
 */
 export type GetPanelIdentity200 = {
     /**

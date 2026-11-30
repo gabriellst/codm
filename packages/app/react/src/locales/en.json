@@ -1099,6 +1099,9 @@
 			"identify": "Identify me",
 			"forget": "Sign out"
 		},
+		"groups": {
+			"label": "Group"
+		},
 		"identify": {
 			"title": "Identify me",
 			"description": "To answer decisions and steer tasks, confirm who you are in this group.",

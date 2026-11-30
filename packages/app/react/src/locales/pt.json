@@ -1099,6 +1099,9 @@
 			"identify": "Identificar-me",
 			"forget": "Sair"
 		},
+		"groups": {
+			"label": "Grupo"
+		},
 		"identify": {
 			"title": "Identificar-me",
 			"description": "Para responder decisões e orientar tarefas, confirme quem você é neste grupo.",

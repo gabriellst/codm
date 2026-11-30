@@ -5,11 +5,12 @@ import { PanelIdentityStore } from '../services/PanelIdentityStore'
 import { PanelActionStore } from '../services/PanelActionStore'
 import { panelActionStatus } from '../utils/panelActions'
 import type { ApplicationErrors } from '../errors'
-import { resolvePanelDevice } from './panelDevice'
+import { PanelSessionTokenSchema, resolvePanelDevice } from './panelDevice'
 
 export const GetPanelActionInputSchema = z.object({
 	token: z.string().min(16).max(128),
-	deviceToken: z.string().min(1).max(256).optional(),
+	deviceToken: PanelSessionTokenSchema.optional(),
+	personToken: PanelSessionTokenSchema.optional(),
 	actionId: z.uuid(),
 })
 export const GetPanelActionOutputSchema = z.object({
@@ -41,7 +42,10 @@ export class GetPanelAction extends Handler<typeof GetPanelActionInputSchema, ty
 	}
 
 	protected async handle(input: this['input']): Promise<this['output']> {
-		const { group, member } = await resolvePanelDevice(this.identities, input.token, input.deviceToken)
+		const { group, member } = await resolvePanelDevice(this.identities, input.token, {
+			person: input.personToken,
+			legacy: input.deviceToken,
+		})
 		const action = group && member ? await this.actions.find(input.actionId) : undefined
 		if (!group || !member || !action || action.threadId !== group.threadId || action.memberId !== member.memberId) {
 			throw new BaseError<ApplicationErrors>('PANEL_NOT_FOUND', 'no panel for this link')

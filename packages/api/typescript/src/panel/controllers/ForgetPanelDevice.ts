@@ -2,17 +2,20 @@ import { injectable } from 'tsyringe-neo'
 import { Controller, HttpStatusCode, z } from '@codm/core-typescript'
 import { ForgetPanelDevice, ForgetPanelDeviceInputSchema, ForgetPanelDeviceOutputSchema } from '../usecases/ForgetPanelDevice'
 import { PanelDeviceMiddleware } from '../middlewares'
-import { panelDeviceCookie } from '../utils/panelIdentity'
+import { panelCookieResponse, panelDeviceCookie, panelPersonCookie } from '../utils/panelIdentity'
 
 export const ForgetPanelDeviceControllerInputSchema = z
 	.object({
 		params: ForgetPanelDeviceInputSchema.pick({ token: true }),
-		ctx: z.object({ panelDevice: ForgetPanelDeviceInputSchema.shape.deviceToken }),
+		ctx: z.object({
+			panelDevice: ForgetPanelDeviceInputSchema.shape.deviceToken,
+			panelPerson: ForgetPanelDeviceInputSchema.shape.personToken,
+		}),
 	})
 	.example([{ params: { token: 'kq3pE1aV0m9xT2yR8wB5nC7dF4gH6jL1sZ0uQ3iO9eA' }, ctx: {} }])
 export const ForgetPanelDeviceControllerOutputSchema = ForgetPanelDeviceOutputSchema
 
-/** PUBLIC — "Sair": ends this browser's identity on this group's panel and clears its cookie. */
+/** PUBLIC — "Sair": ends this browser's identity on this group's panel (and, for a person, on all their groups) and clears both cookies. */
 @injectable()
 export class ForgetPanelDeviceController extends Controller<
 	typeof ForgetPanelDeviceControllerInputSchema,
@@ -28,7 +31,8 @@ export class ForgetPanelDeviceController extends Controller<
 		super()
 	}
 	async handle(request: this['input']): Promise<this['output']> {
-		await this.useCase.execute({ token: request.params.token, deviceToken: request.ctx.panelDevice })
-		return { status: HttpStatusCode.NO_CONTENT, headers: { 'Set-Cookie': panelDeviceCookie(request.params.token) } }
+		const { token } = request.params
+		await this.useCase.execute({ token, deviceToken: request.ctx.panelDevice, personToken: request.ctx.panelPerson })
+		return this.rawResponse(panelCookieResponse(HttpStatusCode.NO_CONTENT, undefined, [panelPersonCookie(), panelDeviceCookie(token)]))
 	}
 }

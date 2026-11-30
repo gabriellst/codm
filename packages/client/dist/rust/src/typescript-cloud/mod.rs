@@ -6099,6 +6099,95 @@ pub mod types {
             value.clone()
         }
     }
+    ///`ListPanelGroupsResponse`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "groups"
+    ///  ],
+    ///  "properties": {
+    ///    "groups": {
+    ///      "type": "array",
+    ///      "items": {
+    ///        "type": "object",
+    ///        "required": [
+    ///          "current",
+    ///          "name",
+    ///          "token"
+    ///        ],
+    ///        "properties": {
+    ///          "current": {
+    ///            "type": "boolean"
+    ///          },
+    ///          "name": {
+    ///            "type": "string"
+    ///          },
+    ///          "token": {
+    ///            "type": "string"
+    ///          }
+    ///        },
+    ///        "additionalProperties": false
+    ///      }
+    ///    }
+    ///  },
+    ///  "additionalProperties": false
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct ListPanelGroupsResponse {
+        pub groups: ::std::vec::Vec<ListPanelGroupsResponseGroupsItem>,
+    }
+    impl ::std::convert::From<&ListPanelGroupsResponse> for ListPanelGroupsResponse {
+        fn from(value: &ListPanelGroupsResponse) -> Self {
+            value.clone()
+        }
+    }
+    ///`ListPanelGroupsResponseGroupsItem`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "current",
+    ///    "name",
+    ///    "token"
+    ///  ],
+    ///  "properties": {
+    ///    "current": {
+    ///      "type": "boolean"
+    ///    },
+    ///    "name": {
+    ///      "type": "string"
+    ///    },
+    ///    "token": {
+    ///      "type": "string"
+    ///    }
+    ///  },
+    ///  "additionalProperties": false
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct ListPanelGroupsResponseGroupsItem {
+        pub current: bool,
+        pub name: ::std::string::String,
+        pub token: ::std::string::String,
+    }
+    impl ::std::convert::From<&ListPanelGroupsResponseGroupsItem>
+    for ListPanelGroupsResponseGroupsItem {
+        fn from(value: &ListPanelGroupsResponseGroupsItem) -> Self {
+            value.clone()
+        }
+    }
     ///`ListPanelMembersResponse`
     ///
     /// <details><summary>JSON schema</summary>
@@ -10330,6 +10419,12 @@ pub mod types {
     ///                  "type": "string",
     ///                  "maxLength": 120,
     ///                  "minLength": 1
+    ///                },
+    ///                "personId": {
+    ///                  "type": "string",
+    ///                  "maxLength": 64,
+    ///                  "minLength": 16,
+    ///                  "pattern": "^[A-Za-z0-9_-]+$"
     ///                }
     ///              }
     ///            },
@@ -10597,6 +10692,12 @@ pub mod types {
     ///            "type": "string",
     ///            "maxLength": 120,
     ///            "minLength": 1
+    ///          },
+    ///          "personId": {
+    ///            "type": "string",
+    ///            "maxLength": 64,
+    ///            "minLength": 16,
+    ///            "pattern": "^[A-Za-z0-9_-]+$"
     ///          }
     ///        }
     ///      },
@@ -10833,6 +10934,12 @@ pub mod types {
     ///      "type": "string",
     ///      "maxLength": 120,
     ///      "minLength": 1
+    ///    },
+    ///    "personId": {
+    ///      "type": "string",
+    ///      "maxLength": 64,
+    ///      "minLength": 16,
+    ///      "pattern": "^[A-Za-z0-9_-]+$"
     ///    }
     ///  }
     ///}
@@ -10845,6 +10952,14 @@ pub mod types {
         #[serde(rename = "memberId")]
         pub member_id: SyncPanelRosterBodyGroupsItemMembersItemMemberId,
         pub name: SyncPanelRosterBodyGroupsItemMembersItemName,
+        #[serde(
+            rename = "personId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub person_id: ::std::option::Option<
+            SyncPanelRosterBodyGroupsItemMembersItemPersonId,
+        >,
     }
     impl ::std::convert::From<&SyncPanelRosterBodyGroupsItemMembersItem>
     for SyncPanelRosterBodyGroupsItemMembersItem {
@@ -11020,6 +11135,99 @@ pub mod types {
     }
     impl<'de> ::serde::Deserialize<'de>
     for SyncPanelRosterBodyGroupsItemMembersItemName {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`SyncPanelRosterBodyGroupsItemMembersItemPersonId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 64,
+    ///  "minLength": 16,
+    ///  "pattern": "^[A-Za-z0-9_-]+$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct SyncPanelRosterBodyGroupsItemMembersItemPersonId(::std::string::String);
+    impl ::std::ops::Deref for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<SyncPanelRosterBodyGroupsItemMembersItemPersonId>
+    for ::std::string::String {
+        fn from(value: SyncPanelRosterBodyGroupsItemMembersItemPersonId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&SyncPanelRosterBodyGroupsItemMembersItemPersonId>
+    for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
+        fn from(value: &SyncPanelRosterBodyGroupsItemMembersItemPersonId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            if value.chars().count() < 16usize {
+                return Err("shorter than 16 characters".into());
+            }
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^[A-Za-z0-9_-]+$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[A-Za-z0-9_-]+$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str>
+    for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de>
+    for SyncPanelRosterBodyGroupsItemMembersItemPersonId {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -13724,6 +13932,41 @@ Sends a `POST` request to `/panel/g/{token}/forget`
             _ => Err(Error::UnexpectedResponse(response)),
         }
     }
+    /**The groups this device's person is on, from its person or device cookie (public)
+
+Sends a `GET` request to `/panel/g/{token}/groups`
+
+*/
+    pub async fn list_panel_groups<'a>(
+        &'a self,
+        token: &'a str,
+    ) -> Result<ResponseValue<types::ListPanelGroupsResponse>, Error<()>> {
+        let url = format!(
+            "{}/panel/g/{}/groups", self.baseurl, encode_path(& token.to_string()),
+        );
+        let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+        header_map
+            .append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(self.api_version()),
+            );
+        #[allow(unused_mut)]
+        let mut request = self
+            .client
+            .get(url)
+            .header(
+                ::reqwest::header::ACCEPT,
+                ::reqwest::header::HeaderValue::from_static("application/json"),
+            )
+            .headers(header_map)
+            .build()?;
+        let result = self.client.execute(request).await;
+        let response = result?;
+        match response.status().as_u16() {
+            200u16 => ResponseValue::from_response(response).await,
+            _ => Err(Error::UnexpectedResponse(response)),
+        }
+    }
     /**Ask codm to send a panel identification code to a group member's WhatsApp (public)
 
 Sends a `POST` request to `/panel/g/{token}/identify`
@@ -13798,7 +14041,7 @@ Sends a `GET` request to `/panel/g/{token}/issues/{issueId}`
             _ => Err(Error::UnexpectedResponse(response)),
         }
     }
-    /**Who this device is on a group's panel, from its device cookie (public)
+    /**Who this device is on a group's panel, from its person or device cookie (public)
 
 Sends a `GET` request to `/panel/g/{token}/me`
 

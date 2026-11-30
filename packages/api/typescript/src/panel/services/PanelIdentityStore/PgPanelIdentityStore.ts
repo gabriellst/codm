@@ -9,6 +9,7 @@ import {
 	type PanelIdentityGroup,
 	type PanelMember,
 	type PanelOpenStop,
+	type PanelOwnerGroup,
 	type PanelSessionRow,
 } from './PanelIdentityStore'
 
@@ -30,6 +31,19 @@ export class PgPanelIdentityStore extends PanelIdentityStore {
 			.where(eq(panelGroups.token, token))
 			.limit(1)
 		return group && { ...group, openStops: parseOpenStops(group.openStops) }
+	}
+
+	async groupsOfOwner(ownerId: string, tx?: PgTransaction): Promise<PanelOwnerGroup[]> {
+		return (tx ?? this.driver.db)
+			.select({
+				threadId: panelGroups.threadId,
+				ownerId: panelGroups.ownerId,
+				name: panelGroups.name,
+				token: panelGroups.token,
+				members: panelGroups.members,
+			})
+			.from(panelGroups)
+			.where(eq(panelGroups.ownerId, ownerId))
 	}
 
 	async replaceRoster(
@@ -121,6 +135,15 @@ export class PgPanelIdentityStore extends PanelIdentityStore {
 
 	async deleteSession(tokenHash: string, tx?: PgTransaction): Promise<void> {
 		await (tx ?? this.driver.db).delete(panelSessions).where(eq(panelSessions.tokenHash, tokenHash))
+	}
+
+	async attachPerson(tokenHash: string, personId: string, tx?: PgTransaction): Promise<boolean> {
+		const rows = await (tx ?? this.driver.db)
+			.update(panelSessions)
+			.set({ personId })
+			.where(and(eq(panelSessions.tokenHash, tokenHash), isNull(panelSessions.personId)))
+			.returning({ tokenHash: panelSessions.tokenHash })
+		return rows.length > 0
 	}
 
 	async revokeGroup(threadId: string, tx?: PgTransaction): Promise<void> {

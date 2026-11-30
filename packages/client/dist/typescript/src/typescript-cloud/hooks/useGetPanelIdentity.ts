@@ -27,7 +27,7 @@ export function getPanelIdentityQueryOptions(token: GetPanelIdentityPathParams["
 }
 
 /**
- * @description Who this device is on a group's panel, from its device cookie (public)
+ * @description Who this device is on a group's panel, from its person or device cookie (public)
  * {@link /panel/g/:token/me}
  */
 export function useGetPanelIdentity<TData = GetPanelIdentityQueryResponse, TQueryData = GetPanelIdentityQueryResponse, TQueryKey extends QueryKey = GetPanelIdentityQueryKey>(token: GetPanelIdentityPathParams["token"] | undefined, options: 

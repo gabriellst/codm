@@ -5,18 +5,25 @@ import {
 	type PanelIdentityGroup,
 	type PanelMember,
 	type PanelOpenStop,
+	type PanelOwnerGroup,
 	type PanelSessionRow,
 } from './PanelIdentityStore'
 
 /** In-memory twin with the same conditional rules (owner-scoped roster, capped attempts, single use). */
 @injectable()
 export class MockPanelIdentityStore extends PanelIdentityStore {
-	readonly groups = new Map<string, PanelIdentityGroup & { token: string }>()
+	readonly groups = new Map<string, PanelIdentityGroup & { token: string; name: string }>()
 	private readonly requests = new Map<string, PanelCodeRequestRow>()
 	private readonly sessions = new Map<string, PanelSessionRow>()
 
 	async groupByToken(token: string): Promise<PanelIdentityGroup | undefined> {
 		return [...this.groups.values()].find(group => group.token === token)
+	}
+
+	async groupsOfOwner(ownerId: string): Promise<PanelOwnerGroup[]> {
+		return [...this.groups.values()]
+			.filter(group => group.ownerId === ownerId)
+			.map(({ threadId, name, token, members }) => ({ threadId, ownerId, name, token, members: [...members] }))
 	}
 
 	async replaceRoster(
@@ -84,6 +91,13 @@ export class MockPanelIdentityStore extends PanelIdentityStore {
 
 	async deleteSession(tokenHash: string): Promise<void> {
 		this.sessions.delete(tokenHash)
+	}
+
+	async attachPerson(tokenHash: string, personId: string): Promise<boolean> {
+		const row = this.sessions.get(tokenHash)
+		if (!row || row.personId) return false
+		row.personId = personId
+		return true
 	}
 
 	async revokeGroup(threadId: string): Promise<void> {

@@ -5,13 +5,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
 	getPanelIdentityQueryKey,
 	getPanelIssueQueryKey,
+	listPanelGroupsQueryKey,
 	QuotaStateEnum,
 	useForgetPanelDevice,
 	useGetPanelBoard,
 	useGetPanelIdentity,
+	useListPanelGroups,
 	type QuotaState,
 } from '@codm/client-typescript/typescript-cloud'
 import { Button } from '@codm/app-ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@codm/app-ui/select'
 import { enumLabel } from '@/lib/enums'
 import { TASK_COLUMN_OF } from '@/lib/task/issueBoard'
 import { cn } from '@/lib/utils'
@@ -143,6 +146,41 @@ export function BatchChips({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
+ * The person's groups (painel por pessoa): a select of every group this device is identified on, the current one
+ * chosen; picking another one goes to that group's panel (a plain navigation — the token is read from the address
+ * once). Nothing with fewer than two. The list is asked only once `/me` said who this is: `/me` is what promotes an
+ * older per-group session to a person one, so asking before it would list just this group.
+ */
+export function GroupSwitcher({ className }: Pick<ComponentProps<typeof SelectTrigger>, 'className'>) {
+	const { t } = useTranslation()
+	const token = usePanelToken()
+	const { data: me } = useGetPanelIdentity(token)
+	const { data } = useListPanelGroups(token, { query: { enabled: Boolean(me?.member) } })
+	const groups = data?.groups ?? []
+	const current = groups.find(group => group.current)
+	if (!me?.member || !current || groups.length < 2) return null
+	return (
+		<Select
+			value={current.token}
+			onValueChange={value => {
+				if (typeof value === 'string' && value !== current.token) window.location.assign(`/panel/g/${encodeURIComponent(value)}`)
+			}}
+		>
+			<SelectTrigger aria-label={t('panel.groups.label')} data-testid="panel-group-switcher" className={cn('max-w-56', className)}>
+				<SelectValue>{current.name}</SelectValue>
+			</SelectTrigger>
+			<SelectContent>
+				{groups.map(group => (
+					<SelectItem key={group.token} value={group.token}>
+						{group.name}
+					</SelectItem>
+				))}
+			</SelectContent>
+		</Select>
+	)
+}
+
+/**
  * Who this device is (fase 2, item 6a): "Você · Ana" with "Sair", or "Identificar-me". The device token lives in
  * an HttpOnly cookie the page never sees; `/me` says who it belongs to. Leaving re-reads what this person may
  * do — the identity and the open task.
@@ -157,6 +195,7 @@ export function IdentityChip({ compact = false, className, ...props }: Component
 		mutation: {
 			onSuccess: () => {
 				queryClient.invalidateQueries({ queryKey: getPanelIdentityQueryKey(token) })
+				queryClient.invalidateQueries({ queryKey: listPanelGroupsQueryKey(token) })
 				queryClient.invalidateQueries({ queryKey: [{ url: getPanelIssueQueryKey(token, undefined)[0].url }] })
 			},
 		},
