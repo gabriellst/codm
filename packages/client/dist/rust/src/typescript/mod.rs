@@ -13066,7 +13066,7 @@ pub mod types {
     }
 }
 #[derive(Clone, Debug)]
-/**Client for codm-backend
+/**Client for template-backend
 
 Version: 1.0.0*/
 pub struct Client {

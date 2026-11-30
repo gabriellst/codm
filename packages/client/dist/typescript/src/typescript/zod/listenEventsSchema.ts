@@ -760,7 +760,9 @@ get "providers"(){
 get "kind"(){
                 return stopKindSchema
               },
-"detail": z.string()
+"detail": z.string(),
+"ask": z.optional(z.any()),
+"deadlineMinutes": z.optional(z.int().min(-9007199254740991).max(9007199254740991))
     })
     }), z.object({
     "ownerId": z.string(),

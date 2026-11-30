@@ -52,6 +52,21 @@ import "./enums/panel-action-status.tsp";
 import "./enums/panel-action-outcome.tsp";
 import "./enums/stop-kind.tsp";
 import "./enums/stop-resolution.tsp";
+// Perguntas com recomendada e "Outro" (0.13.6) — ported verbatim from main so the shared SQLite file the
+// 0.12 line already migrated (0036–0038) is declared by this line too: the answer's discriminant and what
+// an ask authorizes (always none here), plus the enums those migrations' columns and CHECKs are typed by.
+// Only the ask vocabulary is used by this line; the rest is declared and parked.
+import "./enums/ask-answer-kind.tsp";
+import "./enums/ask-effect.tsp";
+import "./enums/issue-signal-level.tsp";
+import "./enums/group-output-mode.tsp";
+import "./enums/output-routing.tsp";
+import "./enums/issue-priority.tsp";
+import "./enums/priority-reason.tsp";
+import "./enums/issue-work-kind.tsp";
+import "./enums/mailbox-claim-class.tsp";
+import "./enums/batch-status.tsp";
+import "./enums/mailbox-defer-cause.tsp";
 // The permission regime an agent turn runs under — cross-boundary because the mailbox column, the run
 // token claim and every runner's argv table are typed by it.
 import "./enums/permission-posture.tsp";

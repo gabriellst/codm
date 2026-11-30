@@ -2727,6 +2727,13 @@ export type ListenEvents200 = ({
          * @type string
         */
         detail: string;
+        ask?: any;
+        /**
+         * @minLength -9007199254740991
+         * @maxLength 9007199254740991
+         * @type integer | undefined
+        */
+        deadlineMinutes?: number;
     };
 } | {
     /**

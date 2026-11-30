@@ -4,6 +4,7 @@
 */
 
 import { artifactKindSchema } from "./artifactKindSchema.ts";
+import { askOptionSchema } from "./askOptionSchema.ts";
 import { classificationMethodSchema } from "./classificationMethodSchema.ts";
 import { irreversibleActionKindSchema } from "./irreversibleActionKindSchema.ts";
 import { issueControlSourceSchema } from "./issueControlSourceSchema.ts";
@@ -139,7 +140,38 @@ get "kind"(){
               },
 get "resolutions"(){
                 return z.array(stopResolutionSchema).max(8)
+              },
+"ask": z.optional(z.union([z.object({
+    "kind": z.enum(["DECISION_REQUESTED"]),
+"code": z.string(),
+"question": z.string(),
+"reply": z.union([z.object({
+    "kind": z.enum(["OPTION"]),
+get "options"(){
+                return z.array(askOptionSchema).min(1).max(6)
               }
+    }), z.object({
+    "kind": z.enum(["TEXT"])
+    })]),
+"releaseRequired": z.boolean(),
+"number": z.optional(z.int().min(1).max(9007199254740991))
+    }), z.object({
+    "kind": z.enum(["QUESTION_ASKED"]),
+"code": z.string(),
+"question": z.string(),
+"reply": z.union([z.object({
+    "kind": z.enum(["OPTION"]),
+get "options"(){
+                return z.array(askOptionSchema).min(1).max(6)
+              }
+    }), z.object({
+    "kind": z.enum(["TEXT"])
+    })]),
+"defaultLabel": z.string(),
+"dueAt": z.optional(z.string()),
+"number": z.optional(z.int().min(1).max(9007199254740991)),
+"defaultOptionId": z.optional(z.string())
+    })]))
     }))
     })
 

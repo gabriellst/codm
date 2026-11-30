@@ -973,6 +973,8 @@ type ThreadStopRaisedEvent struct {
 	ThreadID string `json:"threadId"`
 	Kind StopKind `json:"kind"`
 	Detail string `json:"detail"`
+	Ask json.RawMessage `json:"ask,omitempty"`
+	DeadlineMinutes *int32 `json:"deadlineMinutes,omitempty"`
 }
 
 func (e ThreadStopRaisedEvent) EventName() string { return ThreadStopRaisedEventName }
@@ -984,6 +986,8 @@ type ThreadStopRaisedPayload struct {
 	ThreadID string `json:"threadId" validate:"required"`
 	Kind StopKind `json:"kind" validate:"required"`
 	Detail string `json:"detail" validate:"required"`
+	Ask json.RawMessage `json:"ask,omitempty"`
+	DeadlineMinutes *int32 `json:"deadlineMinutes,omitempty"`
 }
 
 // ThreadStopResolvedEventName is the wire discriminator for ThreadStopResolvedEvent.

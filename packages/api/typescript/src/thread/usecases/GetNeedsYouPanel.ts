@@ -3,7 +3,7 @@ import { and, eq, isNull } from 'drizzle-orm'
 import { LibSqlDatabaseDriver, Handler, z } from '@codm/core-typescript'
 import { stops, issues, threads } from '@codm/contracts/db'
 import { StopKind, StopResolution } from '@codm/contracts-typescript/wire/enums'
-import { resolutionsForKind } from '../utils/StopResolutions'
+import { bareResolutionsForKind } from '../utils/StopResolutions'
 
 export const GetNeedsYouPanelInputSchema = z.object({ ownerId: z.uuid(), threadId: z.uuid() })
 export const GetNeedsYouPanelOutputSchema = z.object({
@@ -83,7 +83,8 @@ export class GetNeedsYouPanel extends Handler<typeof GetNeedsYouPanelInputSchema
 				title: r.title,
 				detail: r.detail,
 				raisedAt: r.raisedAt.toISOString(),
-				availableResolutions: resolutionsForKind(r.kind),
+				// Only what a bare button can give (fase 3): an ask's ANSWER carries the answer and goes through its own door.
+				availableResolutions: bareResolutionsForKind(r.kind),
 			})),
 		}
 	}

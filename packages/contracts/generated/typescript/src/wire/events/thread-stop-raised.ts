@@ -10,6 +10,8 @@ export const ThreadStopRaisedEventSchema = z.integrationEvent('integration.threa
 	threadId: z.string(),
 	kind: z.enum(StopKind),
 	detail: z.string(),
+	ask: z.unknown().optional(),
+	deadlineMinutes: z.number().int().optional(),
 })
 
 export class ThreadStopRaisedEvent extends BaseIntegrationEvent<typeof ThreadStopRaisedEventSchema> {

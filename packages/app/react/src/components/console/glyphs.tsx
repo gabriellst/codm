@@ -139,6 +139,11 @@ export const resolutionIsPrimary: Record<StopResolution, boolean> = {
 	APPROVE: true,
 	TAKE_OVER: false,
 	DENY: false,
+	// Fase 3 (main): answering an ask is the primary move; a default that applied is never a button anyone presses.
+	ANSWER: true,
+	DEFAULT_APPLIED: false,
+	// Fase 5 (main): the supervisor's retry — written by its job, never a button anyone presses.
+	AUTO_RETRY: false,
 }
 
 // ── Artifacts ────────────────────────────────────────────────────────────────────

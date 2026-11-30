@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "version": "1.0.0",
-    "title": "codm-backend"
+    "title": "template-backend"
   },
   "paths": {
     "/health": {
@@ -7984,6 +7984,14 @@
                             },
                             "detail": {
                               "type": "string"
+                            },
+                            "ask": {
+                              "x-tpl-unknown": true
+                            },
+                            "deadlineMinutes": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
                             }
                           },
                           "required": [
@@ -9936,7 +9944,10 @@
           "HUMAN_REQUESTED",
           "APPROVAL_NEEDED",
           "AUTH_REQUIRED",
-          "PERMISSION_DENIED"
+          "PERMISSION_DENIED",
+          "DECISION_REQUESTED",
+          "QUESTION_ASKED",
+          "STALLED"
         ]
       },
       "ArtifactKind": {
@@ -10046,7 +10057,10 @@
           "REVIEW_AND_SEND",
           "TAKE_OVER",
           "APPROVE",
-          "DENY"
+          "DENY",
+          "ANSWER",
+          "DEFAULT_APPLIED",
+          "AUTO_RETRY"
         ]
       },
       "Timezone": {
