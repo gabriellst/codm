@@ -295,6 +295,9 @@ describe('PanelApp — the cloud panel', () => {
 		expect(optionOf(STOP_Q1, 'B')?.textContent).not.toContain(i18n.t('panel.asks.recommended'))
 		expect(all('[data-testid="panel-asks"] [data-recommended]').map(row => row.dataset.optionId)).toEqual(['A'])
 		expect(decision?.textContent).not.toContain(i18n.t('panel.asks.recommended'))
+		// Rows, not chips: a long label wraps — the primitive's no-wrap, fixed-height chip classes are merged away.
+		expect(optionOf(STOP_Q1, 'A')?.className).not.toContain('whitespace-nowrap')
+		expect(optionOf(STOP_Q1, 'A')?.className).toContain('w-full')
 
 		// The notes: the deadline and the ⭐ choice on the question; stopped-until-answered on the decision.
 		expect(question?.textContent).toContain(
