@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import type { HttpControllerRequest } from '@codm/core-typescript'
 import { MockPanelWebBundle, MOCK_PANEL_ASSET, PanelWebBundle } from '../services/PanelWebBundle'
-import { PANEL_CSP, PanelPageController } from './PanelPage'
+import { ProductConfig, ProductEnvSchema } from '@shared/config/ProductConfig'
+import { PANEL_CSP, PanelPageController, panelCsp } from './PanelPage'
 import { PanelAssetController } from './PanelAsset'
 
 /**
@@ -48,6 +49,44 @@ describe('panel page — the shell', () => {
 		expect(PANEL_CSP).not.toMatch(/script-src[^;]*unsafe-inline/)
 		expect(PANEL_CSP).toContain("frame-ancestors 'none'")
 		expect(PANEL_CSP).toContain("connect-src 'self'")
+	})
+
+	// Spec 2026-11-30 §6/§7: the artifacts' images and videos come through a tunnel whose origin is declared config.
+	it('opens img-src and media-src — and only those — to the declared artifact origins', () => {
+		const directive = (csp: string, name: string) =>
+			csp
+				.split(';')
+				.map(part => part.trim())
+				.find(part => part.startsWith(`${name} `))
+		const csp = panelCsp(['https://files.example.com', 'https://*.tunnel.example.net'])
+		expect(directive(csp, 'img-src')).toBe("img-src 'self' data: https://files.example.com https://*.tunnel.example.net")
+		expect(directive(csp, 'media-src')).toBe("media-src 'self' https://files.example.com https://*.tunnel.example.net")
+		for (const name of ['default-src', 'script-src', 'connect-src', 'frame-ancestors'])
+			expect(directive(csp, name)).not.toContain('example')
+		// No origin declared: media stays this origin's alone.
+		expect(directive(panelCsp([]), 'img-src')).toBe("img-src 'self' data:")
+		expect(directive(panelCsp([]), 'media-src')).toBe("media-src 'self'")
+		// The shell answers with the CSP built from the CONFIG — never a literal origin in the code.
+		expect(PANEL_CSP).toBe(panelCsp(ProductConfig.env.CODM_PANEL_ARTIFACT_ORIGINS))
+	})
+
+	it('reads the origins as a comma list, defaults to the quick tunnel, and refuses what could break the header', () => {
+		const origins = ProductEnvSchema.shape.CODM_PANEL_ARTIFACT_ORIGINS
+		expect(origins.parse(undefined)).toEqual(['https://*.trycloudflare.com'])
+		expect(origins.parse(' https://a.example.com , https://*.b.example.com:8443 ,')).toEqual([
+			'https://a.example.com',
+			'https://*.b.example.com:8443',
+		])
+		expect(origins.parse('')).toEqual([])
+		for (const bad of [
+			"https://a.example.com; script-src 'unsafe-inline'",
+			'https://a.example.com/path',
+			"'unsafe-inline'",
+			'*',
+			'javascript:alert(1)',
+			'https://a.example.com https://b.example.com',
+		])
+			expect(origins.safeParse(bad).success).toBe(false)
 	})
 
 	it('without a built bundle answers 503 with what to run — never an empty page', async () => {

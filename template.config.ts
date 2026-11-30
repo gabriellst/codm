@@ -396,6 +396,15 @@ export const REPO = {
 			example: 'optional',
 			doc: 'painel React da nuvem: required (imagem — o build exige o bundle) ou optional (dev — 503 com a instrução)',
 		},
+		// De onde a casca do painel da nuvem deixa carregar imagem/vídeo dos artefatos (spec 2026-11-30 §6/§7): vira o
+		// `img-src`/`media-src` da CSP. O padrão cobre o Cloudflare Quick Tunnel; um subdomínio fixo depois é só config.
+		CODM_PANEL_ARTIFACT_ORIGINS: {
+			consumers: ['apiTs'],
+			schema: 'product',
+			example: 'https://*.trycloudflare.com',
+			doc: 'origens (vírgula) de onde o painel da nuvem carrega imagem/vídeo dos artefatos — img-src/media-src da CSP; só http(s)://host[:porta], com *. opcional',
+			advanced: true,
+		},
 		CODM_MENTION_FALLBACK_TAG: {
 			consumers: ['apiTs'],
 			schema: 'product',

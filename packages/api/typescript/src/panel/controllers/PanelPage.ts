@@ -1,28 +1,40 @@
 import { injectable } from 'tsyringe-neo'
 import { Controller, z } from '@codm/core-typescript'
+import { ProductConfig } from '@shared/config/ProductConfig'
 import { PanelWebBundle } from '../services/PanelWebBundle'
 
 export const PanelPageInputSchema = z.object({ params: z.object({ token: z.string().min(16).max(128) }) })
 export const PanelPageOutputSchema = z.string().example(['<html>…</html>'])
 
 /**
- * The shell's Content-Security-Policy: everything from this origin, nothing else. The panel's script and
- * styles are files of the bundle (no inline script), the fonts are the system's (no external fetch), and every
- * call is to `/panel/g/:token/*` on the same origin. `style-src 'unsafe-inline'` covers style ATTRIBUTES a
- * primitive may set; scripts get no such exception.
+ * The shell's Content-Security-Policy: everything from this origin, nothing else — except the artifacts' media.
+ * The panel's script and styles are files of the bundle (no inline script), the fonts are the system's (no
+ * external fetch), and every call is to `/panel/g/:token/*` on the same origin. `style-src 'unsafe-inline'`
+ * covers style ATTRIBUTES a primitive may set; scripts get no such exception.
+ *
+ * Images and videos of a task's artifacts (spec 2026-11-30 §6/§7) come from the machine that ran it, through a
+ * tunnel whose origin is DECLARED (`CODM_PANEL_ARTIFACT_ORIGINS`, validated at boot as `http(s)://host[:port]`) —
+ * they widen `img-src` and `media-src` only; scripts, connections and frames stay this origin's alone. Opening an
+ * artifact is a plain `<a target=_blank>`, which no directive governs.
  */
-export const PANEL_CSP = [
-	"default-src 'self'",
-	"script-src 'self'",
-	"style-src 'self' 'unsafe-inline'",
-	"img-src 'self' data:",
-	"connect-src 'self'",
-	"font-src 'self'",
-	"object-src 'none'",
-	"base-uri 'none'",
-	"form-action 'self'",
-	"frame-ancestors 'none'",
-].join('; ')
+export function panelCsp(artifactOrigins: readonly string[]): string {
+	return [
+		"default-src 'self'",
+		"script-src 'self'",
+		"style-src 'self' 'unsafe-inline'",
+		["img-src 'self' data:", ...artifactOrigins].join(' '),
+		["media-src 'self'", ...artifactOrigins].join(' '),
+		"connect-src 'self'",
+		"font-src 'self'",
+		"object-src 'none'",
+		"base-uri 'none'",
+		"form-action 'self'",
+		"frame-ancestors 'none'",
+	].join('; ')
+}
+
+/** The CSP the shell answers with — built once, from the declared artifact origins. */
+export const PANEL_CSP = panelCsp(ProductConfig.env.CODM_PANEL_ARTIFACT_ORIGINS)
 
 /** Headers every answer of the shell carries — the token is in the path. */
 const SHELL_HEADERS = {
