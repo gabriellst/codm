@@ -1,8 +1,10 @@
 import { injectable } from 'tsyringe-neo'
-import { and, asc, desc, eq, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, max } from 'drizzle-orm'
 import { LibSqlDatabaseDriver, tryCatchAsync, LibSqlTransaction } from '@codm/core-typescript'
 import { threads, transcriptEntries, stops } from '@codm/contracts/db'
-import type { ProviderKind, ContactKind, ThreadStatus, BufferSize } from '@codm/contracts-typescript/wire/enums'
+import { StopKind, type ProviderKind, type ContactKind, type ThreadStatus, type BufferSize } from '@codm/contracts-typescript/wire/enums'
+import { StopAnswerSchema, StopAskSchema } from '@shared/objects'
+import { askDueAt } from '../../objects/StopAsk'
 import { Thread, ThreadSchema, type MentionGate, type Participant, type Stop, type TranscriptEntry } from '../../entities/Thread'
 import { ThreadRepository } from './ThreadRepository'
 
@@ -200,6 +202,25 @@ export class LibSqlThreadRepository extends ThreadRepository {
 		return rows.map(row => this.toStop(row))
 	}
 
+	async nextAskSeq(issueId: string, tx?: LibSqlTransaction): Promise<number> {
+		const dbc = tx ?? this.driver.db
+		const [row] = await dbc
+			.select({ last: max(stops.seq) })
+			.from(stops)
+			.where(eq(stops.issueId, issueId))
+		return (row?.last ?? 0) + 1
+	}
+
+	async markAskDelivered(entryId: string, deliveredAt: Date, deadlineMinutes: number, tx?: LibSqlTransaction): Promise<string[]> {
+		const dbc = tx ?? this.driver.db
+		const marked = await dbc
+			.update(stops)
+			.set({ dueAt: askDueAt(deliveredAt, deadlineMinutes) })
+			.where(and(eq(stops.kind, StopKind.QUESTION_ASKED), isNull(stops.resolvedAt), isNull(stops.dueAt), eq(stops.askEntryId, entryId)))
+			.returning({ id: stops.id })
+		return marked.map(row => row.id)
+	}
+
 	// ── Mapping ───────────────────────────────────────────────────────────────────────────────────
 
 	private toDomain(row: typeof threads.$inferSelect): Thread {
@@ -295,10 +316,19 @@ export class LibSqlThreadRepository extends ThreadRepository {
 			raisedAt: stop.raisedAt,
 			resolution: stop.resolution ?? null,
 			resolvedAt: stop.resolvedAt ?? null,
+			ask: stop.ask ?? null,
+			seq: stop.seq ?? null,
+			dueAt: stop.dueAt ?? null,
+			askEntryId: stop.askEntryId ?? null,
+			answer: stop.answer ?? null,
+			answeredBy: stop.answeredBy ?? null,
 		}
 	}
 
-	// No casts, same reason as `toEntry`: `issue_stops.kind` and `.resolution` carry `$type<…>()`.
+	// No casts, same reason as `toEntry`: `issue_stops.kind` and `.resolution` carry `$type<…>()`. The two
+	// JSON columns are PARSED — their shape is the core's (`StopAskSchema` / `StopAnswerSchema`), never
+	// redeclared on the table, so the read is where it is checked. A row 0.12 wrote (with `onPublished`, an
+	// effect, an addressee) parses too: the shape is main's, and an unknown key is dropped.
 	private toStop(row: typeof stops.$inferSelect): Stop {
 		return {
 			stopId: row.id,
@@ -311,6 +341,12 @@ export class LibSqlThreadRepository extends ThreadRepository {
 			raisedAt: row.raisedAt,
 			resolution: row.resolution ?? undefined,
 			resolvedAt: row.resolvedAt ?? undefined,
+			ask: row.ask == null ? undefined : StopAskSchema.parse(row.ask),
+			seq: row.seq ?? undefined,
+			dueAt: row.dueAt ?? undefined,
+			askEntryId: row.askEntryId ?? undefined,
+			answer: row.answer == null ? undefined : StopAnswerSchema.parse(row.answer),
+			answeredBy: row.answeredBy ?? undefined,
 		}
 	}
 

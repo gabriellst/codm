@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import { recommendedSchema } from "./recommendedSchema.ts";
 import { z } from "zod/v4";
 
 export const askOperatorPathParamsSchema = z.object({
@@ -11,7 +12,7 @@ export const askOperatorPathParamsSchema = z.object({
     })
 
 /**
- * @description Ask the operator a question (fire-and-forget; surfaces as a Needs-you stop)
+ * @description Ask the group a question (fire-and-forget). Give 2-6 short options and mark the one you recommend; people can always answer something else
  */
 export const askOperator200Schema = z.object({
     "delivered": z.literal(true),
@@ -19,7 +20,12 @@ export const askOperator200Schema = z.object({
     })
 
 export const askOperatorMutationRequestSchema = z.object({
-    "question": z.string().min(1).max(4000)
+    "question": z.string().min(1).max(4000),
+"options": z.optional(z.array(z.string().min(1).max(200)).min(2).max(6)),
+get "recommended"(){
+                return recommendedSchema.optional()
+              },
+"deadlineMinutes": z.optional(z.int().min(15).max(2880))
     })
 
 export const askOperatorMutationResponseSchema = z.lazy(() => askOperator200Schema)

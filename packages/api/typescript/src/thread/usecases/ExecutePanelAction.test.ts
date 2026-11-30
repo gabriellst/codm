@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
 import { LibSqlDatabaseDriver } from '@codm/core-typescript'
 import {
+	AskAnswerKind,
 	ContactKind,
 	IssueControlSource,
 	IssueStatus,
@@ -247,6 +248,23 @@ describe('ExecutePanelAction — through the roster pull', () => {
 		expect(await testBed.resolve(ThreadRepository).openStops(threadId)).toHaveLength(0)
 		expect((await testBed.resolve(ThreadRepository).findStop(stop.stopId))?.resolution).toBe(StopResolution.APPROVE)
 		expect((await echoes(threadId)).map(entry => entry.text)).toEqual(['Ana aprovou APP-1 pelo painel'])
+	})
+
+	it('ANSWER_ASK (0.13.6, slice A1) is a NAMED refusal reported once — never a throw the cloud would re-deliver', async () => {
+		const { threadId, issueId, memberOf } = await givenGroup()
+		const id = handOut(threadId, memberOf(ANA_JID), {
+			kind: PanelActionKind.ANSWER_ASK,
+			issueId,
+			stopId: '019e4d24-6524-7041-9e1c-8108180cde31',
+			answer: { kind: AskAnswerKind.TEXT, text: 'outra coisa' },
+		})
+		await run()
+		expect(await testBed.resolve(PanelActionLedger).find(id)).toEqual(
+			expect.objectContaining({ outcome: PanelActionOutcome.REFUSED, code: 'RESOLUTION_NOT_APPLICABLE' }),
+		)
+		await run()
+		expect(lastOutcomes()).toEqual([{ actionId: id, status: PanelActionOutcome.REFUSED, code: 'RESOLUTION_NOT_APPLICABLE' }])
+		expect(await echoes(threadId)).toHaveLength(0)
 	})
 
 	it("the account's own number answers as the operator; a muted member and one who left are refused", async () => {

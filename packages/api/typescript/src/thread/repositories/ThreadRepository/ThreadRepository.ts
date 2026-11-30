@@ -64,4 +64,20 @@ export abstract class ThreadRepository extends Repository<Thread> {
 	abstract openStops(threadId: string, tx?: Transaction): Promise<Stop[]>
 	/** Unresolved stops of one issue. Survives for the issue-detail read and the lifecycle tests. */
 	abstract openStopsByIssue(issueId: string, tx?: Transaction): Promise<Stop[]>
+
+	// ── The asks (0.13.6, perguntas com recomendada — ported from main's fase 3) ────────────────────
+
+	/**
+	 * The number the next ask of this issue gets — `max(seq) + 1` over ALL its stops (open or answered), so a
+	 * number is never reused within an issue. Read inside the raising transaction; the unique index
+	 * `stops_issue_seq_unq` refuses the race.
+	 */
+	abstract nextAskSeq(issueId: string, tx?: Transaction): Promise<number>
+	/**
+	 * THE CLOCK OF A QUESTION STARTS HERE: the gateway accepted the message `entryId` (the transcript entry that
+	 * put a question to the group). Every still-open `QUESTION_ASKED` stop that points at it (`askEntryId`)
+	 * and has no deadline yet gets `dueAt = deliveredAt + deadlineMinutes`. Conditional on `due_at IS NULL`: a
+	 * redelivery never pushes a deadline. Returns the ids of the stops whose clock started.
+	 */
+	abstract markAskDelivered(entryId: string, deliveredAt: Date, deadlineMinutes: number, tx?: Transaction): Promise<string[]>
 }

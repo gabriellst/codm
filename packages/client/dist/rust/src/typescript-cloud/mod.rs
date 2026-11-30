@@ -58,6 +58,9 @@ pub mod types {
     ///    "ARTIFACT_NOT_PREVIEWABLE",
     ///    "ARTIFACT_NOT_SERVABLE",
     ///    "ARTIFACT_TOO_LARGE",
+    ///    "ASK_DEFAULT_REQUIRED",
+    ///    "ASK_OPTIONS_DUPLICATED",
+    ///    "ASK_OPTION_UNKNOWN",
     ///    "CANNOT_CONVERT_INPUT",
     ///    "CHANNEL_MEDIA_UNSUPPORTED",
     ///    "CHANNEL_NOT_CONNECTED",
@@ -209,6 +212,12 @@ pub mod types {
         ArtifactNotServable,
         #[serde(rename = "ARTIFACT_TOO_LARGE")]
         ArtifactTooLarge,
+        #[serde(rename = "ASK_DEFAULT_REQUIRED")]
+        AskDefaultRequired,
+        #[serde(rename = "ASK_OPTIONS_DUPLICATED")]
+        AskOptionsDuplicated,
+        #[serde(rename = "ASK_OPTION_UNKNOWN")]
+        AskOptionUnknown,
         #[serde(rename = "CANNOT_CONVERT_INPUT")]
         CannotConvertInput,
         #[serde(rename = "CHANNEL_MEDIA_UNSUPPORTED")]
@@ -454,6 +463,9 @@ pub mod types {
                 Self::ArtifactNotPreviewable => f.write_str("ARTIFACT_NOT_PREVIEWABLE"),
                 Self::ArtifactNotServable => f.write_str("ARTIFACT_NOT_SERVABLE"),
                 Self::ArtifactTooLarge => f.write_str("ARTIFACT_TOO_LARGE"),
+                Self::AskDefaultRequired => f.write_str("ASK_DEFAULT_REQUIRED"),
+                Self::AskOptionsDuplicated => f.write_str("ASK_OPTIONS_DUPLICATED"),
+                Self::AskOptionUnknown => f.write_str("ASK_OPTION_UNKNOWN"),
                 Self::CannotConvertInput => f.write_str("CANNOT_CONVERT_INPUT"),
                 Self::ChannelMediaUnsupported => f.write_str("CHANNEL_MEDIA_UNSUPPORTED"),
                 Self::ChannelNotConnected => f.write_str("CHANNEL_NOT_CONNECTED"),
@@ -607,6 +619,9 @@ pub mod types {
                 "ARTIFACT_NOT_PREVIEWABLE" => Ok(Self::ArtifactNotPreviewable),
                 "ARTIFACT_NOT_SERVABLE" => Ok(Self::ArtifactNotServable),
                 "ARTIFACT_TOO_LARGE" => Ok(Self::ArtifactTooLarge),
+                "ASK_DEFAULT_REQUIRED" => Ok(Self::AskDefaultRequired),
+                "ASK_OPTIONS_DUPLICATED" => Ok(Self::AskOptionsDuplicated),
+                "ASK_OPTION_UNKNOWN" => Ok(Self::AskOptionUnknown),
                 "CANNOT_CONVERT_INPUT" => Ok(Self::CannotConvertInput),
                 "CHANNEL_MEDIA_UNSUPPORTED" => Ok(Self::ChannelMediaUnsupported),
                 "CHANNEL_NOT_CONNECTED" => Ok(Self::ChannelNotConnected),

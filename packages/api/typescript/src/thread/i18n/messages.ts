@@ -1,5 +1,6 @@
-import { Language, StopKind } from '@codm/contracts-typescript/wire/enums'
+import { AskAnswerKind, Language, StopKind } from '@codm/contracts-typescript/wire/enums'
 import { defineMessages } from '@shared/i18n/messages'
+import type { AskDefault } from '@shared/objects'
 import { PanelActionEcho } from '../enums/PanelActionEcho'
 
 /**
@@ -92,6 +93,72 @@ function whenEn(at: Date, now: Date): string {
 	return day('en-US', at) === day('en-US', now) ? `at ${clock('en-US', at)}` : `on ${day('en-US', at)} at ${clock('en-US', at)}`
 }
 
+/**
+ * A pergunta de uma tarefa no grupo (0.13.6, perguntas com recomendada — o formato LITERAL da spec
+ * `.specs/2026-11-30-perguntas-com-recomendada-design.md`, "Formato no grupo"; o teste compara).
+ *
+ * `number` só vem quando a tarefa tem mais de uma pergunta aberta (é o `seq` da pergunta); `deadlineMinutes`
+ * só vem numa pergunta com recomendada (`QUESTION_ASKED`) — sem ele a tarefa fica parada até alguém responder.
+ */
+export interface AskChannelParams {
+	key: string
+	number?: number
+	question: string
+	options: readonly { id: string; label: string }[]
+	/** A recomendada (⭐) — o que a tarefa segue quando ninguém responde no prazo. */
+	recommended?: AskDefault
+	deadlineMinutes?: number
+}
+
+/** Um prazo como as pessoas leem: `15 min`, `2 h`, `1 h 30 min`. */
+function duration(minutes: number): string {
+	const hours = Math.floor(minutes / 60)
+	const rest = minutes % 60
+	if (hours === 0) return `${rest} min`
+	return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+}
+
+/** As partes da mensagem que não dependem do idioma: a pergunta, as alternativas e o que se responde. */
+function askParts(p: AskChannelParams): { question: string; options: string; answers: string; fallback: string | undefined } {
+	const prefix = p.number === undefined ? '' : `${p.number}`
+	const star = (id: string) => (p.recommended?.kind === AskAnswerKind.OPTION && p.recommended.optionId === id ? ' ⭐' : '')
+	const fallback =
+		p.recommended === undefined
+			? undefined
+			: p.recommended.kind === AskAnswerKind.OPTION
+				? p.recommended.optionId
+				: `"${p.recommended.text}"`
+	return {
+		question: p.number === undefined ? p.question : `${p.number}. ${p.question}`,
+		// Uma alternativa por linha, com LINHA EM BRANCO entre elas (decisão do dono, 25/11).
+		options: p.options.map(option => `${option.id}) ${option.label}${star(option.id)}`).join('\n\n'),
+		answers: p.options.map(option => `${prefix}${option.id}`).join(', '),
+		fallback,
+	}
+}
+
+function askMessage(
+	p: AskChannelParams,
+	words: {
+		needs: string
+		deadline: (dur: string, fallback: string) => string
+		blocked: string
+		reply: (answers: string) => string
+		replyFree: string
+	},
+): string {
+	const parts = askParts(p)
+	const blocks = [`❓ ${p.key} ${words.needs}`, parts.question]
+	if (parts.options.length > 0) blocks.push(parts.options)
+	blocks.push(
+		p.deadlineMinutes !== undefined && parts.fallback !== undefined
+			? words.deadline(duration(p.deadlineMinutes), parts.fallback)
+			: words.blocked,
+	)
+	blocks.push(parts.answers.length > 0 ? words.reply(parts.answers) : words.replyFree)
+	return blocks.join('\n\n')
+}
+
 interface ProviderPausedParams {
 	until: Date
 	now: Date
@@ -126,6 +193,15 @@ const PT_MESSAGES = {
 	 * quem e o quê — nunca o texto de uma orientação, que foi para a sessão da issue e não para a sala.
 	 */
 	panelActionEcho: (p: PanelEchoParams) => `${p.name} ${PANEL_ECHO_PT[p.echo]} ${p.key} pelo painel`,
+	/** A pergunta de uma tarefa no grupo (0.13.6) — ver `AskChannelParams`. */
+	askChannelMessage: (p: AskChannelParams) =>
+		askMessage(p, {
+			needs: 'precisa de uma resposta',
+			deadline: (dur, fallback) => `Sem resposta em ${dur}, sigo com ${fallback}.`,
+			blocked: '🔒 Parada até alguém responder.',
+			reply: answers => `Responda citando esta mensagem: ${answers} — ou escreva outra resposta.`,
+			replyFree: 'Responda citando esta mensagem.',
+		}),
 }
 
 export const THREAD_MESSAGES = defineMessages<typeof PT_MESSAGES>({
@@ -137,5 +213,13 @@ export const THREAD_MESSAGES = defineMessages<typeof PT_MESSAGES>({
 			`I hit the usage limit of the agent's provider account. Messages are queued and I'll answer again ${whenEn(p.until, p.now)}.`,
 		panelCode: p => `Your codm panel code: ${p.code} — valid for 10 min.`,
 		panelActionEcho: p => `${p.name} ${PANEL_ECHO_EN[p.echo]} ${p.key} from the panel`,
+		askChannelMessage: p =>
+			askMessage(p, {
+				needs: 'needs an answer',
+				deadline: (dur, fallback) => `Without an answer in ${dur}, I'll go with ${fallback}.`,
+				blocked: '🔒 Stopped until someone answers.',
+				reply: answers => `Reply quoting this message: ${answers} — or write another answer.`,
+				replyFree: 'Reply quoting this message.',
+			}),
 	},
 })

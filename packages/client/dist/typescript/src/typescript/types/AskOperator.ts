@@ -3,6 +3,7 @@
 * Do not edit manually.
 */
 
+import type { Recommended } from "./Recommended.ts";
 
 export type AskOperatorPathParams = {
     /**
@@ -22,7 +23,7 @@ export const AskOperator200DeliveredEnum = {
 export type AskOperator200DeliveredEnumKey = (typeof AskOperator200DeliveredEnum)[keyof typeof AskOperator200DeliveredEnum];
 
 /**
- * @description Ask the operator a question (fire-and-forget; surfaces as a Needs-you stop)
+ * @description Ask the group a question (fire-and-forget). Give 2-6 short options and mark the one you recommend; people can always answer something else
 */
 export type AskOperator200 = {
     /**
@@ -42,6 +43,20 @@ export type AskOperatorMutationRequest = {
      * @type string
     */
     question: string;
+    /**
+     * @type array | undefined
+    */
+    options?: string[];
+    /**
+     * @type string | undefined
+    */
+    recommended?: Recommended;
+    /**
+     * @minLength 15
+     * @maxLength 2880
+     * @type integer | undefined
+    */
+    deadlineMinutes?: number;
 };
 
 export type AskOperatorMutationResponse = AskOperator200;

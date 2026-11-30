@@ -3,11 +3,15 @@ import { Handler, z, BaseError, CommandQueue } from '@codm/core-typescript'
 import type { Transaction } from '@codm/core-typescript'
 import { MessageAuthor, StopKind, TranscriptKind } from '@codm/contracts-typescript/wire/enums'
 import { CloudSession } from '@shared/services/CloudSession'
+import { resolveThreadLanguage } from '@shared/i18n/messages'
+import { StopAskSchema } from '@shared/objects'
 import { IssueRepository } from '@issue/repositories/IssueRepository'
 import { ThreadRepository } from '../repositories/ThreadRepository'
 import { StopPolicyConfigRepository, type StopPolicy } from '../repositories/StopPolicyConfigRepository'
 import { NOTIFIES_ON_CHANNEL } from '../utils/StopChannelNotice'
 import { THREAD_MESSAGES } from '../i18n/messages'
+import { ASKED_AS, QUESTION_DEADLINE_DEFAULT_MINUTES, QuestionDeadlineMinutesSchema, StopAsk } from '../objects/StopAsk'
+import type { Thread, TranscriptEntry } from '../entities/Thread'
 import type { DeliverChannelMessage } from './DeliverChannelMessage'
 import type { ApplicationErrors } from '../errors'
 
@@ -29,6 +33,14 @@ export const RaiseStopInputSchema = z.object({
 	 */
 	title: z.string().optional(),
 	detail: z.string(),
+	/**
+	 * The ASK of a `DECISION_REQUESTED` / `QUESTION_ASKED` stop (0.13.6, main's fase 3) — required for those
+	 * two kinds and refused on every other (`ASKED_AS`). The `StopAsk` value object validates it and decides
+	 * the kind it is raised as.
+	 */
+	ask: StopAskSchema.optional(),
+	/** How long a QUESTION_ASKED waits once its message is delivered — absent ⇒ 2 h. Ignored on a decision. */
+	deadlineMinutes: QuestionDeadlineMinutesSchema.optional(),
 })
 
 export const RaiseStopOutputSchema = z.object({ stopId: z.uuid() })
@@ -104,8 +116,8 @@ export class RaiseStop extends Handler<typeof RaiseStopInputSchema, typeof Raise
 
 		// The archived guard applies only when there IS an issue. A thread-level stop has no issue to be
 		// archived, and demanding one back would re-close the hole decision 4 opens.
+		const issue = input.issueId ? await this.issues.findById(input.issueId) : undefined
 		if (input.issueId) {
-			const issue = await this.issues.findById(input.issueId)
 			if (!issue) throw new BaseError<ApplicationErrors>('ISSUE_NOT_FOUND', `no issue ${input.issueId}`)
 			if (issue.archived) throw new BaseError<ApplicationErrors>('ISSUE_ARCHIVED', `issue ${input.issueId} is archived`)
 		}
@@ -114,6 +126,13 @@ export class RaiseStop extends Handler<typeof RaiseStopInputSchema, typeof Raise
 		if (!policy[POLICY_KEY[input.kind]]) {
 			throw new BaseError<ApplicationErrors>('STOP_CRITERION_DISABLED', `the ${input.kind} criterion is disabled`)
 		}
+
+		// THE ASK PATH (0.13.6, perguntas com recomendada). The value object refuses an ask on a kind that does
+		// not ask; the aggregate refuses an ask kind raised without one. An ISSUE's ask speaks in its own format
+		// — the question, its alternatives, the ⭐ and the deadline — and the stop records the entry that carried
+		// it (`askEntryId`), so a quoted reply can find the question it answers.
+		const ask = input.ask ? StopAsk.forKind(input.kind, input.ask) : undefined
+		if (ask && issue) return this.raiseAsk(thread, input, ask, { issueId: issue.id.value, key: issue.key }, tx)
 
 		// O IDIOMA SÓ É BUSCADO QUANDO ALGUÉM VAI USÁ-LO — e essa é a correção, não uma otimização.
 		//
@@ -175,6 +194,75 @@ export class RaiseStop extends Handler<typeof RaiseStopInputSchema, typeof Raise
 			}
 
 			await this.threads.save(thread, tx)
+			return { stopId: stop.stopId }
+		})
+	}
+
+	/**
+	 * Raise an issue's ask and put it to the group. Everything happens in ONE transaction — the number, the
+	 * message entry, the stop pointing at it and the delivery command — so a stop that commits always asked,
+	 * and one that fails never leaves a question nobody can answer.
+	 *
+	 * NUMBERING: `seq` is the ask's number within its issue (`nextAskSeq`); the message shows it (`1.`, `1A`)
+	 * only when the issue has more than one open ask once this one is raised — a lone question reads plain.
+	 *
+	 * THE CLOCK: a QUESTION_ASKED gets no `dueAt` here. Its deadline travels on the delivery command and starts
+	 * when the gateway ACCEPTS the message (`DeliverChannelMessage` → `markAskDelivered`): a question nobody
+	 * received never falls due.
+	 */
+	private async raiseAsk(
+		thread: Thread,
+		input: this['input'],
+		ask: StopAsk,
+		issue: { issueId: string; key: string },
+		tx: Transaction | undefined,
+	): Promise<this['output']> {
+		const ownerLanguage = thread.language ? undefined : (await this.session.identity())?.user.language
+		const language = resolveThreadLanguage(thread.language, ownerLanguage)
+		const deadlineMinutes = ask.kind === StopKind.QUESTION_ASKED ? (input.deadlineMinutes ?? QUESTION_DEADLINE_DEFAULT_MINUTES) : undefined
+
+		return this.withTransaction(tx, async tx => {
+			const seq = await this.threads.nextAskSeq(issue.issueId, tx)
+			const openAsks = (await this.threads.openStopsByIssue(issue.issueId, tx)).filter(stop => ASKED_AS[stop.kind] !== undefined)
+			const entry: TranscriptEntry = thread.recordEntry({
+				kind: TranscriptKind.SYSTEM,
+				text: THREAD_MESSAGES.askChannelMessage(language, {
+					key: issue.key,
+					number: openAsks.length > 0 ? seq : undefined,
+					question: ask.question,
+					options: ask.options,
+					recommended: ask.default,
+					deadlineMinutes,
+				}),
+				issueId: issue.issueId,
+			})
+			const stop = thread.raiseStop({
+				stopId: input.stopId,
+				issueId: issue.issueId,
+				title: input.title ?? THREAD_MESSAGES.stopTitle(language, { kind: ask.kind }),
+				detail: input.detail,
+				ask,
+				seq,
+				askEntryId: entry.entryId,
+			})
+			await this.threads.save(thread, tx)
+
+			await this.commands.enqueueCommand<DeliverChannelMessage>(
+				'deliver_channel_message',
+				{
+					ownerId: thread.ownerId,
+					channelId: thread.channelId,
+					contactExternalId: thread.contactRef.externalId,
+					text: entry.text,
+					author: MessageAuthor.SYSTEM,
+					replyEntryId: entry.entryId,
+					replyThreadId: thread.id.value,
+					reactionsEnabled: thread.reactionsEnabled,
+					askDeadlineMinutes: deadlineMinutes,
+				},
+				{ jobId: entry.entryId },
+				tx,
+			)
 			return { stopId: stop.stopId }
 		})
 	}

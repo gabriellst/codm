@@ -136,7 +136,11 @@ export class IssueWorkPromptBuilder {
 			`  · finished → call the ${operationIdOf(TransitionIssueStatusController)} tool with status COMPLETED and a short summary.`,
 			`  · blocked and you need the operator to decide or approve → call the ${operationIdOf(RaiseStopController)} tool ` +
 				'(not for an action the permission filter refused — see WHEN AN ACTION IS BLOCKED).',
-			`  · you need one specific answer to keep going → call the ${operationIdOf(AskOperatorController)} tool.`,
+			`  · you need one specific answer to keep going → call the ${operationIdOf(AskOperatorController)} tool ` +
+				'with 2–6 short options and the one you recommend (recommended: its letter, A–F). ' +
+				'Without a recommendation the task waits for an answer; with one it goes on with it if nobody answers in time. ' +
+				'People may always answer "Outro" (their own words), so never add an "other" option. ' +
+				'Then end the turn — the answer arrives as a new message.',
 			`  · produced a link, image or file worth keeping → call the ${operationIdOf(RecordArtifactController)} tool.`,
 			'Every one of those tools takes the ids of THIS issue, and no other values are accepted:',
 			`  threadId: ${input.threadId}`,

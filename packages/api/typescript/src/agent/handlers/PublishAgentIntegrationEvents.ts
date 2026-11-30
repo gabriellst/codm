@@ -137,6 +137,10 @@ export class PublishAgentIntegrationEvents extends EventHandler<
 						// HOW we learned the fact, which is a context-private observation, and forwarding it
 						// would turn a zero-cost domain field into a contract change (§4.3 rule 6).
 						detail: event.payload.detail,
+						// 0.13.6 (perguntas com recomendada): the ask — already validated by the tool that raised it —
+						// rides the frozen event as `unknown` (main's), and a question's deadline beside it.
+						ask: event.payload.ask,
+						deadlineMinutes: event.payload.deadlineMinutes,
 					},
 				}),
 			)

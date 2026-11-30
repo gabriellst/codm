@@ -14,6 +14,11 @@ export type ThreadDomainErrors =
 	| 'STOP_NOT_IN_THREAD'
 	| 'STOP_ALREADY_RESOLVED'
 	| 'RESOLUTION_NOT_APPLICABLE'
+	// The ASK of a stop (fase 3, ported in 0.13.6) — the `StopAsk` value object's: an option id named twice,
+	// a default (the recommended option) naming no option of the ask, a question with no default.
+	| 'ASK_OPTION_UNKNOWN'
+	| 'ASK_OPTIONS_DUPLICATED'
+	| 'ASK_DEFAULT_REQUIRED'
 	// Soft delete (thread-deletion spec, decision 8) — `Thread.delete()` refuses a second deletion.
 	| 'THREAD_ALREADY_DELETED'
 	// The operator's custom prompt is capped: it rides in EVERY turn this conversation answers, so an
@@ -101,6 +106,10 @@ registerErrorCodes({
 	STOP_NOT_IN_THREAD: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	STOP_ALREADY_RESOLVED: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	RESOLUTION_NOT_APPLICABLE: HttpStatusCode.UNPROCESSABLE_ENTITY,
+	// 422 beside their siblings: well-formed, but the ask breaks a rule of the stop.
+	ASK_OPTION_UNKNOWN: HttpStatusCode.UNPROCESSABLE_ENTITY,
+	ASK_OPTIONS_DUPLICATED: HttpStatusCode.UNPROCESSABLE_ENTITY,
+	ASK_DEFAULT_REQUIRED: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	// CONFLICT, not 422: the request is well-formed and was legal a moment ago — the row simply moved on.
 	// Same status THREAD_ALREADY_ATTACHED carries, for the same "you are acting on a stale screen" cause.
 	THREAD_ALREADY_DELETED: HttpStatusCode.CONFLICT,

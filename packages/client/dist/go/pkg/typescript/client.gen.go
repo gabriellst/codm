@@ -63,6 +63,9 @@ const (
 	ARTIFACTNOTPREVIEWABLE          ApiErrors = "ARTIFACT_NOT_PREVIEWABLE"
 	ARTIFACTNOTSERVABLE             ApiErrors = "ARTIFACT_NOT_SERVABLE"
 	ARTIFACTTOOLARGE                ApiErrors = "ARTIFACT_TOO_LARGE"
+	ASKDEFAULTREQUIRED              ApiErrors = "ASK_DEFAULT_REQUIRED"
+	ASKOPTIONSDUPLICATED            ApiErrors = "ASK_OPTIONS_DUPLICATED"
+	ASKOPTIONUNKNOWN                ApiErrors = "ASK_OPTION_UNKNOWN"
 	CANNOTCONVERTINPUT              ApiErrors = "CANNOT_CONVERT_INPUT"
 	CHANNELMEDIAUNSUPPORTED         ApiErrors = "CHANNEL_MEDIA_UNSUPPORTED"
 	CHANNELNOTCONNECTED             ApiErrors = "CHANNEL_NOT_CONNECTED"
@@ -201,6 +204,12 @@ func (e ApiErrors) Valid() bool {
 	case ARTIFACTNOTSERVABLE:
 		return true
 	case ARTIFACTTOOLARGE:
+		return true
+	case ASKDEFAULTREQUIRED:
+		return true
+	case ASKOPTIONSDUPLICATED:
+		return true
+	case ASKOPTIONUNKNOWN:
 		return true
 	case CANNOTCONVERTINPUT:
 		return true
@@ -1252,6 +1261,36 @@ func (e ProviderStatus) Valid() bool {
 	}
 }
 
+// Defines values for Recommended.
+const (
+	A Recommended = "A"
+	B Recommended = "B"
+	C Recommended = "C"
+	D Recommended = "D"
+	E Recommended = "E"
+	F Recommended = "F"
+)
+
+// Valid indicates whether the value is a known member of the Recommended enum.
+func (e Recommended) Valid() bool {
+	switch e {
+	case A:
+		return true
+	case B:
+		return true
+	case C:
+		return true
+	case D:
+		return true
+	case E:
+		return true
+	case F:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RegretWindowOutcome.
 const (
 	CANCELLEDBYPAUSE RegretWindowOutcome = "CANCELLED_BY_PAUSE"
@@ -1564,6 +1603,9 @@ type ProviderKind string
 // ProviderStatus defines model for ProviderStatus.
 type ProviderStatus string
 
+// Recommended defines model for Recommended.
+type Recommended string
+
 // RegretWindowOutcome defines model for RegretWindowOutcome.
 type RegretWindowOutcome string
 
@@ -1823,7 +1865,10 @@ type ForkIssueJSONBody struct {
 
 // AskOperatorJSONBody defines parameters for AskOperator.
 type AskOperatorJSONBody struct {
-	Question string `json:"question"`
+	DeadlineMinutes *int         `json:"deadlineMinutes,omitempty"`
+	Options         *[]string    `json:"options,omitempty"`
+	Question        string       `json:"question"`
+	Recommended     *Recommended `json:"recommended,omitempty"`
 }
 
 // TransitionIssueStatusJSONBody defines parameters for TransitionIssueStatus.

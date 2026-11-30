@@ -21,6 +21,8 @@ import {
 import { effectiveModel, offersModel } from '@catalog'
 import type { DomainErrors } from '../errors'
 import { OPERATOR_PARTICIPANT_ID } from '../objects/TranscriptSpeaker'
+import { StopAnswerSchema, StopAskSchema } from '@shared/objects'
+import { ASKED_AS, type StopAsk } from '../objects/StopAsk'
 import { mentionsTag, stripMentionTag, MentionGateSchema, CustomPromptSchema } from '../schemas'
 import { isResolutionApplicable, RESUMES_WITH_RESOLVER_POSTURE } from '../utils/StopResolutions'
 import { ThreadStopResolvedEvent } from '../events/ThreadStopResolvedEvent'
@@ -144,6 +146,21 @@ export const StopSchema = z.object({
 	raisedAt: z.date(),
 	resolution: z.enum(StopResolution).optional(),
 	resolvedAt: z.date().optional(),
+	/**
+	 * FASE 3 (main), ported in 0.13.6 — the ASK of a `DECISION_REQUESTED` / `QUESTION_ASKED` stop, as the
+	 * issue put it (validated by the `StopAsk` value object when raised); absent on every other kind. `seq`
+	 * numbers the asks per issue (the `1` of "1A"); `dueAt` is set ONCE, when the message carrying a question
+	 * is accepted by the gateway (absent until then, always absent on a decision); `askEntryId` is the
+	 * transcript entry that put the ask to the group — the message a quoted reply points at.
+	 */
+	ask: StopAskSchema.optional(),
+	seq: z.number().int().positive().optional(),
+	dueAt: z.date().optional(),
+	askEntryId: z.string().optional(),
+	/** The answer recorded by the resolution — a person's, or the default the deadline applied (slice A2). */
+	answer: StopAnswerSchema.optional(),
+	/** The participant who answered — absent when nobody did (the default applied). */
+	answeredBy: z.string().optional(),
 })
 
 /** The UPDATE half of a resolution: `save` stamps these two columns on an already-persisted stop. */
@@ -259,6 +276,16 @@ export type TranscriptEntry = Z.infer<typeof TranscriptEntrySchema>
 export type QuotedEntryRef = Z.infer<typeof QuotedEntryRefSchema>
 export type Stop = Z.infer<typeof StopSchema>
 export type StopResolutionPatch = Z.infer<typeof StopResolutionPatchSchema>
+
+/**
+ * What `Thread.raiseStop` takes — a stop of a given kind, OR an ask (fase 3), whose kind the `StopAsk` value
+ * object derives. `seq` is the ask's number within its issue, read by the raising use case inside its
+ * transaction (`ThreadRepository.nextAskSeq`) — the aggregate does not hold the other issues' stops.
+ */
+export type StopRaise = { stopId?: string; issueId?: string; title: string; detail: string } & (
+	| { kind: StopKind }
+	| { ask: StopAsk; seq?: number; askEntryId?: string }
+)
 
 /**
  * The UPDATE half of a late routing (fase 2, triagem paralela): an entry recorded unrouted, linked to the
@@ -818,18 +845,25 @@ export class Thread extends AggregateRoot<typeof ThreadSchema> {
 	 * `AgentRunStopRaisedEvent`, and this is the consumer materializing it. Re-announcing it here would
 	 * be a loop.
 	 */
-	raiseStop(input: { stopId?: string; issueId?: string; kind: StopKind; title: string; detail: string }): Stop {
+	raiseStop(input: StopRaise): Stop {
+		// A decision or a question raised WITHOUT its ask is a stop nobody could answer (fase 3).
+		if ('kind' in input && ASKED_AS[input.kind]) {
+			throw new BaseError<DomainErrors>('INVALID_REQUEST', `a ${input.kind} stop needs its ask`)
+		}
+		// An ask decides its own kind (`StopAsk.kind`) — the caller says what it asked for, never what it becomes.
+		const asked =
+			'ask' in input ? { kind: input.ask.kind, ask: input.ask.toAsk(), seq: input.seq, askEntryId: input.askEntryId } : { kind: input.kind }
 		const stop: Stop = {
 			stopId: input.stopId ?? Id.value(),
 			ownerId: this.ownerId,
 			issueId: input.issueId,
 			threadId: this.id.value,
-			kind: input.kind,
 			title: input.title,
 			detail: input.detail,
 			raisedAt: new Date(),
 			resolution: undefined,
 			resolvedAt: undefined,
+			...asked,
 		}
 		this.pendingStops.push(stop)
 		return stop

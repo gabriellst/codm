@@ -999,7 +999,7 @@
           "mcp:issue-handling",
           "mcp:orchestration"
         ],
-        "description": "Ask the operator a question (fire-and-forget; surfaces as a Needs-you stop)",
+        "description": "Ask the group a question (fire-and-forget). Give 2-6 short options and mark the one you recommend; people can always answer something else",
         "operationId": "AskOperator",
         "requestBody": {
           "content": {
@@ -1011,6 +1011,24 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 4000
+                  },
+                  "options": {
+                    "minItems": 2,
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  },
+                  "recommended": {
+                    "$ref": "#/components/schemas/Recommended"
+                  },
+                  "deadlineMinutes": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 2880
                   }
                 },
                 "required": [
@@ -1018,11 +1036,22 @@
                 ]
               },
               "examples": {
-                "default": {
+                "example1": {
                   "value": {
                     "question": "Should the refund be full or partial for orders older than 90 days?"
                   },
-                  "summary": "Example"
+                  "summary": "Example 1"
+                },
+                "example2": {
+                  "value": {
+                    "question": "A prévia está pronta. Publico o ajuste do cupom agora ou espero o fim do dia?",
+                    "options": [
+                      "Publicar agora",
+                      "Esperar o fim do dia"
+                    ],
+                    "recommended": "A"
+                  },
+                  "summary": "Example 2"
                 }
               }
             }
@@ -1050,7 +1079,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Ask the operator a question (fire-and-forget; surfaces as a Needs-you stop)",
+            "description": "Ask the group a question (fire-and-forget). Give 2-6 short options and mark the one you recommend; people can always answer something else",
             "content": {
               "application/json": {
                 "schema": {
@@ -9779,6 +9808,9 @@
           "ARTIFACT_NOT_PREVIEWABLE",
           "ARTIFACT_NOT_SERVABLE",
           "ARTIFACT_TOO_LARGE",
+          "ASK_DEFAULT_REQUIRED",
+          "ASK_OPTIONS_DUPLICATED",
+          "ASK_OPTION_UNKNOWN",
           "CANNOT_CONVERT_INPUT",
           "CHANNEL_MEDIA_UNSUPPORTED",
           "CHANNEL_NOT_CONNECTED",
@@ -9948,6 +9980,17 @@
           "DECISION_REQUESTED",
           "QUESTION_ASKED",
           "STALLED"
+        ]
+      },
+      "Recommended": {
+        "type": "string",
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
         ]
       },
       "ArtifactKind": {
@@ -10314,6 +10357,9 @@
     "ARTIFACT_NOT_PREVIEWABLE",
     "ARTIFACT_NOT_SERVABLE",
     "ARTIFACT_TOO_LARGE",
+    "ASK_DEFAULT_REQUIRED",
+    "ASK_OPTIONS_DUPLICATED",
+    "ASK_OPTION_UNKNOWN",
     "CANNOT_CONVERT_INPUT",
     "CHANNEL_MEDIA_UNSUPPORTED",
     "CHANNEL_NOT_CONNECTED",

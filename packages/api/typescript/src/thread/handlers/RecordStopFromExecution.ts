@@ -3,6 +3,7 @@ import { BaseError, EventHandler, LoggingService } from '@codm/core-typescript'
 import { ThreadStopRaisedEvent } from '@codm/contracts-typescript/wire/events'
 import { StopKind } from '@codm/contracts-typescript/wire/enums'
 import { Id } from '@codm/core-typescript'
+import { StopAskSchema } from '@shared/objects'
 import { RaiseStop } from '../usecases/RaiseStop'
 
 /**
@@ -47,6 +48,11 @@ export class RecordStopFromExecution extends EventHandler<typeof ThreadStopRaise
 				kind: event.payload.kind,
 				title,
 				detail,
+				// The ask (0.13.6, main's fase 3) rides the frozen event as `unknown` — the codegen carries no nested
+				// shape — so the consumer parses it against the core's schema. A malformed ask throws and the
+				// outbox retries; the tool that raised it already validated it, so that is a defect, not a path.
+				ask: StopAskSchema.optional().parse(event.payload.ask),
+				deadlineMinutes: event.payload.deadlineMinutes,
 			})
 		} catch (error) {
 			// ONLY the sanctioned no-op outcomes are swallowed (the stop is simply not recorded). Anything
