@@ -90,15 +90,23 @@ describe('PublishPanelRoster', () => {
 				threadId,
 				members: expect.arrayContaining([
 					// The owner's own number IS the operator on the channel — it inherits the operator's grant.
-					{ memberId: key.memberIdOf(threadId, OWNER_JID), name: 'Dona', canRelease: true },
-					{ memberId: key.memberIdOf(threadId, ANA_JID), name: 'Ana', canRelease: true },
-					{ memberId: key.memberIdOf(threadId, BETO_JID), name: 'Beto', canRelease: false },
+					{ memberId: key.memberIdOf(threadId, OWNER_JID), personId: key.personIdOf(OWNER_JID), name: 'Dona', canRelease: true },
+					{ memberId: key.memberIdOf(threadId, ANA_JID), personId: key.personIdOf(ANA_JID), name: 'Ana', canRelease: true },
+					{ memberId: key.memberIdOf(threadId, BETO_JID), personId: key.personIdOf(BETO_JID), name: 'Beto', canRelease: false },
 				]),
 				openStops: [],
 			},
 		])
 		expect(batch?.groups[0]?.members).toHaveLength(3)
-		for (const member of batch?.groups[0]?.members ?? []) expect(member.memberId).toMatch(/^[A-Za-z0-9_-]{22}$/)
+		for (const member of batch?.groups[0]?.members ?? []) {
+			expect(member.memberId).toMatch(/^[A-Za-z0-9_-]{22}$/)
+			expect(member.personId).toMatch(/^[A-Za-z0-9_-]{22}$/)
+			// Its own domain: a person id is never one of the group-scoped member ids.
+			expect(batch?.groups[0]?.members.map(other => other.memberId)).not.toContain(member.personId)
+		}
+		// Group-scoped vs install-scoped: the member id changes with the group, the person id has no group in it.
+		expect(key.memberIdOf(threadId, ANA_JID)).not.toBe(key.memberIdOf('019e4d24-6524-7041-9e1c-8108180cdfff', ANA_JID))
+		expect(key.personIdOf(ANA_JID)).not.toBe(key.personIdOf(BETO_JID))
 
 		const wire = JSON.stringify(relay().batches)
 		expect(wire).not.toContain('@')

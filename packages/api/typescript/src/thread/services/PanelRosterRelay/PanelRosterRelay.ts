@@ -3,6 +3,8 @@ import type { PanelActionDelivery, PanelActionOutcome, PanelOpenStop } from '@sh
 /** One person as the cloud panel may know them — opaque id, display name, the "pode liberar" grant. */
 export interface PanelRosterMember {
 	memberId: string
+	/** The same person across this install's groups (`PanelMemberKey.personIdOf`) — the cloud never sends it to a browser. */
+	personId: string
 	name: string
 	canRelease: boolean
 }

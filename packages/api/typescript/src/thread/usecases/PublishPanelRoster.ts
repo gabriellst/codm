@@ -198,7 +198,13 @@ export class PublishPanelRoster extends Handler<typeof PublishPanelRosterInputSc
 			const asParticipant = externalId === channel?.ownerRemoteId ? OPERATOR_PARTICIPANT_ID : externalId
 			const memberId = this.memberKey.memberIdOf(threadId, externalId)
 			local.set(`${threadId}\n${memberId}`, { externalId, participantId: asParticipant, name, thread })
-			members.push({ memberId, name, canRelease: thread.postureOf(asParticipant) === PermissionPosture.BYPASS })
+			members.push({
+				memberId,
+				// The same person in every group of this install — the cloud's unified panel (30/11) switches groups by it.
+				personId: this.memberKey.personIdOf(externalId),
+				name,
+				canRelease: thread.postureOf(asParticipant) === PermissionPosture.BYPASS,
+			})
 		}
 		return members
 	}
