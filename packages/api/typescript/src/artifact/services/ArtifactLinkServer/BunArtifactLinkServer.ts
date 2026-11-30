@@ -63,6 +63,9 @@ export class BunArtifactLinkServer extends ArtifactLinkServer {
 			// second daemon (or a stale one) would bind the same port SILENTLY and the kernel would split the
 			// tunnel's requests between them. Off, a taken port throws, and the lifecycle logs it.
 			reusePort: false,
+			// Bun's default (10 s) would cut a `<video>` whose viewer paused — backpressure stops the reads, and
+			// an idle socket is closed. The browser recovers with a new Range request, but needlessly.
+			idleTimeout: 120,
 			fetch: request => this.respond(request),
 			error: () => bare(HttpStatusCode.INTERNAL_SERVER_ERROR),
 		})

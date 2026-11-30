@@ -15,9 +15,10 @@ import { ArtifactLinkServer } from './services/ArtifactLinkServer'
  * `ArtifactAccess` simplesmente não emite URL de proxy até o próximo boot.
  */
 export const start = async (container: DependencyContainer): Promise<void> => {
-	const server = resolve(container, ArtifactLinkServer)
+	// The resolve is INSIDE the guard too: with the origin on it builds the real listener and its whole
+	// dependency chain, and a throw there would abort the boot just the same.
 	try {
-		await server.start()
+		await resolve(container, ArtifactLinkServer).start()
 	} catch (error) {
 		resolve(container, LoggingService).warn({
 			content: {

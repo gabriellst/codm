@@ -3,7 +3,7 @@ import { BaseError, Config, Handler, LibSqlDatabaseDriver, resolveDataDir, z } f
 import { ArtifactRepository } from '../repositories/ArtifactRepository'
 import { ArtifactLinkSigner, type ArtifactLinkVerdict } from '../services/ArtifactLinkSigner'
 import { artifactRootsOf, realFileOf } from '../utils/artifactRoots'
-import { ArtifactDisposition, servable } from '../utils/servePolicy'
+import { ARTIFACT_SERVE_POLICY, ArtifactDisposition, servable } from '../utils/servePolicy'
 import type { ApplicationErrors } from '../errors'
 
 export const ServeSignedArtifactInputSchema = z.object({
@@ -38,8 +38,9 @@ const VERDICT_REFUSALS = {
  *    id exists (`ARTIFACT_LINK_INVALID` 403). An authentic link past its `exp` is `ARTIFACT_LINK_EXPIRED` 410.
  * 2. The row, and only rows the panel lists — those with an issue. No row, no issue, or a ref whose file is
  *    gone: `ARTIFACT_NOT_FOUND`.
- * 3. The judgement on the REALPATH (`servable`): kind, mime, containment in the thread's own workspace or
- *    `<dataDir>/media`, deny list. Refused: `ARTIFACT_NOT_SERVABLE`.
+ * 3. The kind's declared route (a LINK is never proxied), then the judgement on the REALPATH (`servable`):
+ *    mime, containment in the thread's own workspace or `<dataDir>/media`, deny list. Refused:
+ *    `ARTIFACT_NOT_SERVABLE`.
  *
  * No string from the request ever becomes a path: the id resolves the row, and the row's `ref` is resolved
  * by `realpath` before it is judged.
@@ -64,6 +65,10 @@ export class ServeSignedArtifact extends Handler<typeof ServeSignedArtifactInput
 
 		const artifact = await this.artifacts.findById(input.artifactId)
 		if (!artifact?.issueId) throw new BaseError<ApplicationErrors>('ARTIFACT_NOT_FOUND', `no issue artifact ${input.artifactId}`)
+
+		// A LINK has no bytes here at all — refused by its declared route before its `ref` is looked at.
+		if (ARTIFACT_SERVE_POLICY[artifact.kind].route !== 'PROXY')
+			throw new BaseError<ApplicationErrors>('ARTIFACT_NOT_SERVABLE', `artifact ${input.artifactId} is not served by proxy`)
 
 		const file = await realFileOf(artifact.ref)
 		if (!file) throw new BaseError<ApplicationErrors>('ARTIFACT_NOT_FOUND', `artifact ${input.artifactId} has no file at its ref`)

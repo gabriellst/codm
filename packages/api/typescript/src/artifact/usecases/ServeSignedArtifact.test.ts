@@ -76,6 +76,6 @@ describe('ServeSignedArtifact', () => {
 			kind: ArtifactKind.LINK,
 			ref: 'https://example.com',
 		})
-		expect(await serve(link.id.value)).toBe('ARTIFACT_NOT_FOUND')
+		expect(await serve(link.id.value)).toBe('ARTIFACT_NOT_SERVABLE')
 	})
 })
