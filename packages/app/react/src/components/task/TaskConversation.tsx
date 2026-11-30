@@ -6,12 +6,12 @@ import { useLocale } from '@/hooks/useLocale'
 import { enumLabel } from '@/lib/enums'
 import { formatTimeOfDay } from '@/lib/format'
 import { artifactGlyph } from '@/lib/task/artifactGlyph'
-import type { ConversationItem } from '@/lib/task/taskConversation'
+import type { ArtifactTimelineItem, ConversationItem } from '@/lib/task/taskConversation'
 import { cn } from '@/lib/utils'
 import { TaskAskCard } from './TaskAskCard'
 import { TaskEventDetail, useSteerStatus } from './TaskEventDetail'
 import { TaskStopCard } from './TaskStopCard'
-import { useTaskSurface, type AskView } from './TaskSurface'
+import { useTaskSurface, type AskView, type TaskSurface } from './TaskSurface'
 
 type Item = ConversationItem<AskView>
 type ItemOfLook<L extends Item['look']> = Extract<Item, { look: L }>
@@ -134,10 +134,24 @@ function SteerBubble({ entry, className }: Pick<ComponentProps<typeof ChatBubble
 	)
 }
 
+type ChipOpener = Pick<ComponentProps<typeof ArtifactChip>, 'render' | 'trailing'>
+
+/**
+ * How an artifact chip opens, by what the surface offers for THIS item: a link in a new tab (the cloud panel's
+ * signed link), else the surface's own viewer (the desktop's preview dialog), else nothing — a plain row without
+ * the "open" icon. The link goes without a referrer: the panel's address carries the group's token.
+ */
+function chipOpenerOf(surface: TaskSurface, item: ArtifactTimelineItem): ChipOpener {
+	const href = surface.artifactHref?.(item)
+	if (href) return { render: <a href={href} target="_blank" rel="noopener noreferrer" /> }
+	const open = surface.openArtifact
+	if (open) return { render: <button type="button" onClick={() => open(item.artifactId)} /> }
+	return { trailing: null }
+}
+
 function ArtifactLine({ entry, className, ...props }: ComponentProps<'div'> & { entry: ItemOfLook<'artifact'> }) {
 	const surface = useTaskSurface()
 	const Glyph = artifactGlyph[entry.item.artifactKind]
-	const open = surface.openArtifact
 	return (
 		<div className={cn('flex justify-end', className)} {...props}>
 			<ArtifactChip
@@ -146,8 +160,7 @@ function ArtifactLine({ entry, className, ...props }: ComponentProps<'div'> & { 
 				glyph={<Glyph />}
 				name={entry.item.name}
 				detail={entry.caption ?? enumLabel('ArtifactKind', entry.item.artifactKind)}
-				trailing={open ? undefined : null}
-				render={open ? <button type="button" onClick={() => open(entry.item.artifactId)} /> : undefined}
+				{...chipOpenerOf(surface, entry.item)}
 			/>
 		</div>
 	)

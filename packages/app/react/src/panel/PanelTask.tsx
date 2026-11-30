@@ -10,6 +10,7 @@ import {
 	useGetPanelBoard,
 	useGetPanelIdentity,
 	useGetPanelIssue,
+	type ArtifactKind,
 	type GetPanelIssueQueryResponse,
 } from '@codm/client-typescript/typescript-cloud'
 import { ArtifactTile } from '@codm/app-ui/artifact-tile'
@@ -24,6 +25,7 @@ import { useLocale } from '@/hooks/useLocale'
 import { enumLabel } from '@/lib/enums'
 import { formatDayAndTime, formatRelativeTime, formatTimeOfDay } from '@/lib/format'
 import { artifactGlyph } from '@/lib/task/artifactGlyph'
+import { artifactLinkOf } from '@/lib/task/artifactLink'
 import { TASK_COLUMN_OF, type TaskColumn } from '@/lib/task/issueBoard'
 import { batchOf, buildConversation, createdAt, retryCount, type OpenStop } from '@/lib/task/taskConversation'
 import { pickUnionVariantField } from '@/lib/union'
@@ -298,7 +300,7 @@ function artifactsOf(issue: PanelIssue): ArtifactItem[] {
 	return issue.timeline.filter((item): item is ArtifactItem => item.kind === IssueTimelineItemKindEnum.ARTIFACT).reverse()
 }
 
-/** The right column: the artifacts (name and kind only — no preview in the cloud) and the facts about the task. */
+/** The right column: the artifacts (opened by their signed link while it holds) and the facts about the task. */
 function TaskSideColumn({ issue, className, ...props }: ComponentProps<'aside'> & { issue: PanelIssue }) {
 	return (
 		<aside className={cn('min-w-0 flex-col gap-7 px-4 py-5 lg:overflow-y-auto lg:px-5 lg:py-7', className)} {...props}>
@@ -319,7 +321,6 @@ function SideSection({ title, className, children, ...props }: Omit<ComponentPro
 
 function TaskArtifacts({ issue, className, ...props }: ComponentProps<'section'> & { issue: PanelIssue }) {
 	const { t } = useTranslation()
-	const locale = useLocale()
 	const artifacts = artifactsOf(issue)
 	return (
 		<SideSection
@@ -333,24 +334,77 @@ function TaskArtifacts({ issue, className, ...props }: ComponentProps<'section'>
 			) : (
 				<>
 					<div className="grid grid-cols-2 gap-2.5">
-						{artifacts.map(artifact => {
-							const Glyph = artifactGlyph[artifact.artifactKind]
-							return (
-								<ArtifactTile
-									key={artifact.id}
-									tone={artifact.artifactKind === ArtifactKindEnum.LINK ? 'link' : 'default'}
-									glyph={<Glyph />}
-									name={artifact.name}
-									kind={enumLabel('ArtifactKind', artifact.artifactKind)}
-									when={formatTimeOfDay(artifact.at, locale)}
-								/>
-							)
-						})}
+						{artifacts.map(artifact => (
+							<PanelArtifactTile key={artifact.id} artifact={artifact} />
+						))}
 					</div>
 					<p className="text-xs text-muted-foreground">{t('panel.task.artifactsNote')}</p>
 				</>
 			)}
 		</SideSection>
+	)
+}
+
+/**
+ * What the band of an OPEN artifact shows (spec 2026-11-30 §6), by kind: the image itself, the video's first frame
+ * (no controls — the tile is the link, and the browser's own player opens in the new tab), and the glyph for the
+ * rest. The CSP lets these load only from the declared artifact origins (`CODM_PANEL_ARTIFACT_ORIGINS`).
+ */
+const ARTIFACT_THUMB: Record<ArtifactKind, ((source: { url: string; glyph: ReactNode }) => ReactNode) | undefined> = {
+	IMAGE: ({ url, glyph }) => <ArtifactImageThumb key={url} src={url} fallback={glyph} />,
+	// `#t=0.1`: a media fragment, never sent to the server — it makes mobile Safari paint the first frame.
+	VIDEO: ({ url }) => (
+		<video src={`${url}#t=0.1`} preload="metadata" muted playsInline className="pointer-events-none size-full object-cover" />
+	),
+	AUDIO: undefined,
+	FILE: undefined,
+	LINK: undefined,
+}
+
+/**
+ * One artifact of the side column. While its link holds, the whole tile opens it in a new tab (with a thumbnail for
+ * an image or a video); once the link expired, or when the machine sent none, the tile stays as it was and says why
+ * under it — never a dead link.
+ */
+function PanelArtifactTile({ artifact, className, ...props }: ComponentProps<'div'> & { artifact: ArtifactItem }) {
+	const { t } = useTranslation()
+	const locale = useLocale()
+	const Glyph = artifactGlyph[artifact.artifactKind]
+	const link = artifactLinkOf(artifact)
+	const url = link.state === 'open' ? link.url : undefined
+	const thumb = url ? ARTIFACT_THUMB[artifact.artifactKind]?.({ url, glyph: <Glyph /> }) : undefined
+	return (
+		<div data-testid="panel-artifact" data-link={link.state} className={cn('flex min-w-0 flex-col gap-1', className)} {...props}>
+			<ArtifactTile
+				tone={artifact.artifactKind === ArtifactKindEnum.LINK ? 'link' : 'default'}
+				glyph={<Glyph />}
+				thumb={thumb}
+				name={artifact.name}
+				kind={enumLabel('ArtifactKind', artifact.artifactKind)}
+				when={formatTimeOfDay(artifact.at, locale)}
+				render={url ? <a href={url} target="_blank" rel="noopener noreferrer" /> : undefined}
+			/>
+			{link.state === 'open' ? null : (
+				<p className="px-0.5 text-[11px] text-muted-foreground">{t(`panel.task.artifactLink.${link.state}`)}</p>
+			)}
+		</div>
+	)
+}
+
+/** An image filling the tile's band; if it does not load (the link died with the tunnel), the glyph comes back. */
+function ArtifactImageThumb({ fallback, className, ...props }: Omit<ComponentProps<'img'>, 'alt'> & { fallback: ReactNode }) {
+	// Whether this image failed to load — truly local transient UI (state placement, case 5); keyed by URL above.
+	const [failed, setFailed] = useState(false)
+	if (failed) return fallback
+	return (
+		<img
+			alt=""
+			loading="lazy"
+			referrerPolicy="no-referrer"
+			onError={() => setFailed(true)}
+			className={cn('size-full object-cover', className)}
+			{...props}
+		/>
 	)
 }
 

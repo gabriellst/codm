@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import type { AnswerStopMutationRequest, GetNeedsYouPanelQueryResponse, StopResolution } from '@codm/client-typescript/typescript'
+import type { ArtifactTimelineItem } from '@/lib/task/taskConversation'
 import type { EventDetailCapabilities } from './TaskEventDetail'
 import type { answerTextSchema } from './useAnswerAsk'
 
@@ -41,6 +42,9 @@ export interface TaskSurface {
 	senderOf?: (entryId: string) => MessageSender | undefined
 	/** Opens an artifact (the desktop's preview dialog) — absent where there is nothing to open. */
 	openArtifact?: (artifactId: string) => void
+	/** Where an artifact opens in a new tab (the cloud panel: the item's signed link while it holds) — absent, or
+	 *  `undefined` for an item, where there is no such link. Wins over `openArtifact` when both answer. */
+	artifactHref?: (item: ArtifactTimelineItem) => string | undefined
 	/** What the event lines may offer beyond words (publish output, batch link). */
 	events: EventDetailCapabilities
 }

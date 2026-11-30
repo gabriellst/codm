@@ -1119,7 +1119,11 @@
 			"updated": "Updated",
 			"steerTooLong": "The steer is longer than 2000 characters.",
 			"steerHint": "Reaches only this task's agent — the group does not see it.",
-			"artifactsNote": "To open an artifact, use the codm app."
+			"artifactsNote": "Files open straight from the codm computer. Each link lasts up to 24 h and renews while it keeps syncing; without a link, open it in the codm app.",
+			"artifactLink": {
+				"expired": "Link expired",
+				"unavailable": "Link unavailable"
+			}
 		},
 		"action": {
 			"sending": "Sending…",
