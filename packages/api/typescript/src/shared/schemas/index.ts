@@ -2,7 +2,13 @@
 // (W3 Task 4b): com `auth` indo para a nuvem, o daemon local precisa LER uma sessão mesmo sem poder
 // EMITI-LA — e o middleware que a carimba vive aqui.
 export { SessionSchema, type Session } from './SessionSchema'
-export { IssueTimelineItemSchema, RegretWindowSchema, type IssueTimelineItem } from './IssueTimelineItemSchema'
+export {
+	ArtifactAccessSchema,
+	IssueTimelineItemSchema,
+	RegretWindowSchema,
+	type ArtifactAccess,
+	type IssueTimelineItem,
+} from './IssueTimelineItemSchema'
 export {
 	PANEL_STEER_MAX,
 	PanelActionBodySchema,

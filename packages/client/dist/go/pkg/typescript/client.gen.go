@@ -1619,6 +1619,10 @@ type GetIssueTimeline200JSONResponseBodyItems3 struct {
 
 // GetIssueTimeline200JSONResponseBodyItems4 defines parameters for GetIssueTimeline.
 type GetIssueTimeline200JSONResponseBodyItems4 struct {
+	Access *struct {
+		ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+		Url       string     `json:"url"`
+	} `json:"access,omitempty"`
 	ArtifactId   openapi_types.UUID `json:"artifactId"`
 	ArtifactKind ArtifactKind       `json:"artifactKind"`
 	At           string             `json:"at"`
