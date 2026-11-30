@@ -14,6 +14,15 @@ export interface PanelIdentityGroup {
 	openStops: PanelOpenStop[]
 }
 
+/** One of an owner's groups as the person switcher lists it (painel por pessoa): its link, its name, its people. */
+export interface PanelOwnerGroup {
+	threadId: string
+	ownerId: string
+	name: string
+	token: string
+	members: PanelMember[]
+}
+
 export interface PanelCodeRequestRow {
 	id: string
 	ownerId: string
@@ -32,6 +41,8 @@ export interface PanelSessionRow {
 	ownerId: string
 	threadId: string
 	memberId: string
+	/** The member's opaque person id (painel por pessoa) — null/absent: the session counts on its own group only. */
+	personId?: string | null
 	createdAt: Date
 	expiresAt: Date
 }
@@ -49,6 +60,11 @@ export interface PanelSessionRow {
 export abstract class PanelIdentityStore {
 	/** The group a link token opens, or nothing. */
 	abstract groupByToken(token: string, tx?: Transaction): Promise<PanelIdentityGroup | undefined>
+	/**
+	 * Every group of one owner, with its link and roster (painel por pessoa) — read by the owner index; the
+	 * caller filters the rosters in memory (the `members` jsonb is never queried inside).
+	 */
+	abstract groupsOfOwner(ownerId: string, tx?: Transaction): Promise<PanelOwnerGroup[]>
 	/** Replace a group's roster and open stops — only when the group is the caller's. Returns whether it was. */
 	abstract replaceRoster(
 		ownerId: string,
@@ -74,8 +90,13 @@ export abstract class PanelIdentityStore {
 	abstract insertSession(row: PanelSessionRow, tx?: Transaction): Promise<void>
 	abstract findSession(tokenHash: string, tx?: Transaction): Promise<PanelSessionRow | undefined>
 	abstract deleteSession(tokenHash: string, tx?: Transaction): Promise<void>
+	/**
+	 * Promote a per-group session to a PERSON session (painel por pessoa): stamp `personId` on it — only
+	 * while it has none, so a promotion never re-points a session. Returns whether it was stamped.
+	 */
+	abstract attachPerson(tokenHash: string, personId: string, tx?: Transaction): Promise<boolean>
 
-	/** The link was rotated: every session and code request of the group dies. */
+	/** The link was rotated: every session OPENED on the group (person sessions included) and every code request of it dies. */
 	abstract revokeGroup(threadId: string, tx?: Transaction): Promise<void>
 	/** Drop this owner's code requests older than `requestsBefore` and its sessions expired by `now`. */
 	abstract purge(ownerId: string, requestsBefore: Date, now: Date, tx?: Transaction): Promise<void>

@@ -10,12 +10,14 @@ import { PanelActionStore } from '../services/PanelActionStore'
 import { PanelStore } from '../services/PanelStore'
 import { PANEL_ACTIONS } from '../utils/panelActions'
 import type { ApplicationErrors } from '../errors'
-import { resolvePanelDevice } from './panelDevice'
+import { PanelSessionTokenSchema, resolvePanelDevice } from './panelDevice'
 
 export const RequestPanelActionInputSchema = z.object({
 	token: z.string().min(16).max(128),
 	/** The device cookie's value, when the browser sent one. */
-	deviceToken: z.string().min(1).max(256).optional(),
+	deviceToken: PanelSessionTokenSchema.optional(),
+	/** The person cookie's value (painel por pessoa) — tried first; the action is still asked as THIS group's member. */
+	personToken: PanelSessionTokenSchema.optional(),
 	action: PanelActionBodySchema,
 })
 export const RequestPanelActionOutputSchema = z.object({
@@ -90,7 +92,12 @@ export class RequestPanelAction extends Handler<typeof RequestPanelActionInputSc
 
 	protected async handle(input: this['input'], tx?: Transaction): Promise<this['output']> {
 		return this.withTransaction(tx, async tx => {
-			const { group, member, sessionHash } = await resolvePanelDevice(this.identities, input.token, input.deviceToken, tx)
+			const { group, member, sessionHash } = await resolvePanelDevice(
+				this.identities,
+				input.token,
+				{ person: input.personToken, legacy: input.deviceToken },
+				tx,
+			)
 			if (!group) throw new BaseError<ApplicationErrors>('PANEL_NOT_FOUND', 'no panel for this link')
 			if (!member || !sessionHash) throw new BaseError<ApplicationErrors>('PANEL_MEMBER_NOT_FOUND', 'this device is nobody on this panel')
 

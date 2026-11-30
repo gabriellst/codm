@@ -7,7 +7,10 @@ import { PanelDeviceMiddleware } from '../middlewares'
 export const RequestPanelActionControllerInputSchema = z
 	.object({
 		params: RequestPanelActionInputSchema.pick({ token: true }),
-		ctx: z.object({ panelDevice: RequestPanelActionInputSchema.shape.deviceToken }),
+		ctx: z.object({
+			panelDevice: RequestPanelActionInputSchema.shape.deviceToken,
+			panelPerson: RequestPanelActionInputSchema.shape.personToken,
+		}),
 		body: RequestPanelActionInputSchema.shape.action,
 	})
 	.example([
@@ -39,7 +42,12 @@ export class RequestPanelActionController extends Controller<
 		super()
 	}
 	async handle(request: this['input']): Promise<this['output']> {
-		const data = await this.useCase.execute({ token: request.params.token, deviceToken: request.ctx.panelDevice, action: request.body })
+		const data = await this.useCase.execute({
+			token: request.params.token,
+			deviceToken: request.ctx.panelDevice,
+			personToken: request.ctx.panelPerson,
+			action: request.body,
+		})
 		return { status: HttpStatusCode.ACCEPTED, data, headers: { 'Cache-Control': 'no-store' } }
 	}
 }

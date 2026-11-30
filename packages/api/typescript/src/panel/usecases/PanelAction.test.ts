@@ -305,4 +305,50 @@ describe('panel — acting as an identified member', () => {
 		await testBed.resolve(RotatePanelLink).execute({ ownerId: OWNER, threadId: GROUP })
 		expect((await pull()).actions).toEqual([])
 	})
+
+	it('painel por pessoa — an action asked on group B with a session opened on group A goes out as B’s member', async () => {
+		const PERSON = 'p-ana-ppppppppppppppppp'
+		const anaInOther = { memberId: 'm-ana-other-ooooooooooooo', name: 'Ana', canRelease: false, personId: PERSON }
+		const { groups } = await testBed.resolve(SyncPanel).execute({
+			ownerId: OWNER,
+			groups: [
+				{ threadId: GROUP, name: 'Equipe' },
+				{ threadId: OTHER_GROUP, name: 'Outra' },
+			],
+			issues: [issue(ISSUE, GROUP), issue(OTHER_ISSUE, OTHER_GROUP)],
+		})
+		const token = groups.find(group => group.threadId === GROUP)?.token ?? ''
+		const otherToken = groups.find(group => group.threadId === OTHER_GROUP)?.token ?? ''
+		await testBed.resolve(SyncPanelRoster).execute({
+			ownerId: OWNER,
+			groups: [
+				{ threadId: GROUP, members: [{ ...ANA, personId: PERSON }], openStops: [] },
+				{ threadId: OTHER_GROUP, members: [anaInOther], openStops: [] },
+			],
+		})
+		await testBed.resolve(RequestPanelCode).execute({ token, memberId: ANA.memberId })
+		const code = (await pull()).deliveries[0]?.code ?? ''
+		const { deviceToken: personToken } = await testBed.resolve(VerifyPanelCode).execute({ token, memberId: ANA.memberId, code })
+
+		const pause = { kind: PanelActionKind.PAUSE, issueId: OTHER_ISSUE } as const
+		const { actionId } = await testBed.resolve(RequestPanelAction).execute({ token: otherToken, personToken, action: pause })
+		expect((await pull()).actions).toEqual([{ actionId, threadId: OTHER_GROUP, memberId: anaInOther.memberId, action: pause }])
+		expect((await testBed.resolve(GetPanelAction).execute({ token: otherToken, personToken, actionId })).status).toBe(
+			PanelActionStatus.PENDING,
+		)
+		// The grant is the TARGET group's: Ana may release on GROUP, not on OTHER_GROUP.
+		await testBed.resolve(SyncPanelRoster).execute({
+			ownerId: OWNER,
+			groups: [{ threadId: OTHER_GROUP, members: [anaInOther], openStops: [{ ...OPEN_STOP, issueId: OTHER_ISSUE }] }],
+		})
+		expect(
+			await refused(
+				testBed.resolve(RequestPanelAction).execute({
+					token: otherToken,
+					personToken,
+					action: { kind: PanelActionKind.ANSWER_STOP, issueId: OTHER_ISSUE, stopId: STOP, resolution: StopResolution.APPROVE },
+				}),
+			),
+		).toBe('PANEL_CANNOT_RELEASE')
+	})
 })

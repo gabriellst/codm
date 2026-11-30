@@ -10,6 +10,8 @@ import { GetPanelIdentityController } from './GetPanelIdentity'
 import { ForgetPanelDeviceController } from './ForgetPanelDevice'
 import { RequestPanelActionController } from './RequestPanelAction'
 import { GetPanelActionController } from './GetPanelAction'
+import { ListPanelGroupsController } from './ListPanelGroups'
+import { ListPanelMembersController } from './ListPanelMembers'
 import { IssueLifeState, IssueStatus, PanelActionKind, PanelActionStatus } from '@codm/contracts-typescript/wire/enums'
 
 const OWNER = '019e4d24-6524-7041-9e1c-8108180cde10'
@@ -100,7 +102,10 @@ describe('panel — the device cookie through the controllers', () => {
 
 		const forgot = await testBed.resolve(ForgetPanelDeviceController).executeController(request(token, 'forget', { cookie, body: {} }))
 		expect(forgot.status).toBe(204)
-		expect(forgot.headers.get('set-cookie')).toContain('Max-Age=0')
+		expect(forgot.headers.getSetCookie()).toEqual([
+			'codm_panel_person=gone; Path=/panel; Max-Age=0; HttpOnly; Secure; SameSite=Strict',
+			`codm_panel=gone; Path=/panel/g/${token}; Max-Age=0; HttpOnly; Secure; SameSite=Strict`,
+		])
 		const after = await testBed.resolve(GetPanelIdentityController).executeController(request(token, 'me', { cookie }))
 		expect(await after.json()).toEqual({})
 	})
@@ -134,5 +139,124 @@ describe('panel — the device cookie through the controllers', () => {
 			controller.executeController(request(token, 'actions', { cookie, body: { kind: PanelActionKind.STEER, issueId: ISSUE } })),
 		)
 		expect(malformed?.status).toBe(400)
+	})
+
+	describe('painel por pessoa — the person cookie', () => {
+		const PERSON = 'p-ana-ppppppppppppppppp'
+		const OTHER_GROUP = '019e4d24-6524-7041-9e1c-8108180cde21'
+		const ANA_THERE = { memberId: 'm-ana-other-ooooooooooooo', name: 'Ana', canRelease: false }
+		const personCookie = /^codm_panel_person=([A-Za-z0-9_-]{40,}); Path=\/panel; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict$/
+		const clearsGroupCookie = (token: string) => `codm_panel=gone; Path=/panel/g/${token}; Max-Age=0; HttpOnly; Secure; SameSite=Strict`
+
+		/** Two groups of the owner with Ana on both (person ids or not); Ana asks for a code on the first. */
+		const twoGroups = async (withPerson: boolean) => {
+			const { groups } = await testBed.resolve(SyncPanel).execute({
+				ownerId: OWNER,
+				groups: [
+					{ threadId: GROUP, name: 'Equipe' },
+					{ threadId: OTHER_GROUP, name: 'Acme' },
+				],
+				issues: [],
+			})
+			const token = groups.find(group => group.threadId === GROUP)?.token ?? ''
+			const otherToken = groups.find(group => group.threadId === OTHER_GROUP)?.token ?? ''
+			await pushRoster(withPerson)
+			await testBed.resolve(RequestPanelCode).execute({ token, memberId: ANA.memberId })
+			const code = (await testBed.resolve(SyncPanelRoster).execute({ ownerId: OWNER, groups: [] })).deliveries[0]?.code ?? ''
+			return { token, otherToken, code }
+		}
+		const pushRoster = (withPerson: boolean) =>
+			testBed.resolve(SyncPanelRoster).execute({
+				ownerId: OWNER,
+				groups: [
+					{ threadId: GROUP, members: [withPerson ? { ...ANA, personId: PERSON } : ANA] },
+					{ threadId: OTHER_GROUP, members: [withPerson ? { ...ANA_THERE, personId: PERSON } : ANA_THERE] },
+				],
+			})
+		const get = async (
+			controller: { executeController(request: HttpControllerRequest<unknown>): Promise<Response> },
+			req: HttpControllerRequest<unknown>,
+		) => {
+			const response = await controller.executeController(req)
+			return { response, text: await response.text() }
+		}
+
+		it('verify of a member with a person id sets the person cookie and clears the group’s; it opens the other group too', async () => {
+			const { token, otherToken, code } = await twoGroups(true)
+			const verified = await get(
+				testBed.resolve(VerifyPanelCodeController),
+				request(token, 'verify', { body: { memberId: ANA.memberId, code } }),
+			)
+			expect(verified.response.status).toBe(200)
+			expect(verified.response.headers.get('cache-control')).toBe('no-store')
+			expect(JSON.parse(verified.text)).toEqual({ member: ANA })
+			const [person, cleared] = verified.response.headers.getSetCookie()
+			expect(person).toMatch(personCookie)
+			expect(cleared).toBe(clearsGroupCookie(token))
+			const cookie = (person ?? '').split(';')[0] ?? ''
+
+			const me = await get(testBed.resolve(GetPanelIdentityController), request(otherToken, 'me', { cookie }))
+			expect(JSON.parse(me.text)).toEqual({ member: ANA_THERE })
+			const groups = await get(testBed.resolve(ListPanelGroupsController), request(otherToken, 'groups', { cookie }))
+			expect(groups.response.headers.get('cache-control')).toBe('no-store')
+			expect(JSON.parse(groups.text)).toEqual({
+				groups: [
+					{ token: otherToken, name: 'Acme', current: true },
+					{ token, name: 'Equipe', current: false },
+				],
+			})
+			const members = await get(testBed.resolve(ListPanelMembersController), request(token, 'members'))
+
+			// The person id never reaches a browser — not in verify, /me, the member list or the group list.
+			for (const { text } of [verified, me, groups, members]) {
+				expect(text).not.toContain('personId')
+				expect(text).not.toContain(PERSON)
+			}
+		})
+
+		it('a per-group session is promoted on /me — the same token moves to the person cookie — and "Sair" clears both and ends it', async () => {
+			const { token, otherToken, code } = await twoGroups(false)
+			const verified = await testBed
+				.resolve(VerifyPanelCodeController)
+				.executeController(request(token, 'verify', { body: { memberId: ANA.memberId, code } }))
+			const legacy = verified.headers.getSetCookie()
+			expect(legacy).toHaveLength(1)
+			const legacyCookie = (legacy[0] ?? '').split(';')[0] ?? ''
+			const sessionToken = legacyCookie.slice('codm_panel='.length)
+
+			// No person id yet: /me answers and touches no cookie.
+			const before = await testBed.resolve(GetPanelIdentityController).executeController(request(token, 'me', { cookie: legacyCookie }))
+			expect(before.headers.getSetCookie()).toEqual([])
+
+			await pushRoster(true)
+			const promoted = await get(testBed.resolve(GetPanelIdentityController), request(token, 'me', { cookie: legacyCookie }))
+			expect(JSON.parse(promoted.text)).toEqual({ member: ANA })
+			expect(promoted.text).not.toContain(PERSON)
+			expect(promoted.response.headers.getSetCookie()).toEqual([
+				`codm_panel_person=${sessionToken}; Path=/panel; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict`,
+				clearsGroupCookie(token),
+			])
+			const cookie = `codm_panel_person=${sessionToken}`
+			const there = await get(testBed.resolve(GetPanelIdentityController), request(otherToken, 'me', { cookie }))
+			expect(JSON.parse(there.text)).toEqual({ member: ANA_THERE })
+
+			const forgot = await testBed
+				.resolve(ForgetPanelDeviceController)
+				.executeController(request(otherToken, 'forget', { cookie, body: {} }))
+			expect(forgot.status).toBe(204)
+			expect(forgot.headers.getSetCookie()).toEqual([
+				'codm_panel_person=gone; Path=/panel; Max-Age=0; HttpOnly; Secure; SameSite=Strict',
+				clearsGroupCookie(otherToken),
+			])
+			// The session row is gone: neither cookie is anyone anywhere anymore.
+			for (const [groupToken, sent] of [
+				[token, cookie],
+				[token, legacyCookie],
+				[otherToken, cookie],
+			] as const) {
+				const after = await get(testBed.resolve(GetPanelIdentityController), request(groupToken, 'me', { cookie: sent }))
+				expect(JSON.parse(after.text)).toEqual({})
+			}
+		})
 	})
 })

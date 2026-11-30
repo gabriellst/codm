@@ -6,7 +6,10 @@ import { PanelDeviceMiddleware } from '../middlewares'
 export const GetPanelActionControllerInputSchema = z
 	.object({
 		params: GetPanelActionInputSchema.pick({ token: true, actionId: true }),
-		ctx: z.object({ panelDevice: GetPanelActionInputSchema.shape.deviceToken }),
+		ctx: z.object({
+			panelDevice: GetPanelActionInputSchema.shape.deviceToken,
+			panelPerson: GetPanelActionInputSchema.shape.personToken,
+		}),
 	})
 	.example([
 		{
@@ -35,6 +38,7 @@ export class GetPanelActionController extends Controller<
 		const data = await this.query.execute({
 			token: request.params.token,
 			deviceToken: request.ctx.panelDevice,
+			personToken: request.ctx.panelPerson,
 			actionId: request.params.actionId,
 		})
 		return { status: HttpStatusCode.OK, data, headers: { 'Cache-Control': 'no-store' } }

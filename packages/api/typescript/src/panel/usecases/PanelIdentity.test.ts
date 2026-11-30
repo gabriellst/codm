@@ -12,6 +12,7 @@ import { VerifyPanelCode } from './VerifyPanelCode'
 import { GetPanelIdentity } from './GetPanelIdentity'
 import { ForgetPanelDevice } from './ForgetPanelDevice'
 import { RotatePanelLink } from './RotatePanelLink'
+import { ListPanelGroups } from './ListPanelGroups'
 
 const OWNER = '019e4d24-6524-7041-9e1c-8108180cde10'
 const OTHER_OWNER = '019e4d24-6524-7041-9e1c-8108180cde11'
@@ -221,5 +222,198 @@ describe('panel — identifying a person by a WhatsApp code', () => {
 		expect(
 			(await testBed.resolve(GetPanelIdentity).execute({ token: otherToken, deviceToken: verified.deviceToken })).member,
 		).toBeUndefined()
+	})
+})
+
+const THIRD_GROUP = '019e4d24-6524-7041-9e1c-8108180cde22'
+/** Ana's opaque person id — the same in every group of one owner (the daemon's `personIdOf`). */
+const ANA_PERSON = 'p-ana-ppppppppppppppppp'
+const ANA_IN_EQUIPE = { ...ANA, personId: ANA_PERSON }
+/** Ana in another group: another memberId (ids are per group), the same person — and no grant there. */
+const ANA_IN_ACME = { memberId: 'm-ana-acme-ccccccccccccc', name: 'Ana', canRelease: false, personId: ANA_PERSON }
+const BETO_IN_EQUIPE = { ...BETO, personId: 'p-beto-qqqqqqqqqqqqqqqq' }
+
+/**
+ * ONE IDENTIFICATION FOR ALL OF A PERSON'S GROUPS (painel por pessoa, `.specs/2026-11-30-painel-por-pessoa-design.md`)
+ * against a real Postgres (PGlite).
+ *
+ * What must hold: a person session counts on a group only for the SAME owner and only while that group's
+ * CURRENT roster has the person — answering that group's own member; a roster without person ids behaves
+ * exactly as before; a per-group session is promoted on `/me` once its member has a person id; "Sair"
+ * ends the session everywhere; rotating the group a person session was opened on ends it everywhere; the
+ * group list shows exactly the groups the visitor is identified on.
+ */
+describe('panel — one identification for all of a person’s groups', () => {
+	let testBed: TestBed
+	let testContainer: DependencyContainer
+
+	beforeAll(async () => {
+		testContainer = container.createChildContainer()
+		testBed = await TestBed.create('integration', { testContainer, ownerId: OWNER, db: 'pg' })
+	})
+	beforeEach(async () => {
+		await testBed.reset()
+	})
+	afterAll(async () => {
+		await testBed.destroy()
+	})
+
+	type Member = { memberId: string; name: string; canRelease: boolean; personId?: string }
+	/** Create a group's link with a name and push its roster; returns the link token. */
+	const group = async (threadId: string, name: string, members: Member[], ownerId = OWNER) => {
+		const { groups } = await testBed.resolve(SyncPanel).execute({ ownerId, groups: [{ threadId, name }], issues: [] })
+		await roster(threadId, members, ownerId)
+		return groups[0]?.token ?? ''
+	}
+	const roster = (threadId: string, members: Member[], ownerId = OWNER) =>
+		testBed.resolve(SyncPanelRoster).execute({ ownerId, groups: [{ threadId, members }] })
+	/** Ask for a code, let the daemon pull it, type it: returns the verify answer (with the session token). */
+	const verify = async (token: string, memberId: string, ownerId = OWNER) => {
+		await testBed.resolve(RequestPanelCode).execute({ token, memberId })
+		const { deliveries } = await testBed.resolve(SyncPanelRoster).execute({ ownerId, groups: [] })
+		const code = deliveries.find(delivery => delivery.memberId === memberId)?.code ?? ''
+		return testBed.resolve(VerifyPanelCode).execute({ token, memberId, code })
+	}
+	const me = (token: string, tokens: { personToken?: string; deviceToken?: string }) =>
+		testBed.resolve(GetPanelIdentity).execute({ token, ...tokens })
+	const groupsOf = (token: string, tokens: { personToken?: string; deviceToken?: string }) =>
+		testBed.resolve(ListPanelGroups).execute({ token, ...tokens })
+
+	it('a person session identifies on another group of the same owner as THAT group’s member, and lists both', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA_IN_EQUIPE, BETO_IN_EQUIPE])
+		const acme = await group(OTHER_GROUP, 'Acme', [ANA_IN_ACME])
+
+		const verified = await verify(equipe, ANA.memberId)
+		expect(verified.person).toBe(true)
+		// The member as the panel shows it — never the person id.
+		expect(verified.member).toEqual(ANA)
+
+		const there = await me(acme, { personToken: verified.deviceToken })
+		expect(there.member).toEqual({ memberId: ANA_IN_ACME.memberId, name: 'Ana', canRelease: false })
+		expect((await groupsOf(acme, { personToken: verified.deviceToken })).groups).toEqual([
+			{ token: acme, name: 'Acme', current: true },
+			{ token: equipe, name: 'Equipe', current: false },
+		])
+	})
+
+	it('a person session of owner A never identifies on a group of owner B, even with the same person id', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA_IN_EQUIPE])
+		const foreign = await group(THIRD_GROUP, 'Alheio', [{ ...ANA_IN_ACME, memberId: 'm-ana-foreign-ffffffffff' }], OTHER_OWNER)
+
+		const verified = await verify(equipe, ANA.memberId)
+		expect((await me(foreign, { personToken: verified.deviceToken })).member).toBeUndefined()
+		expect((await groupsOf(foreign, { personToken: verified.deviceToken })).groups).toEqual([])
+		expect((await groupsOf(equipe, { personToken: verified.deviceToken })).groups).toEqual([
+			{ token: equipe, name: 'Equipe', current: true },
+		])
+	})
+
+	it('a person removed from the target roster is nobody there and the group is no longer listed', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA_IN_EQUIPE])
+		const acme = await group(OTHER_GROUP, 'Acme', [ANA_IN_ACME])
+		const verified = await verify(equipe, ANA.memberId)
+		expect((await me(acme, { personToken: verified.deviceToken })).member).toBeDefined()
+
+		await roster(OTHER_GROUP, [])
+		expect((await me(acme, { personToken: verified.deviceToken })).member).toBeUndefined()
+		expect((await groupsOf(equipe, { personToken: verified.deviceToken })).groups).toEqual([
+			{ token: equipe, name: 'Equipe', current: true },
+		])
+	})
+
+	it('a roster without person ids behaves as before: a per-group session, nobody elsewhere, only the current group listed', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA, BETO])
+		const acme = await group(OTHER_GROUP, 'Acme', [{ memberId: ANA_IN_ACME.memberId, name: 'Ana', canRelease: false }])
+
+		const verified = await verify(equipe, ANA.memberId)
+		expect(verified.person).toBe(false)
+		expect((await me(equipe, { deviceToken: verified.deviceToken })).member).toEqual(ANA)
+		expect((await me(acme, { deviceToken: verified.deviceToken })).member).toBeUndefined()
+		expect((await me(acme, { personToken: verified.deviceToken })).member).toBeUndefined()
+		expect((await groupsOf(equipe, { deviceToken: verified.deviceToken })).groups).toEqual([
+			{ token: equipe, name: 'Equipe', current: true },
+		])
+	})
+
+	it('the group list: nobody → none; sorted by name; the current one flagged; an unknown link is not found', async () => {
+		const zeta = await group(GROUP, 'Zeta', [ANA_IN_EQUIPE])
+		const acme = await group(OTHER_GROUP, 'Acme', [ANA_IN_ACME])
+		const mid = await group(THIRD_GROUP, 'Meio', [{ ...ANA_IN_ACME, memberId: 'm-ana-meio-mmmmmmmmmmmmm' }])
+
+		expect((await groupsOf(zeta, {})).groups).toEqual([])
+		expect((await groupsOf(zeta, { personToken: 'not-a-session' })).groups).toEqual([])
+		const verified = await verify(mid, 'm-ana-meio-mmmmmmmmmmmmm')
+		expect((await groupsOf(zeta, { personToken: verified.deviceToken })).groups).toEqual([
+			{ token: acme, name: 'Acme', current: false },
+			{ token: mid, name: 'Meio', current: false },
+			{ token: zeta, name: 'Zeta', current: true },
+		])
+		expect(await refused(groupsOf('x'.repeat(43), { personToken: verified.deviceToken }))).toBe('PANEL_NOT_FOUND')
+	})
+
+	it('/me promotes a per-group session once its member has a person id — then it counts on all the person’s groups', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA])
+		const acme = await group(OTHER_GROUP, 'Acme', [{ memberId: ANA_IN_ACME.memberId, name: 'Ana', canRelease: false }])
+		const verified = await verify(equipe, ANA.memberId)
+		expect(verified.person).toBe(false)
+		// Still no person id on the roster: nothing to promote.
+		expect((await me(equipe, { deviceToken: verified.deviceToken })).promoted).toBe(false)
+
+		// The daemon now sends person ids.
+		await roster(GROUP, [ANA_IN_EQUIPE])
+		await roster(OTHER_GROUP, [ANA_IN_ACME])
+		expect(await me(equipe, { deviceToken: verified.deviceToken })).toEqual({ member: ANA, promoted: true })
+		// The same token, now in the person cookie, opens the other group — and a second /me via it promotes nothing.
+		expect((await me(acme, { personToken: verified.deviceToken })).member?.memberId).toBe(ANA_IN_ACME.memberId)
+		expect((await me(equipe, { personToken: verified.deviceToken })).promoted).toBe(false)
+	})
+
+	it('/me does not promote over a live person session the browser already holds (another owner’s)', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA])
+		const foreign = await group(THIRD_GROUP, 'Alheio', [{ ...ANA_IN_ACME, memberId: 'm-ana-foreign-ffffffffff' }], OTHER_OWNER)
+		const legacy = await verify(equipe, ANA.memberId)
+		const person = await verify(foreign, 'm-ana-foreign-ffffffffff', OTHER_OWNER)
+		expect(person.person).toBe(true)
+
+		await roster(GROUP, [ANA_IN_EQUIPE])
+		// The person cookie is nobody here, the group's own cookie is Ana — and it stays a per-group session.
+		expect(await me(equipe, { personToken: person.deviceToken, deviceToken: legacy.deviceToken })).toEqual({ member: ANA, promoted: false })
+	})
+
+	it('"Sair" on one group ends the person session on all of them', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA_IN_EQUIPE])
+		const acme = await group(OTHER_GROUP, 'Acme', [ANA_IN_ACME])
+		const verified = await verify(equipe, ANA.memberId)
+
+		await testBed.resolve(ForgetPanelDevice).execute({ token: acme, personToken: verified.deviceToken })
+		expect((await me(equipe, { personToken: verified.deviceToken })).member).toBeUndefined()
+		expect((await me(acme, { personToken: verified.deviceToken })).member).toBeUndefined()
+	})
+
+	it('"Sair" through a group the session is nobody on ends nothing', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA_IN_EQUIPE])
+		const acme = await group(OTHER_GROUP, 'Acme', [BETO_IN_EQUIPE])
+		const verified = await verify(equipe, ANA.memberId)
+
+		await testBed.resolve(ForgetPanelDevice).execute({ token: acme, personToken: verified.deviceToken })
+		expect((await me(equipe, { personToken: verified.deviceToken })).member).toEqual(ANA)
+	})
+
+	it('rotating the link of the group a person session was opened on ends it everywhere', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA_IN_EQUIPE])
+		const acme = await group(OTHER_GROUP, 'Acme', [ANA_IN_ACME])
+		const verified = await verify(equipe, ANA.memberId)
+
+		await testBed.resolve(RotatePanelLink).execute({ ownerId: OWNER, threadId: GROUP })
+		expect((await me(acme, { personToken: verified.deviceToken })).member).toBeUndefined()
+		expect((await groupsOf(acme, { personToken: verified.deviceToken })).groups).toEqual([])
+	})
+
+	it('a person cookie that is nobody here falls through to the group’s own cookie', async () => {
+		const equipe = await group(GROUP, 'Equipe', [ANA, BETO])
+		const acme = await group(OTHER_GROUP, 'Acme', [ANA_IN_ACME])
+		const beto = await verify(equipe, BETO.memberId)
+		const ana = await verify(acme, ANA_IN_ACME.memberId)
+		expect((await me(equipe, { personToken: ana.deviceToken, deviceToken: beto.deviceToken })).member).toEqual(BETO)
 	})
 })
