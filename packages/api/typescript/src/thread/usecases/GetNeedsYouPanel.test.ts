@@ -71,6 +71,7 @@ describe('GetNeedsYouPanel — a thread-level stop is not dropped by the join (B
 		expect(stop?.ask).toEqual({
 			kind: StopKind.DECISION_REQUESTED,
 			code: 'APP-12 · D1',
+			number: 1,
 			question: 'Publico a prévia?',
 			reply: { kind: AskAnswerKind.OPTION, options: YES_NO },
 			releaseRequired: true,
@@ -100,9 +101,11 @@ describe('GetNeedsYouPanel — a thread-level stop is not dropped by the join (B
 		expect(stop?.ask).toEqual({
 			kind: StopKind.QUESTION_ASKED,
 			code: 'APP-15 · D1',
+			number: 1,
 			question: 'Qual título uso?',
 			reply: { kind: AskAnswerKind.TEXT },
 			defaultLabel: 'Novidades de novembro',
+			defaultOptionId: undefined,
 			dueAt: undefined,
 		})
 	})

@@ -280,6 +280,7 @@ describe('ExecutePanelAction — through the roster pull', () => {
 				ask: {
 					kind: StopKind.DECISION_REQUESTED,
 					code: 'APP-1 · D1',
+					number: 1,
 					question: 'Publico a prévia?',
 					reply: { kind: AskAnswerKind.OPTION, options: YES_NO },
 					releaseRequired: true,

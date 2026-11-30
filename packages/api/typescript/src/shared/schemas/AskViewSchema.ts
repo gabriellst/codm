@@ -29,6 +29,8 @@ export const AskViewSchema = z.discriminatedUnion('kind', [
 		kind: z.literal(StopKind.DECISION_REQUESTED),
 		/** The code people quote back — `APP-12 · D1`. */
 		code: z.string(),
+		/** The ask's number within its issue (`seq`) — shown, and quoted (`1A`), only when the issue has more than one open. */
+		number: z.number().int().min(1).optional(),
 		question: z.string(),
 		reply: AskReplySchema,
 		/** The answer authorizes something (publish, irreversible, client data): only someone who may release answers it. */
@@ -37,10 +39,13 @@ export const AskViewSchema = z.discriminatedUnion('kind', [
 	z.object({
 		kind: z.literal(StopKind.QUESTION_ASKED),
 		code: z.string(),
+		number: z.number().int().min(1).optional(),
 		question: z.string(),
 		reply: AskReplySchema,
 		/** What the issue goes on with when nobody answers in time, as people read it. */
 		defaultLabel: z.string(),
+		/** Which option is the recommended one (⭐) — present only when the default IS one of `reply.options`. */
+		defaultOptionId: z.string().optional(),
 		/** When it goes on with the default — ISO instant; absent until the group received the question. */
 		dueAt: z.string().optional(),
 	}),
