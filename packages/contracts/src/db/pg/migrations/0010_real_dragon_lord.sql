@@ -1,0 +1,1 @@
+ALTER TABLE "panel"."panel_sessions" ADD COLUMN "person_id" text;

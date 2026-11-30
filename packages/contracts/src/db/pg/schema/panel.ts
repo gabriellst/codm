@@ -19,11 +19,17 @@ import { enumCheck } from './_enum'
  */
 export const panelSchema = pgSchema('panel')
 
-/** One person of a group as the panel knows them — opaque id, display name, the "pode liberar" grant. */
+/**
+ * One person of a group as the panel knows them — opaque id, display name, the "pode liberar" grant, and
+ * (painel por pessoa, `.specs/2026-11-30-painel-por-pessoa-design.md`) the opaque PERSON id: the same value
+ * for that person in every group of the SAME owner, so one identification can open all of them. Absent on
+ * rosters from daemons before it — those members are identified per group, as before.
+ */
 export interface PanelMember {
 	memberId: string
 	name: string
 	canRelease: boolean
+	personId?: string
 }
 
 /** An open stop of one issue the panel may answer, with the answers it admits there. */
@@ -55,9 +61,10 @@ export const panelGroups = panelSchema.table(
 		rotatedAt: timestamp('rotated_at', { withTimezone: true, mode: 'date' }),
 		/**
 		 * The group's people as the daemon last reported them (fase 2, item 6a): `[{ memberId, name,
-		 * canRelease }]`. A VALUE of the group — replaced whole on every roster push, read whole, never
-		 * queried inside. `memberId` is opaque (an HMAC the daemon derives; no phone or JID ever reaches
-		 * the cloud).
+		 * canRelease, personId? }]`. A VALUE of the group — replaced whole on every roster push, read whole,
+		 * never queried inside. Both ids are opaque HMACs the daemon derives (no phone or JID ever reaches the
+		 * cloud): `memberId` is scoped by the group, so it differs across groups; `personId` is NOT — it links
+		 * the same person across the owner's groups (painel por pessoa). `personId` never leaves to a browser.
 		 */
 		members: jsonb('members').$type<PanelMember[]>().notNull().default([]),
 		/**
@@ -156,8 +163,10 @@ export const panelCodeRequests = panelSchema.table(
 )
 
 /**
- * A browser that proved who it is, for one group (fase 2, item 6a). The cookie carries a random token;
- * only its SHA-256 is here. Rotating the group link deletes these.
+ * A browser that proved who it is (fase 2, item 6a). The cookie carries a random token; only its SHA-256
+ * is here. `threadId`/`memberId` are the group it was opened on; `personId` (painel por pessoa), when the
+ * member had one, makes the session count on every group of the SAME owner whose current roster has that
+ * person. Rotating the link of the group it was opened on deletes it — everywhere.
  */
 export const panelSessions = panelSchema.table(
 	'panel_sessions',
@@ -166,6 +175,8 @@ export const panelSessions = panelSchema.table(
 		ownerId: text('owner_id').notNull(),
 		threadId: text('thread_id').notNull(),
 		memberId: text('member_id').notNull(),
+		/** The member's opaque person id when the session was opened (or promoted); null = this group only. */
+		personId: text('person_id'),
 		createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull(),
 		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
 	},

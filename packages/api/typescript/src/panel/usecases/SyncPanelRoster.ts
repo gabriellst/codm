@@ -1,11 +1,19 @@
 import { injectable } from 'tsyringe-neo'
 import { Handler, z } from '@codm/core-typescript'
 import type { Transaction } from '@codm/core-typescript'
+import type Z from 'zod'
 import { PanelActionDeliverySchema, PanelActionOutcomeSchema, PanelOpenStopSchema } from '@shared/schemas'
-import { PanelIdentityStore } from '../services/PanelIdentityStore'
+import { PanelIdentityStore, type PanelMember } from '../services/PanelIdentityStore'
 import { PanelActionStore } from '../services/PanelActionStore'
 import { PANEL_IDENTITY, newPanelCode, panelCodeHash } from '../utils/panelIdentity'
 import { PANEL_ACTIONS } from '../utils/panelActions'
+
+/** An opaque id the daemon derives (an HMAC, base64url only) — bounded so a phone-shaped string has nowhere to hide. */
+const PanelOpaqueIdSchema = z
+	.string()
+	.min(16)
+	.max(64)
+	.regex(/^[A-Za-z0-9_-]+$/)
 
 /**
  * One person of a group as the panel may know them. `memberId` is OPAQUE — an HMAC the daemon derives
@@ -14,15 +22,26 @@ import { PANEL_ACTIONS } from '../utils/panelActions'
  * an id (base64url only).
  */
 export const PanelMemberSchema = z.object({
-	memberId: z
-		.string()
-		.min(16)
-		.max(64)
-		.regex(/^[A-Za-z0-9_-]+$/),
+	memberId: PanelOpaqueIdSchema,
 	name: z.string().trim().min(1).max(120),
 	/** The "pode liberar" grant — whether this person may release a stop (fase 2, item 6b enforces it). */
 	canRelease: z.boolean(),
 })
+
+/**
+ * A member as the DAEMON reports it (painel por pessoa — `.specs/2026-11-30-painel-por-pessoa-design.md`):
+ * the public member plus `personId`, another opaque HMAC of the same machine key — the same value for that
+ * person in every group of this owner. INPUT ONLY: the cloud keeps it so one identification opens all of
+ * the person's groups, and it never leaves to a browser (`PanelMemberSchema` is what goes out, through
+ * `publicPanelMember`). Optional: a daemon before it sends none, and that member is identified per group,
+ * exactly as before.
+ */
+export const PanelRosterMemberSchema = PanelMemberSchema.extend({ personId: PanelOpaqueIdSchema.optional() })
+
+/** A member as the panel shows it — mapped field by field, so a stored `personId` can never ride along. */
+export function publicPanelMember(member: PanelMember): Z.output<typeof PanelMemberSchema> {
+	return { memberId: member.memberId, name: member.name, canRelease: member.canRelease }
+}
 
 export const SyncPanelRosterInputSchema = z.object({
 	ownerId: z.uuid(),
@@ -30,7 +49,7 @@ export const SyncPanelRosterInputSchema = z.object({
 		.array(
 			z.object({
 				threadId: z.uuid(),
-				members: z.array(PanelMemberSchema).max(1024),
+				members: z.array(PanelRosterMemberSchema).max(1024),
 				/** The group's open stops the panel may answer (fase 2, item 6b). Absent = none. */
 				openStops: z.array(PanelOpenStopSchema).max(200).optional(),
 			}),
