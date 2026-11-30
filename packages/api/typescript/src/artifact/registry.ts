@@ -5,6 +5,7 @@ import { type InstanceRegistry, expandBindings } from '@codm/core-typescript'
 import { ArtifactRepository, LibSqlArtifactRepository, MockArtifactRepository } from './repositories/ArtifactRepository'
 import { MediaStore, DiskMediaStore, MockMediaStore } from './services/MediaStore'
 import { ArtifactLinkSigner, HmacArtifactLinkSigner, MockArtifactLinkSigner } from './services/ArtifactLinkSigner'
+import { ArtifactLinkServer, MockArtifactLinkServer } from './services/ArtifactLinkServer'
 import {
 	ArtifactPublicOrigin,
 	ArtifactSourcePolicy,
@@ -27,6 +28,14 @@ export const INSTANCE_REGISTRY: InstanceRegistry = expandBindings([
 	// `ARTIFACT_ORIGIN_SOURCES` — no branch on the value. Tests start as `off` (no origin, no LINK sharing)
 	// and opt in by setting the mocks.
 	{ token: ArtifactPublicOrigin, mock: MockOrigin, integration: MockOrigin, real: CONFIGURED_ARTIFACT_ORIGIN_SOURCE.origin },
+	// The public listener: `off` → nothing bound, otherwise `Bun.serve` on 127.0.0.1 (same table lookup).
+	// Tests never bind through DI — the listener suite builds its own on an ephemeral port.
+	{
+		token: ArtifactLinkServer,
+		mock: MockArtifactLinkServer,
+		integration: MockArtifactLinkServer,
+		real: CONFIGURED_ARTIFACT_ORIGIN_SOURCE.server,
+	},
 	{
 		token: ArtifactSourcePolicy,
 		mock: MockArtifactSourcePolicy,

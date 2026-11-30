@@ -3,8 +3,9 @@ import { MimeTypeExtractor } from '@codm/core-typescript'
 import { ArtifactKind } from '@codm/contracts-typescript/wire/enums'
 import { type ArtifactRoots, deniedByName, insideArtifactRoots } from './artifactRoots'
 
-/** How a browser is told to treat the bytes: show them, or save them. */
-export type ArtifactDisposition = 'inline' | 'attachment'
+/** How a browser is told to treat the bytes: show them, or save them (the `Content-Disposition` type). */
+export const ArtifactDisposition = { INLINE: 'inline', ATTACHMENT: 'attachment' } as const
+export type ArtifactDisposition = (typeof ArtifactDisposition)[keyof typeof ArtifactDisposition]
 
 /**
  * How each kind reaches a viewer of the cloud panel (fase 6, spec §5).
@@ -21,10 +22,10 @@ export type ArtifactServePolicy = { route: 'PROXY'; mimePrefix: string; disposit
  * FILE is any type, but always an attachment, and the listener's `sandbox` CSP neutralizes it either way.
  */
 export const ARTIFACT_SERVE_POLICY = {
-	[ArtifactKind.IMAGE]: { route: 'PROXY', mimePrefix: 'image/', disposition: 'inline' },
-	[ArtifactKind.VIDEO]: { route: 'PROXY', mimePrefix: 'video/', disposition: 'inline' },
-	[ArtifactKind.AUDIO]: { route: 'PROXY', mimePrefix: 'audio/', disposition: 'inline' },
-	[ArtifactKind.FILE]: { route: 'PROXY', mimePrefix: '', disposition: 'attachment' },
+	[ArtifactKind.IMAGE]: { route: 'PROXY', mimePrefix: 'image/', disposition: ArtifactDisposition.INLINE },
+	[ArtifactKind.VIDEO]: { route: 'PROXY', mimePrefix: 'video/', disposition: ArtifactDisposition.INLINE },
+	[ArtifactKind.AUDIO]: { route: 'PROXY', mimePrefix: 'audio/', disposition: ArtifactDisposition.INLINE },
+	[ArtifactKind.FILE]: { route: 'PROXY', mimePrefix: '', disposition: ArtifactDisposition.ATTACHMENT },
 	[ArtifactKind.LINK]: { route: 'OWN_URL' },
 } as const satisfies Record<ArtifactKind, ArtifactServePolicy>
 

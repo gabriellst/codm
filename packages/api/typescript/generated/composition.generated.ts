@@ -21,6 +21,8 @@ import artifactControllers from '@artifact/controllers'
 import * as artifactInternalHandlers from '@artifact/handlers/internal'
 import * as artifactExternalHandlers from '@artifact/handlers/external'
 import { INSTANCE_REGISTRY as artifactRegistry } from '@artifact/registry'
+import { start as artifactStart } from '@artifact/lifecycle'
+import { shutdown as artifactShutdown } from '@artifact/lifecycle'
 import authControllers from '@auth/controllers'
 import * as authInternalHandlers from '@auth/handlers/internal'
 import * as authExternalHandlers from '@auth/handlers/external'
@@ -80,6 +82,8 @@ export const MANIFEST = {
 		internalHandlers: artifactInternalHandlers,
 		externalHandlers: artifactExternalHandlers,
 		registry: artifactRegistry,
+		start: artifactStart,
+		shutdown: artifactShutdown,
 	},
 	auth: {
 		name: 'auth',
