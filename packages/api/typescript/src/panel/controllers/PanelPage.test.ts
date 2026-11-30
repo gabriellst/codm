@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test'
+import { resolve } from 'node:path'
 import type { HttpControllerRequest } from '@codm/core-typescript'
 import { MockPanelWebBundle, MOCK_PANEL_ASSET, PanelWebBundle } from '../services/PanelWebBundle'
 import { ProductConfig, ProductEnvSchema } from '@shared/config/ProductConfig'
@@ -68,6 +69,26 @@ describe('panel page — the shell', () => {
 		expect(directive(panelCsp([]), 'media-src')).toBe("media-src 'self'")
 		// The shell answers with the CSP built from the CONFIG — never a literal origin in the code.
 		expect(PANEL_CSP).toBe(panelCsp(ProductConfig.env.CODM_PANEL_ARTIFACT_ORIGINS))
+	})
+
+	// The config is parsed once at import, so only a fresh process can prove the env is READ (a literal origin in
+	// the code would pass every in-process check under the default env).
+	it('a process booted with another CODM_PANEL_ARTIFACT_ORIGINS answers with that origin', () => {
+		const run = Bun.spawnSync(
+			[
+				process.execPath,
+				'-e',
+				"import 'reflect-metadata'; const { PANEL_CSP } = await import('./src/panel/controllers/PanelPage'); console.log(PANEL_CSP)",
+			],
+			{
+				cwd: resolve(import.meta.dir, '..', '..', '..'),
+				env: { ...process.env, CODM_PANEL_ARTIFACT_ORIGINS: 'https://files.example.com' },
+			},
+		)
+		const csp = run.stdout.toString()
+		expect(csp).toContain("img-src 'self' data: https://files.example.com;")
+		expect(csp).toContain("media-src 'self' https://files.example.com;")
+		expect(csp).not.toContain('trycloudflare')
 	})
 
 	it('reads the origins as a comma list, defaults to the quick tunnel, and refuses what could break the header', () => {
