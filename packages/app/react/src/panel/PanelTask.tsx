@@ -35,6 +35,7 @@ import { IdentifyDialog } from './IdentifyDialog'
 import { PanelActionStatus } from './PanelActionStatus'
 import { GroupTitle, HealthLine } from './PanelHeader'
 import { PanelTaskCard } from './PanelTaskCard'
+import { PanelTaskAsks } from './PanelTaskAsks'
 import { PanelTaskSurface } from './PanelTaskSurface'
 import { clearHash, openHash } from './panelHash'
 import { usePanelToken } from './panelToken'
@@ -215,12 +216,17 @@ function HoldButton({ issue, className, ...props }: Omit<ComponentProps<typeof B
 	)
 }
 
-/** The conversation, then — for whoever may act — the steer field, then where the last action stands. */
+/**
+ * The open questions pinned on top ("Esperando resposta", N11), the conversation, then — for whoever may act — the
+ * steer field, then where the last action stands.
+ */
 function TaskConversationColumn({ issue, className, ...props }: ComponentProps<'section'> & { issue: PanelIssue }) {
 	const { t } = useTranslation()
 	const items = useMemo(() => {
+		// An open ask is answered in the pinned block above; in the conversation it stays the line that says it was
+		// asked (code, question, options) — never a second card to answer. A stop with no ask keeps its card here.
 		const open = new Map<string, OpenStop<AskView>>(
-			issue.openStops.map(stop => [stop.stopId, { ask: stop.ask, resolutions: stop.resolutions }]),
+			issue.openStops.flatMap(stop => (stop.ask ? [] : [[stop.stopId, { resolutions: stop.resolutions }] as const])),
 		)
 		return buildConversation(issue.timeline, { openStopOf: stopId => open.get(stopId) })
 	}, [issue])
@@ -234,6 +240,10 @@ function TaskConversationColumn({ issue, className, ...props }: ComponentProps<'
 	}, [issueId])
 	return (
 		<section aria-label={t('task.conversation')} className={cn('min-w-0 flex-col', className)} {...props}>
+			<PanelTaskAsks
+				issueId={issue.issue.issueId}
+				className="border-b border-border px-4 py-4 lg:max-h-[55vh] lg:shrink-0 lg:overflow-y-auto lg:px-8"
+			/>
 			<div ref={scroller} className="flex-1 px-4 py-4 lg:min-h-0 lg:overflow-y-auto lg:px-8">
 				{items.length === 0 ? (
 					<p className="py-6 text-sm text-muted-foreground">{t('task.conversationEmpty')}</p>

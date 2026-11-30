@@ -22,8 +22,8 @@ import { alertSurface } from './surfaces'
 const AskCardContext = React.createContext<{ locked: boolean }>({ locked: false })
 
 type AskCardProps = Omit<React.ComponentProps<'section'>, 'title'> & {
-	/** The mono reference — "APP-12 · D1". */
-	code: React.ReactNode
+	/** The mono reference — "APP-12 · D1", or the ask's number ("1 ·") — absent: no reference shown. */
+	code?: React.ReactNode
 	/** The kind label — "Decisão", "Pergunta". */
 	kind: React.ReactNode
 	/** Relative age — "há 8 min". */
@@ -45,7 +45,7 @@ function AskCard({ code, kind, age, question, note, locked = false, className, c
 		>
 			<header className="flex min-w-0 items-center gap-2 text-xs">
 				<span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-success-bright" />
-				<span className="shrink-0 font-mono font-bold text-success-bright">{code}</span>
+				{code == null ? null : <span className="shrink-0 font-mono font-bold text-success-bright">{code}</span>}
 				<span className="min-w-0 truncate text-background/60">{kind}</span>
 				{age ? <span className="ml-auto shrink-0 text-background/60">{age}</span> : null}
 			</header>

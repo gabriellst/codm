@@ -8,6 +8,7 @@ import type {
 	GetPanelIssueQueryResponse,
 	ListPanelGroupsQueryResponse,
 } from '@codm/client-typescript/typescript-cloud'
+import { formatTimeOfDay } from '@/lib/format'
 import i18n from '@/lib/i18n'
 import { useDialogStore } from '@/stores/useDialogStore'
 import { fetchStub } from '../../tests/support/fetchStub'
@@ -15,17 +16,21 @@ import { PanelApp } from './PanelApp'
 import {
 	ARTIFACT_IMAGE_URL,
 	ARTIFACT_LINK_URL,
+	ASK_DUE_AT,
 	ISSUE_APP12,
 	PANEL_BOARD,
 	PANEL_GROUPS,
 	PANEL_GROUPS_ONE,
 	PANEL_ISSUE_APP12,
+	PANEL_ISSUE_APP12_ASKS,
 	PANEL_ME_MEMBER,
 	PANEL_ME_NOBODY,
 	PANEL_ME_RELEASER,
 	PANEL_MEMBERS,
 	PANEL_TOKEN,
 	STOP_D1,
+	STOP_D2,
+	STOP_Q1,
 } from './panelFixtures'
 import { usePanelActionStore } from './usePanelAction'
 
@@ -116,6 +121,10 @@ async function waitFor<T>(find: () => T | null | undefined | false, timeoutMs = 
 
 const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)]
 const buttonWithText = (text: string) => all('button').find(button => button.textContent?.trim() === text)
+/** An open ask's card in the pinned block, by its stop. */
+const askCard = (stopId: string) => document.querySelector<HTMLElement>(`[data-testid="panel-asks"] [data-stop-id="${stopId}"]`)
+/** One option row of an open ask, by the option's id. */
+const optionOf = (stopId: string, optionId: string) => askCard(stopId)?.querySelector<HTMLButtonElement>(`[data-option-id="${optionId}"]`)
 
 async function click(element: HTMLElement) {
 	await act(async () => {
@@ -124,8 +133,9 @@ async function click(element: HTMLElement) {
 }
 
 /** Types into a React-controlled field the way a person does (native setter + input event). */
-async function typeInto(input: HTMLInputElement, value: string) {
-	const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+async function typeInto(input: HTMLInputElement | HTMLTextAreaElement, value: string) {
+	const prototype = input instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
+	const setter = Object.getOwnPropertyDescriptor(prototype, 'value')?.set
 	await act(async () => {
 		setter?.call(input, value)
 		input.dispatchEvent(new Event('input', { bubbles: true }))
@@ -232,7 +242,7 @@ describe('PanelApp — the cloud panel', () => {
 	it('answering the decision POSTs the exact ANSWER_ASK body, then says the request was sent', async () => {
 		await mount('#APP-12')
 		const option = await waitFor(() => {
-			const button = buttonWithText('Publicar agora')
+			const button = optionOf(STOP_D1, 'now')
 			return button && !button.hasAttribute('disabled') ? button : undefined
 		})
 		await click(option)
@@ -248,10 +258,111 @@ describe('PanelApp — the cloud panel', () => {
 		// The task screen has no identity chip any more (owner, 27/11): wait for the locked option itself — it is
 		// locked only once the member (who may not release) has loaded.
 		const option = await waitFor(() => {
-			const button = buttonWithText('Publicar agora')
+			const button = optionOf(STOP_D1, 'now')
 			return button?.hasAttribute('disabled') ? button : undefined
 		})
-		expect(document.querySelector('[data-testid="task-ask"]')?.textContent).toContain(i18n.t('session.ask.releaseRequired'))
+		expect(askCard(STOP_D1)?.textContent).toContain(i18n.t('session.ask.releaseRequired'))
+		// "Outro" locks with the options: the cloud would refuse free text from someone who may not release.
+		expect(askCard(STOP_D1)?.querySelector('textarea')?.disabled).toBe(true)
+		await click(option)
+		expect(sent.some(request => request.method === 'POST')).toBe(false)
+	})
+
+	// N11 — perguntas com recomendada (30/11): the open questions pinned on top of the task, each answerable here.
+	it('pins "Esperando resposta (n)" above the conversation: numbered cards, ⭐ on the recommended option, the notes by kind', async () => {
+		routes.issue = PANEL_ISSUE_APP12_ASKS
+		await mount('#APP-12')
+		const block = await waitFor(() => document.querySelector<HTMLElement>('[data-testid="panel-asks"]'))
+		await waitFor(() => askCard(STOP_D2))
+		expect(block.textContent).toContain(i18n.t('panel.asks.title', { count: 2 }))
+		expect(block.textContent).toContain(i18n.t('panel.asks.hint'))
+		// Above the conversation, which keeps only the line that says each was asked — never a second card.
+		const conversation = document.querySelector('[data-testid="task-conversation"]')
+		expect(conversation && block.compareDocumentPosition(conversation) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+		expect(conversation?.querySelector('[data-testid="task-ask"]')).toBeNull()
+
+		// Two open: each card says its number and its kind.
+		const question = askCard(STOP_Q1)
+		const decision = askCard(STOP_D2)
+		expect(question?.querySelector('header')?.textContent).toContain(i18n.t('panel.asks.number', { n: 1 }))
+		expect(question?.querySelector('header')?.textContent).toContain(i18n.t('panel.asks.kind.question'))
+		expect(decision?.querySelector('header')?.textContent).toContain(i18n.t('panel.asks.number', { n: 2 }))
+		expect(decision?.querySelector('header')?.textContent).toContain(i18n.t('panel.asks.kind.blocked'))
+
+		// The options as `A) label`; ⭐ only on the one `defaultOptionId` names, and none on the blocked decision.
+		expect(optionOf(STOP_Q1, 'A')?.textContent).toContain(i18n.t('panel.asks.option', { letter: 'A', label: 'Publicar agora' }))
+		expect(optionOf(STOP_Q1, 'A')?.textContent).toContain(i18n.t('panel.asks.recommended'))
+		expect(optionOf(STOP_Q1, 'B')?.textContent).not.toContain(i18n.t('panel.asks.recommended'))
+		expect(all('[data-testid="panel-asks"] [data-recommended]').map(row => row.dataset.optionId)).toEqual(['A'])
+		expect(decision?.textContent).not.toContain(i18n.t('panel.asks.recommended'))
+
+		// The notes: the deadline and the ⭐ choice on the question; stopped-until-answered on the decision.
+		expect(question?.textContent).toContain(
+			i18n.t('panel.asks.goesOnAt', {
+				time: formatTimeOfDay(ASK_DUE_AT, 'pt-BR'),
+				choice: i18n.t('panel.asks.choiceOption', { letter: 'A' }),
+			}),
+		)
+		expect(decision?.textContent).toContain(i18n.t('panel.asks.blocked'))
+		expect(decision?.textContent).not.toContain(i18n.t('session.ask.releaseRequired'))
+		// "Outro" under both — options or not.
+		expect(question?.querySelector('textarea')?.placeholder).toBe(i18n.t('panel.asks.other'))
+		expect(decision?.querySelector('textarea')?.placeholder).toBe(i18n.t('panel.asks.other'))
+	})
+
+	it('with a single open ask the card carries no number', async () => {
+		await mount('#APP-12')
+		const card = await waitFor(() => askCard(STOP_D1))
+		expect(card.querySelector('header')?.textContent).not.toContain(i18n.t('panel.asks.number', { n: 1 }))
+		expect(document.querySelector('[data-testid="panel-asks"]')?.textContent).toContain(i18n.t('panel.asks.title', { count: 1 }))
+	})
+
+	it('clicking an option POSTs the OPTION answer for that ask', async () => {
+		routes.issue = PANEL_ISSUE_APP12_ASKS
+		routes.me = PANEL_ME_MEMBER
+		await mount('#APP-12')
+		const option = await waitFor(() => {
+			const button = optionOf(STOP_D2, 'C')
+			return button && !button.hasAttribute('disabled') ? button : undefined
+		})
+		await click(option)
+		const post = await waitFor(() => sent.find(request => request.method === 'POST' && request.path === `${BASE}/actions`))
+		expect(post.body).toEqual({ kind: 'ANSWER_ASK', issueId: ISSUE_APP12, stopId: STOP_D2, answer: { kind: 'OPTION', optionId: 'C' } })
+	})
+
+	it('"Outro" on an ask that HAS options POSTs the TEXT answer, then says the request was sent', async () => {
+		routes.issue = PANEL_ISSUE_APP12_ASKS
+		await mount('#APP-12')
+		const field = await waitFor(() => {
+			const textarea = askCard(STOP_Q1)?.querySelector('textarea')
+			return textarea && !textarea.disabled ? textarea : undefined
+		})
+		await typeInto(field, 'Publica só amanhã cedo')
+		const send = await waitFor(() => {
+			const button = askCard(STOP_Q1)?.querySelector<HTMLButtonElement>('button[type="submit"]')
+			return button && !button.disabled ? button : undefined
+		})
+		await click(send)
+		const post = await waitFor(() => sent.find(request => request.method === 'POST' && request.path === `${BASE}/actions`))
+		expect(post.body).toEqual({
+			kind: 'ANSWER_ASK',
+			issueId: ISSUE_APP12,
+			stopId: STOP_Q1,
+			answer: { kind: 'TEXT', text: 'Publica só amanhã cedo' },
+		})
+		const status = await waitFor(() => document.querySelector('[data-testid="panel-action-status"]'))
+		await waitFor(() => status.textContent === i18n.t('panel.action.sent'))
+	})
+
+	it('a visitor who has not identified reads the questions, locked, and is offered "Identificar-me"', async () => {
+		routes.issue = PANEL_ISSUE_APP12_ASKS
+		routes.me = PANEL_ME_NOBODY
+		await mount('#APP-12')
+		await waitFor(() => buttonWithText(i18n.t('panel.identity.identify')))
+		const option = await waitFor(() => optionOf(STOP_Q1, 'A'))
+		expect(option.disabled).toBe(true)
+		expect(askCard(STOP_Q1)?.querySelector('textarea')?.disabled).toBe(true)
+		expect(askCard(STOP_Q1)?.textContent).toContain('A prévia está pronta.')
 		await click(option)
 		expect(sent.some(request => request.method === 'POST')).toBe(false)
 	})

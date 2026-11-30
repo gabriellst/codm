@@ -205,9 +205,90 @@ export const PANEL_ISSUE_APP12: GetPanelIssueQueryResponse = {
 			ask: {
 				kind: 'DECISION_REQUESTED',
 				code: 'D1',
+				number: 1,
 				question: 'A prévia está pronta. Publico o ajuste do cupom agora ou espero o fim do dia?',
 				reply: { kind: 'OPTION', options: DECISION_OPTIONS },
 				releaseRequired: true,
+			},
+		},
+	],
+}
+
+/** When the recommended question goes on with ⭐ A by itself. */
+export const ASK_DUE_AT = at('12:33')
+
+export const STOP_Q1 = '5d6e7f80-1a2b-4c3d-8e4f-0000000000a1'
+export const STOP_D2 = '5d6e7f80-1a2b-4c3d-8e4f-0000000000a2'
+
+const PUBLISH_OPTIONS = [
+	{ id: 'A', label: 'Publicar agora' },
+	{ id: 'B', label: 'Esperar o fim do dia' },
+]
+const BUTTON_OPTIONS = [
+	{ id: 'A', label: 'Aplicar cupom' },
+	{ id: 'B', label: 'Usar cupom' },
+	{ id: 'C', label: 'Tenho um cupom' },
+]
+
+/**
+ * N11 — the same task waiting on TWO questions (perguntas com recomendada, 30/11): the first with a recommendation
+ * (⭐ A, a deadline), the second blocked — no recommendation, nobody may release, so anyone identified answers.
+ */
+export const PANEL_ISSUE_APP12_ASKS: GetPanelIssueQueryResponse = {
+	...PANEL_ISSUE_APP12,
+	timeline: [
+		...PANEL_ISSUE_APP12.timeline.filter(item => item.kind !== 'STOP_RAISED'),
+		{
+			kind: 'STOP_RAISED',
+			id: 't10',
+			at: at('10:33'),
+			stopId: STOP_Q1,
+			stopKind: 'QUESTION_ASKED',
+			title: 'Publicar o ajuste',
+			ask: {
+				code: 'D1',
+				question: 'A prévia está pronta. Publico o ajuste do cupom agora ou espero o fim do dia?',
+				options: PUBLISH_OPTIONS,
+				dueAt: ASK_DUE_AT,
+			},
+		},
+		{
+			kind: 'STOP_RAISED',
+			id: 't11',
+			at: at('10:36'),
+			stopId: STOP_D2,
+			stopKind: 'DECISION_REQUESTED',
+			title: 'Texto do botão',
+			ask: { code: 'D2', question: 'Que texto vai no botão de cupom?', options: BUTTON_OPTIONS },
+		},
+	],
+	openStops: [
+		{
+			stopId: STOP_Q1,
+			kind: 'QUESTION_ASKED',
+			resolutions: [],
+			ask: {
+				kind: 'QUESTION_ASKED',
+				code: 'D1',
+				number: 1,
+				question: 'A prévia está pronta. Publico o ajuste do cupom agora ou espero o fim do dia?',
+				reply: { kind: 'OPTION', options: PUBLISH_OPTIONS },
+				defaultLabel: 'Publicar agora',
+				defaultOptionId: 'A',
+				dueAt: ASK_DUE_AT,
+			},
+		},
+		{
+			stopId: STOP_D2,
+			kind: 'DECISION_REQUESTED',
+			resolutions: [],
+			ask: {
+				kind: 'DECISION_REQUESTED',
+				code: 'D2',
+				number: 2,
+				question: 'Que texto vai no botão de cupom?',
+				reply: { kind: 'OPTION', options: BUTTON_OPTIONS },
+				releaseRequired: false,
 			},
 		},
 	],

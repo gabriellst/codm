@@ -1,5 +1,10 @@
 import { createContext, useContext, type ReactNode } from 'react'
-import type { AnswerStopMutationRequest, GetNeedsYouPanelQueryResponse, StopResolution } from '@codm/client-typescript/typescript'
+import {
+	StopKindEnum,
+	type AnswerStopMutationRequest,
+	type GetNeedsYouPanelQueryResponse,
+	type StopResolution,
+} from '@codm/client-typescript/typescript'
 import type { ArtifactTimelineItem } from '@/lib/task/taskConversation'
 import type { EventDetailCapabilities } from './TaskEventDetail'
 import type { answerTextSchema } from './useAnswerAsk'
@@ -47,6 +52,12 @@ export interface TaskSurface {
 	artifactHref?: (item: ArtifactTimelineItem) => string | undefined
 	/** What the event lines may offer beyond words (publish output, batch link). */
 	events: EventDetailCapabilities
+}
+
+/** Whether this surface may NOT answer this ask: it may not act at all, or the ask is a decision only someone who
+ *  may release answers and this person may not — the options and the free text lock alike. */
+export function isAskLocked(surface: Pick<TaskSurface, 'canAct' | 'canRelease'>, ask: AskView): boolean {
+	return !surface.canAct || (ask.kind === StopKindEnum.DECISION_REQUESTED && ask.releaseRequired === true && !surface.canRelease)
 }
 
 const TaskSurfaceContext = createContext<TaskSurface | null>(null)

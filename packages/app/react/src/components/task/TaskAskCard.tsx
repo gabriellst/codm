@@ -10,7 +10,7 @@ import { useLocale } from '@/hooks/useLocale'
 import { enumLabel } from '@/lib/enums'
 import { formatRelativeTime, formatTimeOfDay } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { useTaskSurface, type AskView } from './TaskSurface'
+import { isAskLocked, useTaskSurface, type AskView } from './TaskSurface'
 
 type AskOf<K extends AskView['kind']> = Extract<AskView, { kind: K }>
 type Reply = AskView['reply']
@@ -25,7 +25,7 @@ const ASK_NOTE: { [K in AskView['kind']]: (props: { ask: AskOf<K> }) => ReactNod
 /** How a person answers — one button per option, or their own words (Non-Negotiable 3). */
 const REPLY: { [K in Reply['kind']]: (props: { reply: ReplyOf<K>; stopId: string; locked: boolean }) => ReactNode } = {
 	[AskAnswerKindEnum.OPTION]: props => <OptionAnswer {...props} />,
-	[AskAnswerKindEnum.TEXT]: props => <TextAnswer {...props} />,
+	[AskAnswerKindEnum.TEXT]: ({ stopId, locked }) => <AskTextAnswer stopId={stopId} locked={locked} />,
 }
 
 /**
@@ -43,7 +43,7 @@ export function TaskAskCard({
 	const { t } = useTranslation()
 	const locale = useLocale()
 	const surface = useTaskSurface()
-	const locked = !surface.canAct || (ask.kind === StopKindEnum.DECISION_REQUESTED && ask.releaseRequired === true && !surface.canRelease)
+	const locked = isAskLocked(surface, ask)
 	// TS cannot correlate the map entry with `ask`/`reply` across a union; each map's own type keeps every renderer honest.
 	const Note = ASK_NOTE[ask.kind] as (props: { ask: AskView }) => ReactNode
 	const Answer = REPLY[ask.reply.kind] as (props: { reply: Reply; stopId: string; locked: boolean }) => ReactNode
@@ -108,13 +108,19 @@ function OptionAnswer({ reply, stopId, locked }: { reply: ReplyOf<typeof AskAnsw
 	)
 }
 
-function TextAnswer({
+/**
+ * An answer in the person's own words — the desktop's card when the ask offers no options, and the cloud panel's
+ * "Outro" row under every ask. Validated by the surface's own SDK schema for the TEXT answer (Non-Negotiable 2).
+ */
+export function AskTextAnswer({
 	stopId,
 	locked,
+	placeholder,
 	className,
 	...props
-}: ComponentProps<'form'> & { reply: ReplyOf<typeof AskAnswerKindEnum.TEXT>; stopId: string; locked: boolean }) {
+}: ComponentProps<'form'> & Pick<ComponentProps<typeof Textarea>, 'placeholder'> & { stopId: string; locked: boolean }) {
 	const { t } = useTranslation()
+	const prompt = placeholder ?? t('session.ask.placeholder')
 	const surface = useTaskSurface()
 	// The field validates against the surface's own SDK schema for the TEXT answer; the body is built on submit.
 	// No reset on success: an answered ask leaves the open list, and this card (with its draft) unmounts with it.
@@ -136,7 +142,8 @@ function TextAnswer({
 			<form.Field name="text" validators={{ onChange: surface.answerTextSchema }}>
 				{field => (
 					<Textarea
-						id={field.name}
+						// One field per open ask on the same screen (the panel pins them all) — the stop keeps the id unique.
+						id={`${stopId}-${field.name}`}
 						value={field.state.value}
 						disabled={locked}
 						onBlur={field.handleBlur}
@@ -147,8 +154,8 @@ function TextAnswer({
 								form.handleSubmit()
 							}
 						}}
-						placeholder={t('session.ask.placeholder')}
-						aria-label={t('session.ask.placeholder')}
+						placeholder={prompt}
+						aria-label={prompt}
 						className="min-h-10 flex-1 resize-none border-0 bg-transparent text-current focus-visible:ring-0"
 					/>
 				)}
