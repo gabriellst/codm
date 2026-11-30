@@ -1799,6 +1799,7 @@ type CreateIssueJSONBody struct {
 // ForkIssueJSONBody defines parameters for ForkIssue.
 type ForkIssueJSONBody struct {
 	Goal  string  `json:"goal"`
+	Name  *string `json:"name,omitempty"`
 	Title *string `json:"title,omitempty"`
 }
 

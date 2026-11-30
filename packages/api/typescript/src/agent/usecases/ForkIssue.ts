@@ -5,10 +5,10 @@ import type { Transaction } from '@codm/core-typescript'
 import { MailboxItemKind, MailboxTargetKind, PermissionPosture } from '@codm/contracts-typescript/wire/enums'
 import { ThreadRepository } from '@thread/repositories/ThreadRepository'
 import { WorkspaceRepository } from '@workspace/repositories/WorkspaceRepository'
-import { issuePrefixOf } from '@workspace/objects'
 import { MailboxRepository } from '../repositories/MailboxRepository'
 import { IssueSequence } from '../services/IssueSequence'
 import { IssueForkedEvent } from '../events/IssueForkedEvent'
+import { defaultIssueName, issueKeyOf } from '../utils/issueKey'
 import type { AgentApplicationErrors, AgentInterfaceErrors } from '../errors'
 
 export const ForkIssueInputSchema = z.object({
@@ -18,6 +18,11 @@ export const ForkIssueInputSchema = z.object({
 	goal: z.string().trim().min(1).max(2000),
 	/** A short human title for the card — the WHAT only. Absent ⇒ the goal, truncated. */
 	title: z.string().trim().min(1).max(80).optional(),
+	/**
+	 * The task's NAME, 2 to 4 words of what it is about ("vídeo na landing") — it becomes the key the group reads
+	 * (`video-na-landing-19`, voz do grupo 25/11). Absent ⇒ the first words of the title (or the goal).
+	 */
+	name: z.string().trim().min(2).max(40).optional(),
 	/**
 	 * The transcript entry that asked. INJECTED from the run token's claims, never an argument the
 	 * model supplies (§7.2): a model able to name the message it was "answering" could attribute its
@@ -113,10 +118,11 @@ export class ForkIssue extends Handler<typeof ForkIssueInputSchema, typeof ForkI
 		const title = input.title ?? input.goal.slice(0, 200)
 
 		const key = await this.withTransaction(tx, async tx => {
-			// THE SHORT KEY (fase 0, item 4): `<PREFIX>-<n>`, numbered per workspace and drawn in this same
-			// transaction, so a rolled-back fork returns its number. It replaced a slug of the goal's first
-			// 40 characters ("pedido-no-grupo-08-11-14-15-sobre-o-banne") that nobody could say back in a chat.
-			const key = `${issuePrefixOf(workspace.path)}-${await this.sequences.next(workspace.id.value, tx)}`
+			// THE KEY IS THE NAME (voz do grupo, 25/11; trazido para a linha 0.13 em 30/11): `<slug do nome>-<n>`, the
+			// number drawn per workspace in this same transaction (a rolled-back fork returns it). Not the goal's first 40
+			// characters ("pedido-no-grupo-08-11-14-15-sobre-o-banne") nor a bare code (`APP-12`): a short name people read.
+			const name = input.name ?? defaultIssueName(input.title ?? input.goal)
+			const key = issueKeyOf(name, await this.sequences.next(workspace.id.value, tx))
 			await this.mailbox.enqueue(
 				{
 					ownerId: input.ownerId,

@@ -38,6 +38,12 @@ export type ForkIssueMutationRequest = {
      * @type string | undefined
     */
     title?: string;
+    /**
+     * @minLength 2
+     * @maxLength 40
+     * @type string | undefined
+    */
+    name?: string;
 };
 
 export type ForkIssueMutationResponse = ForkIssue200;

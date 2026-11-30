@@ -32,6 +32,8 @@ export const ForkIssueControllerInputSchema = z
 			 * truncated into a title, which is long and hard to scan.
 			 */
 			title: z.string().trim().min(1).max(80).optional(),
+			/** The task's name, 2 to 4 words ("vídeo na landing") — it becomes the key: `video-na-landing-19`. */
+			name: z.string().trim().min(2).max(40).optional(),
 		}),
 	})
 	.example([
@@ -47,7 +49,7 @@ export const ForkIssueControllerInputSchema = z
 				},
 			},
 			params: { threadId: '019e4d24-6524-7041-9e1c-8108180cddae' },
-			body: { goal: 'põe um toggle de dark mode nas configurações', title: 'Toggle de dark mode nas configurações' },
+			body: { goal: 'põe um toggle de dark mode nas configurações', title: 'Toggle de dark mode nas configurações', name: 'dark mode' },
 		},
 	])
 
@@ -130,8 +132,9 @@ export class ForkIssueController extends Controller<typeof ForkIssueControllerIn
 			threadId,
 			goal: request.body.goal,
 			title: request.body.title,
+			name: request.body.name,
 			originEntryId: identity.entryId,
-			// From the run token, never from `body` — the body is `{ goal, title? }` and nothing else (Decision 6).
+			// From the run token, never from `body` — the body is `{ goal, title?, name?, … }` and nothing else (Decision 6).
 			posture: identity.posture,
 		})
 		return { status: HttpStatusCode.CREATED, data }
