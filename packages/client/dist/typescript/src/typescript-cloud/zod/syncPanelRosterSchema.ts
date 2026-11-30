@@ -49,7 +49,8 @@ export const syncPanelRosterMutationRequestSchema = z.object({
 "members": z.array(z.object({
     "memberId": z.string().min(16).max(64).regex(/^[A-Za-z0-9_-]+$/),
 "name": z.string().min(1).max(120),
-"canRelease": z.boolean()
+"canRelease": z.boolean(),
+"personId": z.optional(z.string().min(16).max(64).regex(/^[A-Za-z0-9_-]+$/))
     })).max(1024),
 "openStops": z.optional(z.array(z.object({
     "stopId": z.uuid(),

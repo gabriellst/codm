@@ -157,6 +157,13 @@ export type SyncPanelRosterMutationRequest = {
              * @type boolean
             */
             canRelease: boolean;
+            /**
+             * @minLength 16
+             * @maxLength 64
+             * @pattern ^[A-Za-z0-9_-]+$
+             * @type string | undefined
+            */
+            personId?: string;
         }[];
         /**
          * @type array | undefined
