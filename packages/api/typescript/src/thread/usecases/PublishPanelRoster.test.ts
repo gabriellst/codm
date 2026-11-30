@@ -90,20 +90,34 @@ describe('PublishPanelRoster', () => {
 				threadId,
 				members: expect.arrayContaining([
 					// The owner's own number IS the operator on the channel — it inherits the operator's grant.
-					{ memberId: key.memberIdOf(threadId, OWNER_JID), name: 'Dona', canRelease: true },
-					{ memberId: key.memberIdOf(threadId, ANA_JID), name: 'Ana', canRelease: true },
-					{ memberId: key.memberIdOf(threadId, BETO_JID), name: 'Beto', canRelease: false },
+					{ memberId: key.memberIdOf(threadId, OWNER_JID), name: 'Dona', canRelease: true, personId: key.personIdOf(OWNER_JID) },
+					{ memberId: key.memberIdOf(threadId, ANA_JID), name: 'Ana', canRelease: true, personId: key.personIdOf(ANA_JID) },
+					{ memberId: key.memberIdOf(threadId, BETO_JID), name: 'Beto', canRelease: false, personId: key.personIdOf(BETO_JID) },
 				]),
 				openStops: [],
 			},
 		])
 		expect(batch?.groups[0]?.members).toHaveLength(3)
-		for (const member of batch?.groups[0]?.members ?? []) expect(member.memberId).toMatch(/^[A-Za-z0-9_-]{22}$/)
+		for (const member of batch?.groups[0]?.members ?? []) {
+			expect(member.memberId).toMatch(/^[A-Za-z0-9_-]{22}$/)
+			expect(member.personId).toMatch(/^[A-Za-z0-9_-]{22}$/)
+		}
 
 		const wire = JSON.stringify(relay().batches)
 		expect(wire).not.toContain('@')
 		expect(wire).not.toMatch(/5500000000/)
 		expect(wire).not.toContain('operator')
+	})
+
+	it('painel por pessoa — the person id is one per person across groups, distinct from every member id', () => {
+		const key = testBed.resolve(PanelMemberKey)
+		const [one, two] = ['019e4d24-6524-7041-9e1c-8108180cde20', '019e4d24-6524-7041-9e1c-8108180cde21']
+		// Ids per group differ; the person id does not depend on the group at all.
+		expect(key.memberIdOf(one, ANA_JID)).not.toBe(key.memberIdOf(two, ANA_JID))
+		expect(key.personIdOf(ANA_JID)).toBe(key.personIdOf(ANA_JID))
+		expect(key.personIdOf(ANA_JID)).not.toBe(key.personIdOf(BETO_JID))
+		// Domain-separated ("person" is never a thread id — those are uuids): never equal to a member id of the same person.
+		for (const threadId of [one, two]) expect(key.personIdOf(ANA_JID)).not.toBe(key.memberIdOf(threadId, ANA_JID))
 	})
 
 	it('delivers a pulled code by DM to exactly that member, claims the echo, and stores the code nowhere', async () => {

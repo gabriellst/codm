@@ -1,10 +1,14 @@
 import type { PanelActionDelivery, PanelActionOutcome, PanelOpenStop } from '@shared/schemas'
 
-/** One person as the cloud panel may know them — opaque id, display name, the "pode liberar" grant. */
+/**
+ * One person as the cloud panel may know them — opaque id, display name, the "pode liberar" grant, and the
+ * opaque person id that links them across this install's groups (painel por pessoa, `PanelMemberKey.personIdOf`).
+ */
 export interface PanelRosterMember {
 	memberId: string
 	name: string
 	canRelease: boolean
+	personId?: string
 }
 
 export interface PanelRosterBatch {
