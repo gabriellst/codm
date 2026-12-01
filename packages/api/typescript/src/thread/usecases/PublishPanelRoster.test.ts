@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
-import { ContactKind } from '@codm/contracts-typescript/wire/enums'
+import { AskAnswerKind, ContactKind, StopKind } from '@codm/contracts-typescript/wire/enums'
+import { PanelOpenStopSchema } from '@shared/schemas'
+import { ThreadRepository } from '../repositories/ThreadRepository'
+import { StopAsk } from '../objects/StopAsk'
 import { TestBed, givenChannel, givenIssue, givenRemote, givenRemoteMembership, givenThread } from '@test/support'
 import { MOCK_CLOUD_OWNER_ID } from '@shared/services/CloudSession/MockCloudSession'
 import { ChannelSender, type MockChannelSender } from '../services/ChannelSender'
@@ -69,8 +72,8 @@ describe('PublishPanelRoster', () => {
 				{ participantId: NAMELESS_JID, name: NAMELESS_JID, source: 'Channel group member', canInvoke: false, canElevate: false },
 			],
 		})
-		await givenIssue(testBed, { threadId: thread.id.value, key: 'APP-1' })
-		return { channelId, threadId: thread.id.value }
+		const issue = await givenIssue(testBed, { threadId: thread.id.value, key: 'APP-1' })
+		return { channelId, threadId: thread.id.value, issueId: issue.id.value }
 	}
 
 	it('sends opaque member ids, real names and the release grant — and no phone number or JID at all', async () => {
@@ -145,5 +148,80 @@ describe('PublishPanelRoster', () => {
 		expect(sender().sent).toHaveLength(before)
 		relay().pending = []
 		relay().offline = false
+	})
+
+	/**
+	 * 0.13.6 — "a parte das perguntas não aparecem": an ask has NO bare panel resolution (it is answered with
+	 * `ANSWER_ASK`), and the old filter dropped every stop without one. Now the ask rides with its view: the
+	 * question, the alternatives, its number, the ⭐ and the deadline — and anyone may answer it.
+	 */
+	it('sends the issue asks with their view — number, recommended option, deadline — even with no bare resolution', async () => {
+		const { threadId, issueId } = await givenGroup()
+		const threads = testBed.resolve(ThreadRepository)
+		const thread = (await threads.findById(threadId))!
+		const question = thread.raiseStop({
+			issueId,
+			title: 'Uma tarefa fez uma pergunta',
+			detail: 'Publico agora?',
+			ask: StopAsk.withOptions({ question: 'Publico agora?', labels: ['Publicar agora', 'Esperar'], recommended: 'A' }),
+			seq: 1,
+			askEntryId: 'ask-entry-1',
+		})
+		const decision = thread.raiseStop({
+			issueId,
+			title: 'Uma tarefa precisa de uma decisão',
+			detail: 'Qual cor?',
+			ask: StopAsk.withOptions({ question: 'Qual cor?', labels: ['Azul', 'Verde'] }),
+			seq: 2,
+		})
+		// The legacy free-text question has neither a panel answer nor an ask: it stays off the panel, as before.
+		thread.raiseStop({ issueId, kind: StopKind.HUMAN_REQUESTED, title: 'Qual o prazo?', detail: 'Qual o prazo?' })
+		await threads.save(thread)
+		const delivered = new Date('2026-11-30T12:00:00.000Z')
+		// The group received the question: its clock runs, and the panel shows until when.
+		await threads.markAskDelivered('ask-entry-1', delivered, 120)
+
+		await run()
+		const openStops = relay().batches.at(-1)?.groups[0]?.openStops ?? []
+		expect(openStops).toHaveLength(2)
+		expect(openStops.find(stop => stop.stopId === question.stopId)).toEqual({
+			stopId: question.stopId,
+			issueId,
+			kind: StopKind.QUESTION_ASKED,
+			resolutions: [],
+			ask: {
+				kind: StopKind.QUESTION_ASKED,
+				code: 'APP-1 · D1',
+				question: 'Publico agora?',
+				reply: {
+					kind: AskAnswerKind.OPTION,
+					options: [
+						{ id: 'A', label: 'Publicar agora' },
+						{ id: 'B', label: 'Esperar' },
+					],
+				},
+				defaultLabel: 'Publicar agora',
+				dueAt: '2026-11-30T14:00:00.000Z',
+				number: 1,
+				defaultOptionId: 'A',
+			},
+		})
+		expect(openStops.find(stop => stop.stopId === decision.stopId)?.ask).toEqual({
+			kind: StopKind.DECISION_REQUESTED,
+			code: 'APP-1 · D2',
+			question: 'Qual cor?',
+			reply: {
+				kind: AskAnswerKind.OPTION,
+				options: [
+					{ id: 'A', label: 'Azul' },
+					{ id: 'B', label: 'Verde' },
+				],
+			},
+			// "Quem responder destrava" — no ask on this line needs the release grant.
+			releaseRequired: false,
+			number: 2,
+		})
+		// Every roster the daemon sends is one the cloud accepts.
+		for (const stop of openStops) expect(PanelOpenStopSchema.safeParse(stop).success).toBe(true)
 	})
 })

@@ -65,6 +65,10 @@ const ANSWER_ECHO: Readonly<Record<StopResolution, PanelActionEcho>> = {
 	[StopResolution.RETRY]: PanelActionEcho.ANSWERED,
 	[StopResolution.REVIEW_AND_SEND]: PanelActionEcho.ANSWERED,
 	[StopResolution.TAKE_OVER]: PanelActionEcho.ANSWERED,
+	[StopResolution.ANSWER]: PanelActionEcho.ANSWERED,
+	[StopResolution.DEFAULT_APPLIED]: PanelActionEcho.ANSWERED,
+	// Never reached — `OFFERED_ON_PANEL[AUTO_RETRY]` is false, so the panel refuses it before any echo.
+	[StopResolution.AUTO_RETRY]: PanelActionEcho.ANSWERED,
 }
 
 type ActionOf<K extends PanelActionKind> = Extract<PanelActionBody, { kind: K }>
@@ -134,6 +138,10 @@ export class ExecutePanelAction extends Handler<typeof ExecutePanelActionInputSc
 				return this.steer(act, action, tx)
 			case PanelActionKind.ANSWER_STOP:
 				return this.answer(act, action, tx)
+			case PanelActionKind.ANSWER_ASK:
+				// 0.13.6, slice A1: the contract carries ANSWER_ASK, answering it is slice A2. Until then it is a
+				// NAMED refusal — recorded as REFUSED and reported once — never a throw the cloud would re-deliver.
+				throw new BaseError<DomainErrors>('RESOLUTION_NOT_APPLICABLE', 'answering an ask from the panel is not available yet')
 			default: {
 				const unhandled: never = action
 				return unhandled

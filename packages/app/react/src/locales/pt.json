@@ -426,16 +426,22 @@
 			"APPROVAL_NEEDED": "Aprovação necessária",
 			"AUTH_REQUIRED": "Login necessário",
 			"BLOCKED_BY_CLASSIFICATION": "Bloqueada",
+			"DECISION_REQUESTED": "Decisão pedida",
 			"HUMAN_REQUESTED": "Humano solicitado",
 			"PERMISSION_DENIED": "Permissão negada",
-			"SERVER_ERROR": "Erro de servidor"
+			"QUESTION_ASKED": "Pergunta",
+			"SERVER_ERROR": "Erro de servidor",
+			"STALLED": "Parada sem motivo"
 		},
 		"StopResolution": {
+			"ANSWER": "Responder",
 			"APPROVE": "Aprovar",
+			"DEFAULT_APPLIED": "Seguiu com o padrão",
 			"DENY": "Negar",
 			"RETRY": "Tentar novamente",
 			"REVIEW_AND_SEND": "Revisar e enviar",
-			"TAKE_OVER": "Assumir"
+			"TAKE_OVER": "Assumir",
+			"AUTO_RETRY": "Tentado de novo pelo supervisor"
 		},
 		"ThreadStatus": {
 			"IDLE": "Ocioso",
@@ -472,6 +478,7 @@
 		"AGENT_ENTRY_FORBIDS_SENDER": "Uma mensagem do agente ou do operador não pode ter um remetente de contato.",
 		"AGENT_RUN_SCOPE_MISMATCH": "O agente tentou agir sobre uma issue diferente daquela em que está executando. A ação foi bloqueada.",
 		"AGENT_RUN_TOKEN_INVALID": "O token da execução do agente está ausente, expirou ou foi revogado. A execução a que pertencia não está mais ativa.",
+		"AGENT_STOP_KIND_NOT_DECLARABLE": "Esse tipo de parada não é declarado pelo agente por esta porta — uma pergunta usa AskOperator, e a parada sem resposta é observada pelo sistema.",
 		"AGENT_TOOLS_UNSUPPORTED": "Este agente precisa de ferramentas, mas a CLI selecionada não as suporta.",
 		"AGENT_TRANSPORT_STOP_NOT_DECLARABLE": "Esse tipo de parada é observado pelo runtime e não pode ser declarado pelo agente.",
 		"ARTIFACT_FILE_MISSING": "O arquivo deste artefato não está mais no disco, então não pode ser enviado ao contato.",
@@ -481,6 +488,9 @@
 		"ARTIFACT_NOT_PREVIEWABLE": "Este artefato é um link — abra a URL em vez de pedir o conteúdo.",
 		"ARTIFACT_NOT_SERVABLE": "Este artefato não pode ser aberto de fora deste computador.",
 		"ARTIFACT_TOO_LARGE": "Este artefato é grande demais para ser enviado pelo canal.",
+		"ASK_DEFAULT_REQUIRED": "Uma pergunta precisa de um padrão para seguir quando ninguém responde.",
+		"ASK_OPTIONS_DUPLICATED": "Cada opção de uma pergunta precisa de um id próprio.",
+		"ASK_OPTION_UNKNOWN": "Essa opção não está entre as escolhas desta pergunta.",
 		"CANNOT_CONVERT_INPUT": "Não foi possível processar a requisição. Revise os dados enviados.",
 		"CHANNEL_DEVICE_INVALIDATED": "A conexão deste canal foi invalidada pela plataforma de mensagens. Reconecte para gerar um novo código de pareamento.",
 		"CHANNEL_MEDIA_UNSUPPORTED": "Este canal não pode entregar mensagens de mídia.",

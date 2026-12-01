@@ -426,16 +426,22 @@
 			"APPROVAL_NEEDED": "Approval needed",
 			"AUTH_REQUIRED": "Sign-in required",
 			"BLOCKED_BY_CLASSIFICATION": "Blocked",
+			"DECISION_REQUESTED": "Decision requested",
 			"HUMAN_REQUESTED": "Human requested",
 			"PERMISSION_DENIED": "Permission denied",
-			"SERVER_ERROR": "Server error"
+			"QUESTION_ASKED": "Question",
+			"SERVER_ERROR": "Server error",
+			"STALLED": "Stalled"
 		},
 		"StopResolution": {
+			"ANSWER": "Answer",
 			"APPROVE": "Approve",
+			"DEFAULT_APPLIED": "Went on with the default",
 			"DENY": "Deny",
 			"RETRY": "Retry",
 			"REVIEW_AND_SEND": "Review & send",
-			"TAKE_OVER": "Take over"
+			"TAKE_OVER": "Take over",
+			"AUTO_RETRY": "Retried by the supervisor"
 		},
 		"ThreadStatus": {
 			"IDLE": "Idle",
@@ -472,6 +478,7 @@
 		"AGENT_ENTRY_FORBIDS_SENDER": "A system or operator message cannot carry a contact sender.",
 		"AGENT_RUN_SCOPE_MISMATCH": "The agent tried to act on a different issue than the one it is running on. The action was blocked.",
 		"AGENT_RUN_TOKEN_INVALID": "The agent run token is missing, expired or was revoked. The run it belonged to is no longer active.",
+		"AGENT_STOP_KIND_NOT_DECLARABLE": "That stop kind is not declared by the agent through this door — a question uses AskOperator, and a stall is observed by the system.",
 		"AGENT_TOOLS_UNSUPPORTED": "This agent needs tools, but the selected CLI does not support them.",
 		"AGENT_TRANSPORT_STOP_NOT_DECLARABLE": "That stop kind is observed by the runtime and cannot be declared by the agent.",
 		"ARTIFACT_FILE_MISSING": "This artifact's file is no longer on disk, so it cannot be sent to the contact.",
@@ -481,6 +488,9 @@
 		"ARTIFACT_NOT_PREVIEWABLE": "This artifact is a link — open the URL instead of requesting its content.",
 		"ARTIFACT_NOT_SERVABLE": "This artifact cannot be opened from outside this computer.",
 		"ARTIFACT_TOO_LARGE": "This artifact is too large to send over the channel.",
+		"ASK_DEFAULT_REQUIRED": "A question needs a default to go on with when nobody answers.",
+		"ASK_OPTIONS_DUPLICATED": "Each option of a question needs its own id.",
+		"ASK_OPTION_UNKNOWN": "That option is not one of the choices of this question.",
 		"CANNOT_CONVERT_INPUT": "The request could not be processed. Review the submitted data.",
 		"CHANNEL_DEVICE_INVALIDATED": "This channel's connection was invalidated by the messaging platform. Reconnect it to generate a new pairing code.",
 		"CHANNEL_MEDIA_UNSUPPORTED": "This channel cannot deliver media messages.",

@@ -4,6 +4,8 @@ import { Handler, z } from '@codm/core-typescript'
 import type { Transaction } from '@codm/core-typescript'
 import { IssueHold } from '@issue/services/IssueHold'
 import { StopKind } from '@codm/contracts-typescript/wire/enums'
+import { ASK_OPTION_LABEL_MAX, ASK_OPTIONS_MAX, ASK_QUESTION_MAX } from '@shared/objects'
+import { ASK_OPTION_IDS, ASK_OPTIONS_MIN, QuestionDeadlineMinutesSchema, StopAsk } from '@thread/objects'
 import { AgentRunStopRaisedEvent } from '../events/AgentRunStopRaisedEvent'
 import { FactSource } from '../enums'
 
@@ -12,6 +14,21 @@ export const AskOperatorInputSchema = z.object({
 	issueId: z.uuid(),
 	threadId: z.uuid(),
 	question: z.string().trim().min(1).max(4000),
+	/**
+	 * 0.13.6 — perguntas com recomendada (`.specs/2026-11-30-perguntas-com-recomendada-design.md`). The
+	 * alternatives, as short LABELS in the order they are offered: they become options `A`, `B`, … (2 to 6).
+	 * People may always answer something else ("Outro") — that needs no option. Absent ⇒ the question of
+	 * before: free text only, raised as HUMAN_REQUESTED, exactly as it always was.
+	 */
+	options: z.array(z.string().trim().min(1).max(ASK_OPTION_LABEL_MAX)).min(ASK_OPTIONS_MIN).max(ASK_OPTIONS_MAX).optional(),
+	/**
+	 * The option the agent RECOMMENDS (⭐), by its id. With one, the task goes on with it when nobody answers in
+	 * time (QUESTION_ASKED); without one, the task waits for a person (DECISION_REQUESTED). An id that names no
+	 * option — or a recommendation with no options — is refused (`ASK_OPTION_UNKNOWN`).
+	 */
+	recommended: z.enum(ASK_OPTION_IDS).optional(),
+	/** How long to wait for an answer before going on with the recommended option — 15..2880 minutes, 2 h by default. */
+	deadlineMinutes: QuestionDeadlineMinutesSchema.optional(),
 	/**
 	 * The issue whose RUN is calling, read off the run identity by the controller — absent for the
 	 * orchestrator and the console. A held issue's run is refused here (ISSUE_PAUSED, `IssueHold`).
@@ -60,6 +77,7 @@ export class AskOperator extends Handler<typeof AskOperatorInputSchema, typeof A
 		// A HELD issue's run does not get to raise anything visible (fase 2, item 2 — pausa como comando).
 		await this.hold.assertNotHeld(input.actingIssueId)
 		const stopId = uuidv7()
+		const asked = this.askOf(input)
 		await this.withTransaction(tx, async tx => {
 			await this.domainEventRepository.save(
 				new AgentRunStopRaisedEvent({
@@ -69,14 +87,31 @@ export class AskOperator extends Handler<typeof AskOperatorInputSchema, typeof A
 						stopId,
 						issueId: input.issueId,
 						threadId: input.threadId,
-						kind: StopKind.HUMAN_REQUESTED,
+						kind: asked?.kind ?? StopKind.HUMAN_REQUESTED,
 						detail: input.question,
 						source: FactSource.DECLARED,
+						ask: asked?.toAsk(),
+						// A deadline only means something on a question: a decision waits for a person.
+						deadlineMinutes: asked?.kind === StopKind.QUESTION_ASKED ? input.deadlineMinutes : undefined,
 					},
 				}),
 				tx,
 			)
 		})
 		return { delivered: true, stopId }
+	}
+
+	/**
+	 * The ask, built SYNCHRONOUSLY on the tool call (0.13.6) — the thread's `StopAsk` value object validates it
+	 * here, so a recommendation that names no option is refused to the model as a named error by the call
+	 * itself. Discovered later by the thread's consumer, behind the outbox, the same mistake would be retried
+	 * and dead-lettered after the tool had already answered `delivered: true`.
+	 *
+	 * The question is CUT to an ask's length (`ASK_QUESTION_MAX`) — the full words stay in the stop's `detail`.
+	 */
+	private askOf(input: this['input']): StopAsk | undefined {
+		if (input.options === undefined && input.recommended === undefined) return undefined
+		const question = input.question.length > ASK_QUESTION_MAX ? `${input.question.slice(0, ASK_QUESTION_MAX - 1)}…` : input.question
+		return StopAsk.withOptions({ question, labels: input.options ?? [], recommended: input.recommended })
 	}
 }

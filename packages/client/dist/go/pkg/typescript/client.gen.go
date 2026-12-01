@@ -54,6 +54,7 @@ const (
 	AGENTENTRYFORBIDSSENDER         ApiErrors = "AGENT_ENTRY_FORBIDS_SENDER"
 	AGENTRUNSCOPEMISMATCH           ApiErrors = "AGENT_RUN_SCOPE_MISMATCH"
 	AGENTRUNTOKENINVALID            ApiErrors = "AGENT_RUN_TOKEN_INVALID"
+	AGENTSTOPKINDNOTDECLARABLE      ApiErrors = "AGENT_STOP_KIND_NOT_DECLARABLE"
 	AGENTTOOLSUNSUPPORTED           ApiErrors = "AGENT_TOOLS_UNSUPPORTED"
 	AGENTTRANSPORTSTOPNOTDECLARABLE ApiErrors = "AGENT_TRANSPORT_STOP_NOT_DECLARABLE"
 	ARTIFACTFILEMISSING             ApiErrors = "ARTIFACT_FILE_MISSING"
@@ -63,6 +64,9 @@ const (
 	ARTIFACTNOTPREVIEWABLE          ApiErrors = "ARTIFACT_NOT_PREVIEWABLE"
 	ARTIFACTNOTSERVABLE             ApiErrors = "ARTIFACT_NOT_SERVABLE"
 	ARTIFACTTOOLARGE                ApiErrors = "ARTIFACT_TOO_LARGE"
+	ASKDEFAULTREQUIRED              ApiErrors = "ASK_DEFAULT_REQUIRED"
+	ASKOPTIONSDUPLICATED            ApiErrors = "ASK_OPTIONS_DUPLICATED"
+	ASKOPTIONUNKNOWN                ApiErrors = "ASK_OPTION_UNKNOWN"
 	CANNOTCONVERTINPUT              ApiErrors = "CANNOT_CONVERT_INPUT"
 	CHANNELMEDIAUNSUPPORTED         ApiErrors = "CHANNEL_MEDIA_UNSUPPORTED"
 	CHANNELNOTCONNECTED             ApiErrors = "CHANNEL_NOT_CONNECTED"
@@ -184,6 +188,8 @@ func (e ApiErrors) Valid() bool {
 		return true
 	case AGENTRUNTOKENINVALID:
 		return true
+	case AGENTSTOPKINDNOTDECLARABLE:
+		return true
 	case AGENTTOOLSUNSUPPORTED:
 		return true
 	case AGENTTRANSPORTSTOPNOTDECLARABLE:
@@ -201,6 +207,12 @@ func (e ApiErrors) Valid() bool {
 	case ARTIFACTNOTSERVABLE:
 		return true
 	case ARTIFACTTOOLARGE:
+		return true
+	case ASKDEFAULTREQUIRED:
+		return true
+	case ASKOPTIONSDUPLICATED:
+		return true
+	case ASKOPTIONUNKNOWN:
 		return true
 	case CANNOTCONVERTINPUT:
 		return true
@@ -1252,6 +1264,36 @@ func (e ProviderStatus) Valid() bool {
 	}
 }
 
+// Defines values for Recommended.
+const (
+	A Recommended = "A"
+	B Recommended = "B"
+	C Recommended = "C"
+	D Recommended = "D"
+	E Recommended = "E"
+	F Recommended = "F"
+)
+
+// Valid indicates whether the value is a known member of the Recommended enum.
+func (e Recommended) Valid() bool {
+	switch e {
+	case A:
+		return true
+	case B:
+		return true
+	case C:
+		return true
+	case D:
+		return true
+	case E:
+		return true
+	case F:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RegretWindowOutcome.
 const (
 	CANCELLEDBYPAUSE RegretWindowOutcome = "CANCELLED_BY_PAUSE"
@@ -1311,28 +1353,37 @@ func (e Status2) Valid() bool {
 
 // Defines values for StopKind.
 const (
-	APPROVALNEEDED          StopKind = "APPROVAL_NEEDED"
-	AUTHREQUIRED            StopKind = "AUTH_REQUIRED"
-	BLOCKEDBYCLASSIFICATION StopKind = "BLOCKED_BY_CLASSIFICATION"
-	HUMANREQUESTED          StopKind = "HUMAN_REQUESTED"
-	PERMISSIONDENIED        StopKind = "PERMISSION_DENIED"
-	SERVERERROR             StopKind = "SERVER_ERROR"
+	StopKindAPPROVALNEEDED          StopKind = "APPROVAL_NEEDED"
+	StopKindAUTHREQUIRED            StopKind = "AUTH_REQUIRED"
+	StopKindBLOCKEDBYCLASSIFICATION StopKind = "BLOCKED_BY_CLASSIFICATION"
+	StopKindDECISIONREQUESTED       StopKind = "DECISION_REQUESTED"
+	StopKindHUMANREQUESTED          StopKind = "HUMAN_REQUESTED"
+	StopKindPERMISSIONDENIED        StopKind = "PERMISSION_DENIED"
+	StopKindQUESTIONASKED           StopKind = "QUESTION_ASKED"
+	StopKindSERVERERROR             StopKind = "SERVER_ERROR"
+	StopKindSTALLED                 StopKind = "STALLED"
 )
 
 // Valid indicates whether the value is a known member of the StopKind enum.
 func (e StopKind) Valid() bool {
 	switch e {
-	case APPROVALNEEDED:
+	case StopKindAPPROVALNEEDED:
 		return true
-	case AUTHREQUIRED:
+	case StopKindAUTHREQUIRED:
 		return true
-	case BLOCKEDBYCLASSIFICATION:
+	case StopKindBLOCKEDBYCLASSIFICATION:
 		return true
-	case HUMANREQUESTED:
+	case StopKindDECISIONREQUESTED:
 		return true
-	case PERMISSIONDENIED:
+	case StopKindHUMANREQUESTED:
 		return true
-	case SERVERERROR:
+	case StopKindPERMISSIONDENIED:
+		return true
+	case StopKindQUESTIONASKED:
+		return true
+	case StopKindSERVERERROR:
+		return true
+	case StopKindSTALLED:
 		return true
 	default:
 		return false
@@ -1341,17 +1392,26 @@ func (e StopKind) Valid() bool {
 
 // Defines values for StopResolution.
 const (
-	APPROVE       StopResolution = "APPROVE"
-	DENY          StopResolution = "DENY"
-	RETRY         StopResolution = "RETRY"
-	REVIEWANDSEND StopResolution = "REVIEW_AND_SEND"
-	TAKEOVER      StopResolution = "TAKE_OVER"
+	ANSWER         StopResolution = "ANSWER"
+	APPROVE        StopResolution = "APPROVE"
+	AUTORETRY      StopResolution = "AUTO_RETRY"
+	DEFAULTAPPLIED StopResolution = "DEFAULT_APPLIED"
+	DENY           StopResolution = "DENY"
+	RETRY          StopResolution = "RETRY"
+	REVIEWANDSEND  StopResolution = "REVIEW_AND_SEND"
+	TAKEOVER       StopResolution = "TAKE_OVER"
 )
 
 // Valid indicates whether the value is a known member of the StopResolution enum.
 func (e StopResolution) Valid() bool {
 	switch e {
+	case ANSWER:
+		return true
 	case APPROVE:
+		return true
+	case AUTORETRY:
+		return true
+	case DEFAULTAPPLIED:
 		return true
 	case DENY:
 		return true
@@ -1404,22 +1464,22 @@ func (e ThreadMode) Valid() bool {
 
 // Defines values for ThreadStatus.
 const (
-	ThreadStatusIDLE           ThreadStatus = "IDLE"
-	ThreadStatusNEEDSATTENTION ThreadStatus = "NEEDS_ATTENTION"
-	ThreadStatusPAUSED         ThreadStatus = "PAUSED"
-	ThreadStatusRUNNING        ThreadStatus = "RUNNING"
+	IDLE           ThreadStatus = "IDLE"
+	NEEDSATTENTION ThreadStatus = "NEEDS_ATTENTION"
+	PAUSED         ThreadStatus = "PAUSED"
+	RUNNING        ThreadStatus = "RUNNING"
 )
 
 // Valid indicates whether the value is a known member of the ThreadStatus enum.
 func (e ThreadStatus) Valid() bool {
 	switch e {
-	case ThreadStatusIDLE:
+	case IDLE:
 		return true
-	case ThreadStatusNEEDSATTENTION:
+	case NEEDSATTENTION:
 		return true
-	case ThreadStatusPAUSED:
+	case PAUSED:
 		return true
-	case ThreadStatusRUNNING:
+	case RUNNING:
 		return true
 	default:
 		return false
@@ -1545,6 +1605,9 @@ type ProviderKind string
 
 // ProviderStatus defines model for ProviderStatus.
 type ProviderStatus string
+
+// Recommended defines model for Recommended.
+type Recommended string
 
 // RegretWindowOutcome defines model for RegretWindowOutcome.
 type RegretWindowOutcome string
@@ -1805,7 +1868,10 @@ type ForkIssueJSONBody struct {
 
 // AskOperatorJSONBody defines parameters for AskOperator.
 type AskOperatorJSONBody struct {
-	Question string `json:"question"`
+	DeadlineMinutes *int         `json:"deadlineMinutes,omitempty"`
+	Options         *[]string    `json:"options,omitempty"`
+	Question        string       `json:"question"`
+	Recommended     *Recommended `json:"recommended,omitempty"`
 }
 
 // TransitionIssueStatusJSONBody defines parameters for TransitionIssueStatus.

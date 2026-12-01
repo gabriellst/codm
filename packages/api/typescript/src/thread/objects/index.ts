@@ -1,5 +1,22 @@
 export { AGENT_SPEAKER, OPERATOR_PARTICIPANT_ID } from './TranscriptSpeaker'
 export {
+	StopAsk,
+	StopAskObjectSchema,
+	ASK_STOP_KINDS,
+	ASKED_AS,
+	ASK_OPTION_IDS,
+	ASK_OPTIONS_MIN,
+	QUESTION_DEADLINE_DEFAULT_MINUTES,
+	QUESTION_DEADLINE_MIN_MINUTES,
+	QUESTION_DEADLINE_MAX_MINUTES,
+	QuestionDeadlineMinutesSchema,
+	askDueAt,
+	admitsAnswer,
+	type AskOptionId,
+	type AskStopKind,
+	type StopAskProps,
+} from './StopAsk'
+export {
 	decideCut,
 	advanceCutState,
 	visibleReplyText,

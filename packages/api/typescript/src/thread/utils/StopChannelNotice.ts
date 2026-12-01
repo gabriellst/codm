@@ -23,4 +23,12 @@ export const NOTIFIES_ON_CHANNEL: Record<StopKind, boolean> = {
 	[StopKind.PERMISSION_DENIED]: true,
 	[StopKind.HUMAN_REQUESTED]: false,
 	[StopKind.APPROVAL_NEEDED]: false,
+	// 0.13.6 — perguntas com recomendada: a pergunta com alternativas FALA, no formato dela
+	// (`THREAD_MESSAGES.askChannelMessage`): o turno que a fez não disse as alternativas a ninguém, e é a
+	// mensagem citável que as respostas do grupo apontam (`ask_entry_id`).
+	[StopKind.DECISION_REQUESTED]: true,
+	[StopKind.QUESTION_ASKED]: true,
+	// STALLED (main, fase 3): a tarefa parou sem dizer nada — ninguém teria contado. Nesta linha nada o levanta
+	// ainda (o reconciliador grava HUMAN_REQUESTED), mas a tabela decide por ele como decide pelos outros.
+	[StopKind.STALLED]: true,
 }

@@ -24,6 +24,7 @@ const (
 	AGENTENTRYFORBIDSSENDER         ApiErrors = "AGENT_ENTRY_FORBIDS_SENDER"
 	AGENTRUNSCOPEMISMATCH           ApiErrors = "AGENT_RUN_SCOPE_MISMATCH"
 	AGENTRUNTOKENINVALID            ApiErrors = "AGENT_RUN_TOKEN_INVALID"
+	AGENTSTOPKINDNOTDECLARABLE      ApiErrors = "AGENT_STOP_KIND_NOT_DECLARABLE"
 	AGENTTOOLSUNSUPPORTED           ApiErrors = "AGENT_TOOLS_UNSUPPORTED"
 	AGENTTRANSPORTSTOPNOTDECLARABLE ApiErrors = "AGENT_TRANSPORT_STOP_NOT_DECLARABLE"
 	ARTIFACTFILEMISSING             ApiErrors = "ARTIFACT_FILE_MISSING"
@@ -33,6 +34,9 @@ const (
 	ARTIFACTNOTPREVIEWABLE          ApiErrors = "ARTIFACT_NOT_PREVIEWABLE"
 	ARTIFACTNOTSERVABLE             ApiErrors = "ARTIFACT_NOT_SERVABLE"
 	ARTIFACTTOOLARGE                ApiErrors = "ARTIFACT_TOO_LARGE"
+	ASKDEFAULTREQUIRED              ApiErrors = "ASK_DEFAULT_REQUIRED"
+	ASKOPTIONSDUPLICATED            ApiErrors = "ASK_OPTIONS_DUPLICATED"
+	ASKOPTIONUNKNOWN                ApiErrors = "ASK_OPTION_UNKNOWN"
 	CANNOTCONVERTINPUT              ApiErrors = "CANNOT_CONVERT_INPUT"
 	CHANNELMEDIAUNSUPPORTED         ApiErrors = "CHANNEL_MEDIA_UNSUPPORTED"
 	CHANNELNOTCONNECTED             ApiErrors = "CHANNEL_NOT_CONNECTED"
@@ -154,6 +158,8 @@ func (e ApiErrors) Valid() bool {
 		return true
 	case AGENTRUNTOKENINVALID:
 		return true
+	case AGENTSTOPKINDNOTDECLARABLE:
+		return true
 	case AGENTTOOLSUNSUPPORTED:
 		return true
 	case AGENTTRANSPORTSTOPNOTDECLARABLE:
@@ -171,6 +177,12 @@ func (e ApiErrors) Valid() bool {
 	case ARTIFACTNOTSERVABLE:
 		return true
 	case ARTIFACTTOOLARGE:
+		return true
+	case ASKDEFAULTREQUIRED:
+		return true
+	case ASKOPTIONSDUPLICATED:
+		return true
+	case ASKOPTIONUNKNOWN:
 		return true
 	case CANNOTCONVERTINPUT:
 		return true
@@ -424,6 +436,27 @@ func (e ArtifactKind) Valid() bool {
 	}
 }
 
+// Defines values for AskEffect.
+const (
+	CLIENTDATA   AskEffect = "CLIENT_DATA"
+	IRREVERSIBLE AskEffect = "IRREVERSIBLE"
+	PUBLISH      AskEffect = "PUBLISH"
+)
+
+// Valid indicates whether the value is a known member of the AskEffect enum.
+func (e AskEffect) Valid() bool {
+	switch e {
+	case CLIENTDATA:
+		return true
+	case IRREVERSIBLE:
+		return true
+	case PUBLISH:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ClassificationMethod.
 const (
 	CLARIFIED    ClassificationMethod = "CLARIFIED"
@@ -642,6 +675,7 @@ func (e OwnerKind) Valid() bool {
 
 // Defines values for PanelActionKind.
 const (
+	ANSWERASK  PanelActionKind = "ANSWER_ASK"
 	ANSWERSTOP PanelActionKind = "ANSWER_STOP"
 	PAUSE      PanelActionKind = "PAUSE"
 	RESUME     PanelActionKind = "RESUME"
@@ -651,6 +685,8 @@ const (
 // Valid indicates whether the value is a known member of the PanelActionKind enum.
 func (e PanelActionKind) Valid() bool {
 	switch e {
+	case ANSWERASK:
+		return true
 	case ANSWERSTOP:
 		return true
 	case PAUSE:
@@ -786,9 +822,12 @@ const (
 	APPROVALNEEDED          StopKind = "APPROVAL_NEEDED"
 	AUTHREQUIRED            StopKind = "AUTH_REQUIRED"
 	BLOCKEDBYCLASSIFICATION StopKind = "BLOCKED_BY_CLASSIFICATION"
+	DECISIONREQUESTED       StopKind = "DECISION_REQUESTED"
 	HUMANREQUESTED          StopKind = "HUMAN_REQUESTED"
 	PERMISSIONDENIED        StopKind = "PERMISSION_DENIED"
+	QUESTIONASKED           StopKind = "QUESTION_ASKED"
 	SERVERERROR             StopKind = "SERVER_ERROR"
+	STALLED                 StopKind = "STALLED"
 )
 
 // Valid indicates whether the value is a known member of the StopKind enum.
@@ -800,11 +839,17 @@ func (e StopKind) Valid() bool {
 		return true
 	case BLOCKEDBYCLASSIFICATION:
 		return true
+	case DECISIONREQUESTED:
+		return true
 	case HUMANREQUESTED:
 		return true
 	case PERMISSIONDENIED:
 		return true
+	case QUESTIONASKED:
+		return true
 	case SERVERERROR:
+		return true
+	case STALLED:
 		return true
 	default:
 		return false
@@ -813,17 +858,26 @@ func (e StopKind) Valid() bool {
 
 // Defines values for StopResolution.
 const (
-	APPROVE       StopResolution = "APPROVE"
-	DENY          StopResolution = "DENY"
-	RETRY         StopResolution = "RETRY"
-	REVIEWANDSEND StopResolution = "REVIEW_AND_SEND"
-	TAKEOVER      StopResolution = "TAKE_OVER"
+	ANSWER         StopResolution = "ANSWER"
+	APPROVE        StopResolution = "APPROVE"
+	AUTORETRY      StopResolution = "AUTO_RETRY"
+	DEFAULTAPPLIED StopResolution = "DEFAULT_APPLIED"
+	DENY           StopResolution = "DENY"
+	RETRY          StopResolution = "RETRY"
+	REVIEWANDSEND  StopResolution = "REVIEW_AND_SEND"
+	TAKEOVER       StopResolution = "TAKE_OVER"
 )
 
 // Valid indicates whether the value is a known member of the StopResolution enum.
 func (e StopResolution) Valid() bool {
 	switch e {
+	case ANSWER:
+		return true
 	case APPROVE:
+		return true
+	case AUTORETRY:
+		return true
+	case DEFAULTAPPLIED:
 		return true
 	case DENY:
 		return true
@@ -870,6 +924,33 @@ type ApiErrors string
 
 // ArtifactKind defines model for ArtifactKind.
 type ArtifactKind string
+
+// AskAnswer defines model for AskAnswer.
+type AskAnswer struct {
+	union json.RawMessage
+}
+
+// AskAnswer0 defines model for .
+type AskAnswer0 struct {
+	Kind     string `json:"kind"`
+	OptionId string `json:"optionId"`
+}
+
+// AskAnswer1 defines model for .
+type AskAnswer1 struct {
+	Kind string `json:"kind"`
+	Text string `json:"text"`
+}
+
+// AskEffect defines model for AskEffect.
+type AskEffect string
+
+// AskOption defines model for AskOption.
+type AskOption struct {
+	Authorizes *[]AskEffect `json:"authorizes,omitempty"`
+	Id         string       `json:"id"`
+	Label      string       `json:"label"`
+}
 
 // ClassificationMethod defines model for ClassificationMethod.
 type ClassificationMethod string
@@ -982,9 +1063,76 @@ type RequestPanelActionJSONBody3 struct {
 	StopId     openapi_types.UUID `json:"stopId"`
 }
 
+// RequestPanelActionJSONBody4 defines parameters for RequestPanelAction.
+type RequestPanelActionJSONBody4 struct {
+	Answer  AskAnswer          `json:"answer"`
+	IssueId openapi_types.UUID `json:"issueId"`
+	Kind    string             `json:"kind"`
+	StopId  openapi_types.UUID `json:"stopId"`
+}
+
 // RequestPanelCodeJSONBody defines parameters for RequestPanelCode.
 type RequestPanelCodeJSONBody struct {
 	MemberId string `json:"memberId"`
+}
+
+// GetPanelIssue200JSONResponseBodyOpenStopAsk0 defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBodyOpenStopAsk0 struct {
+	Code            string                                                `json:"code"`
+	Kind            string                                                `json:"kind"`
+	Number          *int                                                  `json:"number,omitempty"`
+	Question        string                                                `json:"question"`
+	ReleaseRequired bool                                                  `json:"releaseRequired"`
+	Reply           GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply `json:"reply"`
+}
+
+// GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0 defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0 struct {
+	Kind    string      `json:"kind"`
+	Options []AskOption `json:"options"`
+}
+
+// GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1 defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1 struct {
+	Kind string `json:"kind"`
+}
+
+// GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply struct {
+	union json.RawMessage
+}
+
+// GetPanelIssue200JSONResponseBodyOpenStopAsk1 defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBodyOpenStopAsk1 struct {
+	Code            string                                                `json:"code"`
+	DefaultLabel    string                                                `json:"defaultLabel"`
+	DefaultOptionId *string                                               `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                               `json:"dueAt,omitempty"`
+	Kind            string                                                `json:"kind"`
+	Number          *int                                                  `json:"number,omitempty"`
+	Question        string                                                `json:"question"`
+	Reply           GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply `json:"reply"`
+}
+
+// GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0 defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0 struct {
+	Kind    string      `json:"kind"`
+	Options []AskOption `json:"options"`
+}
+
+// GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1 defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1 struct {
+	Kind string `json:"kind"`
+}
+
+// GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply struct {
+	union json.RawMessage
+}
+
+// GetPanelIssue200JSONResponseBody_OpenStop_Ask defines parameters for GetPanelIssue.
+type GetPanelIssue200JSONResponseBody_OpenStop_Ask struct {
+	union json.RawMessage
 }
 
 // GetPanelIssue200JSONResponseBodyTimeline0 defines parameters for GetPanelIssue.
@@ -1119,10 +1267,11 @@ type SyncPanelRosterJSONBody struct {
 			Name       string `json:"name"`
 		} `json:"members"`
 		OpenStops *[]struct {
-			IssueId     openapi_types.UUID `json:"issueId"`
-			Kind        StopKind           `json:"kind"`
-			Resolutions []StopResolution   `json:"resolutions"`
-			StopId      openapi_types.UUID `json:"stopId"`
+			Ask         *SyncPanelRosterJSONBody_Groups_OpenStops_Ask `json:"ask,omitempty"`
+			IssueId     openapi_types.UUID                            `json:"issueId"`
+			Kind        StopKind                                      `json:"kind"`
+			Resolutions []StopResolution                              `json:"resolutions"`
+			StopId      openapi_types.UUID                            `json:"stopId"`
 		} `json:"openStops,omitempty"`
 		ThreadId openapi_types.UUID `json:"threadId"`
 	} `json:"groups"`
@@ -1131,6 +1280,65 @@ type SyncPanelRosterJSONBody struct {
 		Code     *string            `json:"code,omitempty"`
 		Status   PanelActionOutcome `json:"status"`
 	} `json:"outcomes,omitempty"`
+}
+
+// SyncPanelRosterJSONBodyGroupsOpenStopsAsk0 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsOpenStopsAsk0 struct {
+	Code            string                                               `json:"code"`
+	Kind            string                                               `json:"kind"`
+	Number          *int                                                 `json:"number,omitempty"`
+	Question        string                                               `json:"question"`
+	ReleaseRequired bool                                                 `json:"releaseRequired"`
+	Reply           SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply `json:"reply"`
+}
+
+// SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0 struct {
+	Kind    string      `json:"kind"`
+	Options []AskOption `json:"options"`
+}
+
+// SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1 struct {
+	Kind string `json:"kind"`
+}
+
+// SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply struct {
+	union json.RawMessage
+}
+
+// SyncPanelRosterJSONBodyGroupsOpenStopsAsk1 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsOpenStopsAsk1 struct {
+	Code            string                                               `json:"code"`
+	DefaultLabel    string                                               `json:"defaultLabel"`
+	DefaultOptionId *string                                              `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                              `json:"dueAt,omitempty"`
+	Kind            string                                               `json:"kind"`
+	Number          *int                                                 `json:"number,omitempty"`
+	Question        string                                               `json:"question"`
+	Reply           SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply `json:"reply"`
+}
+
+// SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0 struct {
+	Kind    string      `json:"kind"`
+	Options []AskOption `json:"options"`
+}
+
+// SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1 struct {
+	Kind string `json:"kind"`
+}
+
+// SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply struct {
+	union json.RawMessage
+}
+
+// SyncPanelRosterJSONBody_Groups_OpenStops_Ask defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBody_Groups_OpenStops_Ask struct {
+	union json.RawMessage
 }
 
 // SyncPanelRoster200JSONResponseBodyActionsAction0 defines parameters for SyncPanelRoster.
@@ -1158,6 +1366,14 @@ type SyncPanelRoster200JSONResponseBodyActionsAction3 struct {
 	Kind       string             `json:"kind"`
 	Resolution StopResolution     `json:"resolution"`
 	StopId     openapi_types.UUID `json:"stopId"`
+}
+
+// SyncPanelRoster200JSONResponseBodyActionsAction4 defines parameters for SyncPanelRoster.
+type SyncPanelRoster200JSONResponseBodyActionsAction4 struct {
+	Answer  AskAnswer          `json:"answer"`
+	IssueId openapi_types.UUID `json:"issueId"`
+	Kind    string             `json:"kind"`
+	StopId  openapi_types.UUID `json:"stopId"`
 }
 
 // SyncPanelRoster200JSONResponseBody_Actions_Action defines parameters for SyncPanelRoster.
@@ -1345,6 +1561,68 @@ type SyncPanelJSONRequestBody SyncPanelJSONBody
 // SetCloudTokenJSONRequestBody defines body for SetCloudToken for application/json ContentType.
 type SetCloudTokenJSONRequestBody SetCloudTokenJSONBody
 
+// AsAskAnswer0 returns the union data inside the AskAnswer as a AskAnswer0
+func (t AskAnswer) AsAskAnswer0() (AskAnswer0, error) {
+	var body AskAnswer0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAskAnswer0 overwrites any union data inside the AskAnswer as the provided AskAnswer0
+func (t *AskAnswer) FromAskAnswer0(v AskAnswer0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAskAnswer0 performs a merge with any union data inside the AskAnswer, using the provided AskAnswer0
+func (t *AskAnswer) MergeAskAnswer0(v AskAnswer0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAskAnswer1 returns the union data inside the AskAnswer as a AskAnswer1
+func (t AskAnswer) AsAskAnswer1() (AskAnswer1, error) {
+	var body AskAnswer1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAskAnswer1 overwrites any union data inside the AskAnswer as the provided AskAnswer1
+func (t *AskAnswer) FromAskAnswer1(v AskAnswer1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAskAnswer1 performs a merge with any union data inside the AskAnswer, using the provided AskAnswer1
+func (t *AskAnswer) MergeAskAnswer1(v AskAnswer1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AskAnswer) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AskAnswer) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsRequestPanelActionJSONBody0 returns the union data inside the RequestPanelActionJSONBody as a RequestPanelActionJSONBody0
 func (t RequestPanelActionJSONBody) AsRequestPanelActionJSONBody0() (RequestPanelActionJSONBody0, error) {
 	var body RequestPanelActionJSONBody0
@@ -1449,12 +1727,224 @@ func (t *RequestPanelActionJSONBody) MergeRequestPanelActionJSONBody3(v RequestP
 	return err
 }
 
+// AsRequestPanelActionJSONBody4 returns the union data inside the RequestPanelActionJSONBody as a RequestPanelActionJSONBody4
+func (t RequestPanelActionJSONBody) AsRequestPanelActionJSONBody4() (RequestPanelActionJSONBody4, error) {
+	var body RequestPanelActionJSONBody4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRequestPanelActionJSONBody4 overwrites any union data inside the RequestPanelActionJSONBody as the provided RequestPanelActionJSONBody4
+func (t *RequestPanelActionJSONBody) FromRequestPanelActionJSONBody4(v RequestPanelActionJSONBody4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRequestPanelActionJSONBody4 performs a merge with any union data inside the RequestPanelActionJSONBody, using the provided RequestPanelActionJSONBody4
+func (t *RequestPanelActionJSONBody) MergeRequestPanelActionJSONBody4(v RequestPanelActionJSONBody4) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t RequestPanelActionJSONBody) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
 }
 
 func (t *RequestPanelActionJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply as a GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) AsGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0() (GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0, error) {
+	var body GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0 overwrites any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply as the provided GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) FromGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0(v GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0 performs a merge with any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply, using the provided GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) MergeGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0(v GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply as a GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) AsGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1() (GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1, error) {
+	var body GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1 overwrites any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply as the provided GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) FromGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1(v GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1 performs a merge with any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply, using the provided GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) MergeGetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1(v GetPanelIssue200JSONResponseBodyOpenStopAsk0Reply1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_0_Reply) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply as a GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) AsGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0() (GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0, error) {
+	var body GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0 overwrites any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply as the provided GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) FromGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0(v GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0 performs a merge with any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply, using the provided GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) MergeGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0(v GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply as a GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) AsGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1() (GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1, error) {
+	var body GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1 overwrites any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply as the provided GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) FromGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1(v GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1 performs a merge with any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply, using the provided GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) MergeGetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1(v GetPanelIssue200JSONResponseBodyOpenStopAsk1Reply1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask_1_Reply) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetPanelIssue200JSONResponseBodyOpenStopAsk0 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask as a GetPanelIssue200JSONResponseBodyOpenStopAsk0
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask) AsGetPanelIssue200JSONResponseBodyOpenStopAsk0() (GetPanelIssue200JSONResponseBodyOpenStopAsk0, error) {
+	var body GetPanelIssue200JSONResponseBodyOpenStopAsk0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelIssue200JSONResponseBodyOpenStopAsk0 overwrites any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask as the provided GetPanelIssue200JSONResponseBodyOpenStopAsk0
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask) FromGetPanelIssue200JSONResponseBodyOpenStopAsk0(v GetPanelIssue200JSONResponseBodyOpenStopAsk0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelIssue200JSONResponseBodyOpenStopAsk0 performs a merge with any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask, using the provided GetPanelIssue200JSONResponseBodyOpenStopAsk0
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask) MergeGetPanelIssue200JSONResponseBodyOpenStopAsk0(v GetPanelIssue200JSONResponseBodyOpenStopAsk0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetPanelIssue200JSONResponseBodyOpenStopAsk1 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask as a GetPanelIssue200JSONResponseBodyOpenStopAsk1
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask) AsGetPanelIssue200JSONResponseBodyOpenStopAsk1() (GetPanelIssue200JSONResponseBodyOpenStopAsk1, error) {
+	var body GetPanelIssue200JSONResponseBodyOpenStopAsk1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelIssue200JSONResponseBodyOpenStopAsk1 overwrites any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask as the provided GetPanelIssue200JSONResponseBodyOpenStopAsk1
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask) FromGetPanelIssue200JSONResponseBodyOpenStopAsk1(v GetPanelIssue200JSONResponseBodyOpenStopAsk1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelIssue200JSONResponseBodyOpenStopAsk1 performs a merge with any union data inside the GetPanelIssue200JSONResponseBody_OpenStop_Ask, using the provided GetPanelIssue200JSONResponseBodyOpenStopAsk1
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask) MergeGetPanelIssue200JSONResponseBodyOpenStopAsk1(v GetPanelIssue200JSONResponseBodyOpenStopAsk1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetPanelIssue200JSONResponseBody_OpenStop_Ask) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetPanelIssue200JSONResponseBody_OpenStop_Ask) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -1781,6 +2271,192 @@ func (t *GetPanelIssue200JSONResponseBody_Timeline_Item) UnmarshalJSON(b []byte)
 	return err
 }
 
+// AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0 returns the union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply as a SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0() (SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0, error) {
+	var body SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply as the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply, using the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1 returns the union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply as a SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1() (SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1, error) {
+	var body SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply as the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply, using the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk0Reply1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0 returns the union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply as a SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0() (SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0, error) {
+	var body SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply as the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply, using the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1 returns the union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply as a SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1() (SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1, error) {
+	var body SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply as the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply, using the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk0 returns the union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask as a SyncPanelRosterJSONBodyGroupsOpenStopsAsk0
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask) AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk0() (SyncPanelRosterJSONBodyGroupsOpenStopsAsk0, error) {
+	var body SyncPanelRosterJSONBodyGroupsOpenStopsAsk0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk0 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask as the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk0
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask) FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk0(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk0 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask, using the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk0
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask) MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk0(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk1 returns the union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask as a SyncPanelRosterJSONBodyGroupsOpenStopsAsk1
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask) AsSyncPanelRosterJSONBodyGroupsOpenStopsAsk1() (SyncPanelRosterJSONBodyGroupsOpenStopsAsk1, error) {
+	var body SyncPanelRosterJSONBodyGroupsOpenStopsAsk1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk1 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask as the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk1
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask) FromSyncPanelRosterJSONBodyGroupsOpenStopsAsk1(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk1 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_OpenStops_Ask, using the provided SyncPanelRosterJSONBodyGroupsOpenStopsAsk1
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask) MergeSyncPanelRosterJSONBodyGroupsOpenStopsAsk1(v SyncPanelRosterJSONBodyGroupsOpenStopsAsk1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SyncPanelRosterJSONBody_Groups_OpenStops_Ask) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SyncPanelRosterJSONBody_Groups_OpenStops_Ask) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsSyncPanelRoster200JSONResponseBodyActionsAction0 returns the union data inside the SyncPanelRoster200JSONResponseBody_Actions_Action as a SyncPanelRoster200JSONResponseBodyActionsAction0
 func (t SyncPanelRoster200JSONResponseBody_Actions_Action) AsSyncPanelRoster200JSONResponseBodyActionsAction0() (SyncPanelRoster200JSONResponseBodyActionsAction0, error) {
 	var body SyncPanelRoster200JSONResponseBodyActionsAction0
@@ -1875,6 +2551,32 @@ func (t *SyncPanelRoster200JSONResponseBody_Actions_Action) FromSyncPanelRoster2
 
 // MergeSyncPanelRoster200JSONResponseBodyActionsAction3 performs a merge with any union data inside the SyncPanelRoster200JSONResponseBody_Actions_Action, using the provided SyncPanelRoster200JSONResponseBodyActionsAction3
 func (t *SyncPanelRoster200JSONResponseBody_Actions_Action) MergeSyncPanelRoster200JSONResponseBodyActionsAction3(v SyncPanelRoster200JSONResponseBodyActionsAction3) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSyncPanelRoster200JSONResponseBodyActionsAction4 returns the union data inside the SyncPanelRoster200JSONResponseBody_Actions_Action as a SyncPanelRoster200JSONResponseBodyActionsAction4
+func (t SyncPanelRoster200JSONResponseBody_Actions_Action) AsSyncPanelRoster200JSONResponseBodyActionsAction4() (SyncPanelRoster200JSONResponseBodyActionsAction4, error) {
+	var body SyncPanelRoster200JSONResponseBodyActionsAction4
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRoster200JSONResponseBodyActionsAction4 overwrites any union data inside the SyncPanelRoster200JSONResponseBody_Actions_Action as the provided SyncPanelRoster200JSONResponseBodyActionsAction4
+func (t *SyncPanelRoster200JSONResponseBody_Actions_Action) FromSyncPanelRoster200JSONResponseBodyActionsAction4(v SyncPanelRoster200JSONResponseBodyActionsAction4) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRoster200JSONResponseBodyActionsAction4 performs a merge with any union data inside the SyncPanelRoster200JSONResponseBody_Actions_Action, using the provided SyncPanelRoster200JSONResponseBodyActionsAction4
+func (t *SyncPanelRoster200JSONResponseBody_Actions_Action) MergeSyncPanelRoster200JSONResponseBodyActionsAction4(v SyncPanelRoster200JSONResponseBodyActionsAction4) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -4566,9 +5268,10 @@ type GetPanelIssueResponse struct {
 			WaitingForProviderUntil *string            `json:"waitingForProviderUntil,omitempty"`
 		} `json:"issue"`
 		OpenStop *struct {
-			Kind        StopKind           `json:"kind"`
-			Resolutions []StopResolution   `json:"resolutions"`
-			StopId      openapi_types.UUID `json:"stopId"`
+			Ask         *GetPanelIssue200JSONResponseBody_OpenStop_Ask `json:"ask,omitempty"`
+			Kind        StopKind                                       `json:"kind"`
+			Resolutions []StopResolution                               `json:"resolutions"`
+			StopId      openapi_types.UUID                             `json:"stopId"`
 		} `json:"openStop,omitempty"`
 		Timeline []GetPanelIssue200JSONResponseBody_Timeline_Item `json:"timeline"`
 	}
@@ -5788,9 +6491,10 @@ func ParseGetPanelIssueResponse(rsp *http.Response) (*GetPanelIssueResponse, err
 				WaitingForProviderUntil *string            `json:"waitingForProviderUntil,omitempty"`
 			} `json:"issue"`
 			OpenStop *struct {
-				Kind        StopKind           `json:"kind"`
-				Resolutions []StopResolution   `json:"resolutions"`
-				StopId      openapi_types.UUID `json:"stopId"`
+				Ask         *GetPanelIssue200JSONResponseBody_OpenStop_Ask `json:"ask,omitempty"`
+				Kind        StopKind                                       `json:"kind"`
+				Resolutions []StopResolution                               `json:"resolutions"`
+				StopId      openapi_types.UUID                             `json:"stopId"`
 			} `json:"openStop,omitempty"`
 			Timeline []GetPanelIssue200JSONResponseBody_Timeline_Item `json:"timeline"`
 		}

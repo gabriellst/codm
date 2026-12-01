@@ -110,6 +110,48 @@ func (e ArtifactKind) Valid() bool {
 	}
 }
 
+// Defines values for AskAnswerKind.
+const (
+	AskAnswerKindDEFAULT AskAnswerKind = "DEFAULT"
+	AskAnswerKindOPTION  AskAnswerKind = "OPTION"
+	AskAnswerKindTEXT    AskAnswerKind = "TEXT"
+)
+
+// Valid indicates whether the value is a known member of the AskAnswerKind enum.
+func (e AskAnswerKind) Valid() bool {
+	switch e {
+	case AskAnswerKindDEFAULT:
+		return true
+	case AskAnswerKindOPTION:
+		return true
+	case AskAnswerKindTEXT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AskEffect.
+const (
+	AskEffectCLIENTDATA   AskEffect = "CLIENT_DATA"
+	AskEffectIRREVERSIBLE AskEffect = "IRREVERSIBLE"
+	AskEffectPUBLISH      AskEffect = "PUBLISH"
+)
+
+// Valid indicates whether the value is a known member of the AskEffect enum.
+func (e AskEffect) Valid() bool {
+	switch e {
+	case AskEffectCLIENTDATA:
+		return true
+	case AskEffectIRREVERSIBLE:
+		return true
+	case AskEffectPUBLISH:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AttachFlowStyle.
 const (
 	AttachFlowStyleFULLSCREEN AttachFlowStyle = "FULLSCREEN"
@@ -122,6 +164,24 @@ func (e AttachFlowStyle) Valid() bool {
 	case AttachFlowStyleFULLSCREEN:
 		return true
 	case AttachFlowStyleSIDEPANEL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for BatchStatus.
+const (
+	BatchStatusINCOMPLETE BatchStatus = "INCOMPLETE"
+	BatchStatusRECORDED   BatchStatus = "RECORDED"
+)
+
+// Valid indicates whether the value is a known member of the BatchStatus enum.
+func (e BatchStatus) Valid() bool {
+	switch e {
+	case BatchStatusINCOMPLETE:
+		return true
+	case BatchStatusRECORDED:
 		return true
 	default:
 		return false
@@ -806,6 +866,27 @@ func (e ErrorCode) Valid() bool {
 	}
 }
 
+// Defines values for GroupOutputMode.
+const (
+	GroupOutputModeDECISIONSANDLIVE GroupOutputMode = "DECISIONS_AND_LIVE"
+	GroupOutputModeDECISIONSONLY    GroupOutputMode = "DECISIONS_ONLY"
+	GroupOutputModeEVERYTHING       GroupOutputMode = "EVERYTHING"
+)
+
+// Valid indicates whether the value is a known member of the GroupOutputMode enum.
+func (e GroupOutputMode) Valid() bool {
+	switch e {
+	case GroupOutputModeDECISIONSANDLIVE:
+		return true
+	case GroupOutputModeDECISIONSONLY:
+		return true
+	case GroupOutputModeEVERYTHING:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GroupRole.
 const (
 	GroupRoleAdmin      GroupRole = "admin"
@@ -953,6 +1034,57 @@ func (e IssueLifeState) Valid() bool {
 	}
 }
 
+// Defines values for IssuePriority.
+const (
+	IssuePriorityHIGH   IssuePriority = "HIGH"
+	IssuePriorityLOW    IssuePriority = "LOW"
+	IssuePriorityNORMAL IssuePriority = "NORMAL"
+)
+
+// Valid indicates whether the value is a known member of the IssuePriority enum.
+func (e IssuePriority) Valid() bool {
+	switch e {
+	case IssuePriorityHIGH:
+		return true
+	case IssuePriorityLOW:
+		return true
+	case IssuePriorityNORMAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for IssueSignalLevel.
+const (
+	IssueSignalLevelBLOCKNOTICE IssueSignalLevel = "BLOCK_NOTICE"
+	IssueSignalLevelCLOSING     IssueSignalLevel = "CLOSING"
+	IssueSignalLevelDECISION    IssueSignalLevel = "DECISION"
+	IssueSignalLevelFEEDBACK    IssueSignalLevel = "FEEDBACK"
+	IssueSignalLevelPROGRESS    IssueSignalLevel = "PROGRESS"
+	IssueSignalLevelQUESTION    IssueSignalLevel = "QUESTION"
+)
+
+// Valid indicates whether the value is a known member of the IssueSignalLevel enum.
+func (e IssueSignalLevel) Valid() bool {
+	switch e {
+	case IssueSignalLevelBLOCKNOTICE:
+		return true
+	case IssueSignalLevelCLOSING:
+		return true
+	case IssueSignalLevelDECISION:
+		return true
+	case IssueSignalLevelFEEDBACK:
+		return true
+	case IssueSignalLevelPROGRESS:
+		return true
+	case IssueSignalLevelQUESTION:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for IssueStatus.
 const (
 	IssueStatusCOMPLETED  IssueStatus = "COMPLETED"
@@ -1022,6 +1154,24 @@ func (e IssueTimelineItemKind) Valid() bool {
 	}
 }
 
+// Defines values for IssueWorkKind.
+const (
+	IssueWorkKindCHANGE    IssueWorkKind = "CHANGE"
+	IssueWorkKindDIAGNOSIS IssueWorkKind = "DIAGNOSIS"
+)
+
+// Valid indicates whether the value is a known member of the IssueWorkKind enum.
+func (e IssueWorkKind) Valid() bool {
+	switch e {
+	case IssueWorkKindCHANGE:
+		return true
+	case IssueWorkKindDIAGNOSIS:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Language.
 const (
 	LanguageENUS Language = "en-US"
@@ -1076,6 +1226,60 @@ func (e LoopScheduleKind) Valid() bool {
 	case LoopScheduleKindDAILY:
 		return true
 	case LoopScheduleKindINTERVAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MailboxClaimClass.
+const (
+	MailboxClaimClassDECISIONANSWER MailboxClaimClass = "DECISION_ANSWER"
+	MailboxClaimClassINTERRUPT      MailboxClaimClass = "INTERRUPT"
+	MailboxClaimClassOPERATOR       MailboxClaimClass = "OPERATOR"
+	MailboxClaimClassREMINDER       MailboxClaimClass = "REMINDER"
+	MailboxClaimClassRESULT         MailboxClaimClass = "RESULT"
+	MailboxClaimClassSTEER          MailboxClaimClass = "STEER"
+	MailboxClaimClassWORK           MailboxClaimClass = "WORK"
+)
+
+// Valid indicates whether the value is a known member of the MailboxClaimClass enum.
+func (e MailboxClaimClass) Valid() bool {
+	switch e {
+	case MailboxClaimClassDECISIONANSWER:
+		return true
+	case MailboxClaimClassINTERRUPT:
+		return true
+	case MailboxClaimClassOPERATOR:
+		return true
+	case MailboxClaimClassREMINDER:
+		return true
+	case MailboxClaimClassRESULT:
+		return true
+	case MailboxClaimClassSTEER:
+		return true
+	case MailboxClaimClassWORK:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MailboxDeferCause.
+const (
+	MailboxDeferCauseHOLD          MailboxDeferCause = "HOLD"
+	MailboxDeferCausePROVIDERLIMIT MailboxDeferCause = "PROVIDER_LIMIT"
+	MailboxDeferCauseRETRY         MailboxDeferCause = "RETRY"
+)
+
+// Valid indicates whether the value is a known member of the MailboxDeferCause enum.
+func (e MailboxDeferCause) Valid() bool {
+	switch e {
+	case MailboxDeferCauseHOLD:
+		return true
+	case MailboxDeferCausePROVIDERLIMIT:
+		return true
+	case MailboxDeferCauseRETRY:
 		return true
 	default:
 		return false
@@ -1298,6 +1502,27 @@ func (e OutboxSource) Valid() bool {
 	}
 }
 
+// Defines values for OutputRouting.
+const (
+	OutputRoutingDIGEST OutputRouting = "DIGEST"
+	OutputRoutingGROUP  OutputRouting = "GROUP"
+	OutputRoutingPANEL  OutputRouting = "PANEL"
+)
+
+// Valid indicates whether the value is a known member of the OutputRouting enum.
+func (e OutputRouting) Valid() bool {
+	switch e {
+	case OutputRoutingDIGEST:
+		return true
+	case OutputRoutingGROUP:
+		return true
+	case OutputRoutingPANEL:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OwnerKind.
 const (
 	OwnerKindINDIVIDUAL   OwnerKind = "INDIVIDUAL"
@@ -1318,6 +1543,7 @@ func (e OwnerKind) Valid() bool {
 
 // Defines values for PanelActionKind.
 const (
+	PanelActionKindANSWERASK  PanelActionKind = "ANSWER_ASK"
 	PanelActionKindANSWERSTOP PanelActionKind = "ANSWER_STOP"
 	PanelActionKindPAUSE      PanelActionKind = "PAUSE"
 	PanelActionKindRESUME     PanelActionKind = "RESUME"
@@ -1327,6 +1553,8 @@ const (
 // Valid indicates whether the value is a known member of the PanelActionKind enum.
 func (e PanelActionKind) Valid() bool {
 	switch e {
+	case PanelActionKindANSWERASK:
+		return true
 	case PanelActionKindANSWERSTOP:
 		return true
 	case PanelActionKindPAUSE:
@@ -1421,6 +1649,27 @@ func (e PresenceType) Valid() bool {
 	case PresenceTypeRecording:
 		return true
 	case PresenceTypeUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PriorityReason.
+const (
+	PriorityReasonCLIENTBUG PriorityReason = "CLIENT_BUG"
+	PriorityReasonDECLARED  PriorityReason = "DECLARED"
+	PriorityReasonDEFAULT   PriorityReason = "DEFAULT"
+)
+
+// Valid indicates whether the value is a known member of the PriorityReason enum.
+func (e PriorityReason) Valid() bool {
+	switch e {
+	case PriorityReasonCLIENTBUG:
+		return true
+	case PriorityReasonDECLARED:
+		return true
+	case PriorityReasonDEFAULT:
 		return true
 	default:
 		return false
@@ -1630,9 +1879,12 @@ const (
 	StopKindAPPROVALNEEDED          StopKind = "APPROVAL_NEEDED"
 	StopKindAUTHREQUIRED            StopKind = "AUTH_REQUIRED"
 	StopKindBLOCKEDBYCLASSIFICATION StopKind = "BLOCKED_BY_CLASSIFICATION"
+	StopKindDECISIONREQUESTED       StopKind = "DECISION_REQUESTED"
 	StopKindHUMANREQUESTED          StopKind = "HUMAN_REQUESTED"
 	StopKindPERMISSIONDENIED        StopKind = "PERMISSION_DENIED"
+	StopKindQUESTIONASKED           StopKind = "QUESTION_ASKED"
 	StopKindSERVERERROR             StopKind = "SERVER_ERROR"
+	StopKindSTALLED                 StopKind = "STALLED"
 )
 
 // Valid indicates whether the value is a known member of the StopKind enum.
@@ -1644,11 +1896,17 @@ func (e StopKind) Valid() bool {
 		return true
 	case StopKindBLOCKEDBYCLASSIFICATION:
 		return true
+	case StopKindDECISIONREQUESTED:
+		return true
 	case StopKindHUMANREQUESTED:
 		return true
 	case StopKindPERMISSIONDENIED:
 		return true
+	case StopKindQUESTIONASKED:
+		return true
 	case StopKindSERVERERROR:
+		return true
+	case StopKindSTALLED:
 		return true
 	default:
 		return false
@@ -1657,17 +1915,26 @@ func (e StopKind) Valid() bool {
 
 // Defines values for StopResolution.
 const (
-	StopResolutionAPPROVE       StopResolution = "APPROVE"
-	StopResolutionDENY          StopResolution = "DENY"
-	StopResolutionRETRY         StopResolution = "RETRY"
-	StopResolutionREVIEWANDSEND StopResolution = "REVIEW_AND_SEND"
-	StopResolutionTAKEOVER      StopResolution = "TAKE_OVER"
+	StopResolutionANSWER         StopResolution = "ANSWER"
+	StopResolutionAPPROVE        StopResolution = "APPROVE"
+	StopResolutionAUTORETRY      StopResolution = "AUTO_RETRY"
+	StopResolutionDEFAULTAPPLIED StopResolution = "DEFAULT_APPLIED"
+	StopResolutionDENY           StopResolution = "DENY"
+	StopResolutionRETRY          StopResolution = "RETRY"
+	StopResolutionREVIEWANDSEND  StopResolution = "REVIEW_AND_SEND"
+	StopResolutionTAKEOVER       StopResolution = "TAKE_OVER"
 )
 
 // Valid indicates whether the value is a known member of the StopResolution enum.
 func (e StopResolution) Valid() bool {
 	switch e {
+	case StopResolutionANSWER:
+		return true
 	case StopResolutionAPPROVE:
+		return true
+	case StopResolutionAUTORETRY:
+		return true
+	case StopResolutionDEFAULTAPPLIED:
 		return true
 	case StopResolutionDENY:
 		return true
@@ -2723,6 +2990,12 @@ type AgentStopReason string
 // ArtifactKind defines model for ArtifactKind.
 type ArtifactKind string
 
+// AskAnswerKind defines model for AskAnswerKind.
+type AskAnswerKind string
+
+// AskEffect defines model for AskEffect.
+type AskEffect string
+
 // AttachFlowStyle defines model for AttachFlowStyle.
 type AttachFlowStyle string
 
@@ -2735,6 +3008,9 @@ type AudioMessageData struct {
 	Seconds    *int    `json:"seconds,omitempty"`
 	Url        *string `json:"url,omitempty"`
 }
+
+// BatchStatus defines model for BatchStatus.
+type BatchStatus string
 
 // BufferSize defines model for BufferSize.
 type BufferSize string
@@ -3792,6 +4068,9 @@ type GetOrCreateChannelOutput struct {
 	Status        ChannelStatus `json:"status"`
 }
 
+// GroupOutputMode defines model for GroupOutputMode.
+type GroupOutputMode string
+
 // GroupRole defines model for GroupRole.
 type GroupRole string
 
@@ -4021,11 +4300,20 @@ type IssueControlSource string
 // IssueLifeState defines model for IssueLifeState.
 type IssueLifeState string
 
+// IssuePriority defines model for IssuePriority.
+type IssuePriority string
+
+// IssueSignalLevel defines model for IssueSignalLevel.
+type IssueSignalLevel string
+
 // IssueStatus defines model for IssueStatus.
 type IssueStatus string
 
 // IssueTimelineItemKind defines model for IssueTimelineItemKind.
 type IssueTimelineItemKind string
+
+// IssueWorkKind defines model for IssueWorkKind.
+type IssueWorkKind string
 
 // Language defines model for Language.
 type Language string
@@ -4080,6 +4368,12 @@ type LogoutChannelOutput struct {
 // LoopScheduleKind defines model for LoopScheduleKind.
 type LoopScheduleKind string
 
+// MailboxClaimClass defines model for MailboxClaimClass.
+type MailboxClaimClass string
+
+// MailboxDeferCause defines model for MailboxDeferCause.
+type MailboxDeferCause string
+
 // MailboxItemKind defines model for MailboxItemKind.
 type MailboxItemKind string
 
@@ -4103,6 +4397,9 @@ type OnboardingStep string
 
 // OutboxSource defines model for OutboxSource.
 type OutboxSource string
+
+// OutputRouting defines model for OutputRouting.
+type OutputRouting string
 
 // OwnerKind defines model for OwnerKind.
 type OwnerKind string
@@ -4132,6 +4429,9 @@ type PollOption struct {
 
 // PresenceType defines model for PresenceType.
 type PresenceType string
+
+// PriorityReason defines model for PriorityReason.
+type PriorityReason string
 
 // ProviderKind defines model for ProviderKind.
 type ProviderKind string

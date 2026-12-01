@@ -2272,6 +2272,32 @@
           "ArtifactKindLINK"
         ]
       },
+      "AskAnswerKind": {
+        "enum": [
+          "OPTION",
+          "TEXT",
+          "DEFAULT"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "AskAnswerKindOPTION",
+          "AskAnswerKindTEXT",
+          "AskAnswerKindDEFAULT"
+        ]
+      },
+      "AskEffect": {
+        "enum": [
+          "PUBLISH",
+          "IRREVERSIBLE",
+          "CLIENT_DATA"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "AskEffectPUBLISH",
+          "AskEffectIRREVERSIBLE",
+          "AskEffectCLIENT_DATA"
+        ]
+      },
       "AttachFlowStyle": {
         "enum": [
           "FULLSCREEN",
@@ -2305,6 +2331,17 @@
           }
         },
         "type": "object"
+      },
+      "BatchStatus": {
+        "enum": [
+          "INCOMPLETE",
+          "RECORDED"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "BatchStatusINCOMPLETE",
+          "BatchStatusRECORDED"
+        ]
       },
       "BufferSize": {
         "enum": [
@@ -6467,6 +6504,19 @@
         ],
         "type": "object"
       },
+      "GroupOutputMode": {
+        "enum": [
+          "DECISIONS_ONLY",
+          "DECISIONS_AND_LIVE",
+          "EVERYTHING"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "GroupOutputModeDECISIONS_ONLY",
+          "GroupOutputModeDECISIONS_AND_LIVE",
+          "GroupOutputModeEVERYTHING"
+        ]
+      },
       "GroupRole": {
         "enum": [
           "member",
@@ -7236,6 +7286,38 @@
           "IssueLifeStateDONE"
         ]
       },
+      "IssuePriority": {
+        "enum": [
+          "HIGH",
+          "NORMAL",
+          "LOW"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "IssuePriorityHIGH",
+          "IssuePriorityNORMAL",
+          "IssuePriorityLOW"
+        ]
+      },
+      "IssueSignalLevel": {
+        "enum": [
+          "DECISION",
+          "QUESTION",
+          "FEEDBACK",
+          "CLOSING",
+          "BLOCK_NOTICE",
+          "PROGRESS"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "IssueSignalLevelDECISION",
+          "IssueSignalLevelQUESTION",
+          "IssueSignalLevelFEEDBACK",
+          "IssueSignalLevelCLOSING",
+          "IssueSignalLevelBLOCK_NOTICE",
+          "IssueSignalLevelPROGRESS"
+        ]
+      },
       "IssueStatus": {
         "enum": [
           "NEEDS_INPUT",
@@ -7278,6 +7360,17 @@
           "IssueTimelineItemKindPAUSED",
           "IssueTimelineItemKindRESUMED",
           "IssueTimelineItemKindREGRET_WINDOW"
+        ]
+      },
+      "IssueWorkKind": {
+        "enum": [
+          "CHANGE",
+          "DIAGNOSIS"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "IssueWorkKindCHANGE",
+          "IssueWorkKindDIAGNOSIS"
         ]
       },
       "Language": {
@@ -7453,6 +7546,40 @@
           "LoopScheduleKindINTERVAL"
         ]
       },
+      "MailboxClaimClass": {
+        "enum": [
+          "DECISION_ANSWER",
+          "INTERRUPT",
+          "STEER",
+          "WORK",
+          "REMINDER",
+          "RESULT",
+          "OPERATOR"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "MailboxClaimClassDECISION_ANSWER",
+          "MailboxClaimClassINTERRUPT",
+          "MailboxClaimClassSTEER",
+          "MailboxClaimClassWORK",
+          "MailboxClaimClassREMINDER",
+          "MailboxClaimClassRESULT",
+          "MailboxClaimClassOPERATOR"
+        ]
+      },
+      "MailboxDeferCause": {
+        "enum": [
+          "PROVIDER_LIMIT",
+          "HOLD",
+          "RETRY"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "MailboxDeferCausePROVIDER_LIMIT",
+          "MailboxDeferCauseHOLD",
+          "MailboxDeferCauseRETRY"
+        ]
+      },
       "MailboxItemKind": {
         "enum": [
           "OPERATOR_MESSAGE",
@@ -7589,6 +7716,19 @@
           "OutboxSourceintegration"
         ]
       },
+      "OutputRouting": {
+        "enum": [
+          "GROUP",
+          "DIGEST",
+          "PANEL"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "OutputRoutingGROUP",
+          "OutputRoutingDIGEST",
+          "OutputRoutingPANEL"
+        ]
+      },
       "OwnerKind": {
         "enum": [
           "ORGANIZATION",
@@ -7605,14 +7745,16 @@
           "PAUSE",
           "RESUME",
           "STEER",
-          "ANSWER_STOP"
+          "ANSWER_STOP",
+          "ANSWER_ASK"
         ],
         "type": "string",
         "x-enum-varnames": [
           "PanelActionKindPAUSE",
           "PanelActionKindRESUME",
           "PanelActionKindSTEER",
-          "PanelActionKindANSWER_STOP"
+          "PanelActionKindANSWER_STOP",
+          "PanelActionKindANSWER_ASK"
         ]
       },
       "PanelActionOutcome": {
@@ -7697,6 +7839,19 @@
           "PresenceTypeComposing",
           "PresenceTypeRecording",
           "PresenceTypePaused"
+        ]
+      },
+      "PriorityReason": {
+        "enum": [
+          "CLIENT_BUG",
+          "DECLARED",
+          "DEFAULT"
+        ],
+        "type": "string",
+        "x-enum-varnames": [
+          "PriorityReasonCLIENT_BUG",
+          "PriorityReasonDECLARED",
+          "PriorityReasonDEFAULT"
         ]
       },
       "ProviderKind": {
@@ -8257,7 +8412,10 @@
           "HUMAN_REQUESTED",
           "APPROVAL_NEEDED",
           "AUTH_REQUIRED",
-          "PERMISSION_DENIED"
+          "PERMISSION_DENIED",
+          "DECISION_REQUESTED",
+          "QUESTION_ASKED",
+          "STALLED"
         ],
         "type": "string",
         "x-enum-varnames": [
@@ -8266,7 +8424,10 @@
           "StopKindHUMAN_REQUESTED",
           "StopKindAPPROVAL_NEEDED",
           "StopKindAUTH_REQUIRED",
-          "StopKindPERMISSION_DENIED"
+          "StopKindPERMISSION_DENIED",
+          "StopKindDECISION_REQUESTED",
+          "StopKindQUESTION_ASKED",
+          "StopKindSTALLED"
         ]
       },
       "StopResolution": {
@@ -8275,7 +8436,10 @@
           "REVIEW_AND_SEND",
           "TAKE_OVER",
           "APPROVE",
-          "DENY"
+          "DENY",
+          "ANSWER",
+          "DEFAULT_APPLIED",
+          "AUTO_RETRY"
         ],
         "type": "string",
         "x-enum-varnames": [
@@ -8283,7 +8447,10 @@
           "StopResolutionREVIEW_AND_SEND",
           "StopResolutionTAKE_OVER",
           "StopResolutionAPPROVE",
-          "StopResolutionDENY"
+          "StopResolutionDENY",
+          "StopResolutionANSWER",
+          "StopResolutionDEFAULT_APPLIED",
+          "StopResolutionAUTO_RETRY"
         ]
       },
       "ThreadMode": {

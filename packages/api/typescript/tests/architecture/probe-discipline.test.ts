@@ -62,6 +62,10 @@ const EXEMPTIONS: { path: string; why: string }[] = [
 		why: "the SCHEDULED-COMMAND row is the subject (B3, envio de artefatos pelo canal design decision 4): it asserts which command name (`deliver_channel_message` for LINK vs. `deliver_channel_attachment` for media) got enqueued and the JSON `input`'s `kind`/`mediaPath`/`fileName`/`mimeType`/`caption` on `shared_scheduled_commands` — the probe counts rows, it does not read their columns; same exception class as SendDirectMessage.test.ts and RecordOrchestratorReply.test.ts next door",
 	},
 	{
+		path: 'src/thread/usecases/RaiseStop.ask.test.ts',
+		why: "the SCHEDULED-COMMAND row is the subject (0.13.6, perguntas com recomendada): the ask's delivery is found by its `id` (= the ask entry id) and its JSON `input` carries `askDeadlineMinutes` — the deadline whose clock starts only when the gateway accepts that message — and `replyEntryId`, the entry a quoted answer resolves. The test hands that exact input to `DeliverChannelMessage`; the probe counts rows, it does not read their columns. Same exception class as SendDirectMessage.test.ts and RecordOrchestratorReply.test.ts",
+	},
+	{
 		path: 'src/thread/handlers/DeliverOrchestratorReply.test.ts',
 		why: 'the SCHEDULED-COMMAND row is the subject (B3): the delegation case asserts the enqueued row `name` on `shared_scheduled_commands`, a column the probe does not expose; the envelope-guard case DOES use probe().snapshot()',
 	},

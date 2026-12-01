@@ -98,4 +98,22 @@ describe('DeclareStop — a model may only declare a DOMAIN stop (D6-4)', () => 
 			expect(await testBed.probe().snapshot(COUNTED)).toEqual(before)
 		})
 	}
+
+	/**
+	 * 0.13.6 — the contract now carries the ask kinds and STALLED. Declared bare through this door, an ask
+	 * would be accepted here and refused by the thread behind the outbox (an ask kind needs its ask), so it
+	 * is refused ON THE CALL; a question with options goes through `AskOperator`.
+	 */
+	for (const kind of [StopKind.DECISION_REQUESTED, StopKind.QUESTION_ASKED, StopKind.STALLED]) {
+		it(`refuses to declare ${kind} through RaiseStop — named error, and NOTHING is written`, async () => {
+			const before = await testBed.probe().snapshot(COUNTED)
+
+			await expect(testBed.resolve(DeclareStop).execute({ ownerId, issueId, threadId, kind, detail: 'Qual cor?' })).rejects.toMatchObject({
+				name: 'AGENT_STOP_KIND_NOT_DECLARABLE',
+			})
+
+			expect(await testBed.resolve(DomainEventRepository).findByType(AgentRunStopRaisedEvent)).toHaveLength(0)
+			expect(await testBed.probe().snapshot(COUNTED)).toEqual(before)
+		})
+	}
 })

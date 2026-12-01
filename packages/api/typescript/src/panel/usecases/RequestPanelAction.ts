@@ -43,6 +43,10 @@ const KIND_GATE: Readonly<
 		if (!stop) return 'PANEL_NOT_FOUND'
 		return stop.resolutions.includes(action.resolution) ? undefined : 'PANEL_RESOLUTION_NOT_OFFERED'
 	},
+	// 0.13 line: the cloud that answers asks is main's (`ANSWER_ASK` gate + `parseOpenStops` with the `ask`).
+	// This copy of the panel context stores no ask on its open stops, so it has nothing to check an answer
+	// against — it refuses as "not offered" rather than storing an action it cannot vouch for.
+	[PanelActionKind.ANSWER_ASK]: () => 'PANEL_RESOLUTION_NOT_OFFERED',
 }
 
 /**

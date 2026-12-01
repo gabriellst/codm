@@ -85,6 +85,44 @@ pub enum ArtifactKind {
 	LINK,
 }
 
+/// The discriminant of an ask's answer (fase 3, item 3) — cross-boundary for the same reason LoopScheduleKind is: it discriminates the console's and the panel's answer union (and therefore the SDK member each validates against), the stop's recorded answer and the ask's default. OPTION: one of the ask's options, by id. TEXT: free text. DEFAULT: the deadline passed and the declared default applied — recorded on the stop by the deadline job only, never accepted from a person.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum AskAnswerKind {
+	#[serde(rename = "OPTION")]
+	#[strum(serialize = "OPTION")]
+	OPTION,
+	#[serde(rename = "TEXT")]
+	#[strum(serialize = "TEXT")]
+	TEXT,
+	#[serde(rename = "DEFAULT")]
+	#[strum(serialize = "DEFAULT")]
+	DEFAULT,
+}
+
+/// What the answer to an issue's ask authorizes (fase 3, item 1) — DECLARED by the issue on the tool, never inferred. Any effect escalates the ask to a decision (StopKind.DECISION_REQUESTED, no deadline) answerable only by someone who may release. PUBLISH: putting something live / sending it out. IRREVERSIBLE: an action that cannot be undone. CLIENT_DATA: touching a client's data.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum AskEffect {
+	#[serde(rename = "PUBLISH")]
+	#[strum(serialize = "PUBLISH")]
+	PUBLISH,
+	#[serde(rename = "IRREVERSIBLE")]
+	#[strum(serialize = "IRREVERSIBLE")]
+	IRREVERSIBLE,
+	#[serde(rename = "CLIENT_DATA")]
+	#[strum(serialize = "CLIENT_DATA")]
+	CLIENT_DATA,
+}
+
 /// How the Attach-Thread wizard is presented. FULLSCREEN takeover or SIDE_PANEL. A general preference surfaced in Settings.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, Hash,
@@ -99,6 +137,22 @@ pub enum AttachFlowStyle {
 	#[serde(rename = "SIDE_PANEL")]
 	#[strum(serialize = "SIDE_PANEL")]
 	SIDE_PANEL,
+}
+
+/// Where a batch stands (fase 4, item 5). INCOMPLETE: some item still has no destination — no receipt goes out. RECORDED: every item has exactly one destination and the receipt went out.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum BatchStatus {
+	#[serde(rename = "INCOMPLETE")]
+	#[strum(serialize = "INCOMPLETE")]
+	INCOMPLETE,
+	#[serde(rename = "RECORDED")]
+	#[strum(serialize = "RECORDED")]
+	RECORDED,
 }
 
 /// Rolling per-thread context buffer size, in messages. A closed set of tiers {25,50,100,200}. Modeled as a STRING enum (the wire codegen carries string enums; numeric-literal unions are not first-class) — the domain narrows it to the numeric tiers and the DB stores it as text via the shared text-column convention.
@@ -521,6 +575,25 @@ pub enum Direction {
 	RECEIVED,
 }
 
+/// How much of what its issues say reaches a group (fase 3, item 2) — chosen per conversation by the operator; the routing per IssueSignalLevel is a total table on the thread. DECISIONS_ONLY: decisions, questions and block notices only. DECISIONS_AND_LIVE (the default for every group): also previews and closings. EVERYTHING: progress too — the per-group way back to the chattier behaviour.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum GroupOutputMode {
+	#[serde(rename = "DECISIONS_ONLY")]
+	#[strum(serialize = "DECISIONS_ONLY")]
+	DECISIONS_ONLY,
+	#[serde(rename = "DECISIONS_AND_LIVE")]
+	#[strum(serialize = "DECISIONS_AND_LIVE")]
+	DECISIONS_AND_LIVE,
+	#[serde(rename = "EVERYTHING")]
+	#[strum(serialize = "EVERYTHING")]
+	EVERYTHING,
+}
+
 /// Role of a member inside a group. Descends the origin channel GroupRole. Lowercase wire values preserved verbatim. Defined-and-dormant: the gateway.remote_memberships projection stores the boolean `is_admin` today; this enum is the harmonized closed set for consumers that need the full member/admin/super_admin gradient.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, Hash,
@@ -656,6 +729,53 @@ pub enum IssueLifeState {
 	DONE,
 }
 
+/// The priority a task was declared with when it was born (fase 4, item 4) — one of the keys the queue claims by. HIGH: ahead of normal work. NORMAL: the default. LOW: behind normal work.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum IssuePriority {
+	#[serde(rename = "HIGH")]
+	#[strum(serialize = "HIGH")]
+	HIGH,
+	#[serde(rename = "NORMAL")]
+	#[strum(serialize = "NORMAL")]
+	NORMAL,
+	#[serde(rename = "LOW")]
+	#[strum(serialize = "LOW")]
+	LOW,
+}
+
+/// The level of something an issue wants to say (fase 3, §6.1) — what decides, per group output mode, whether it becomes its own message in the group, joins a per-person digest, or stays on the panel/timeline. DECISION: an answer is required before the issue goes on (no deadline). QUESTION: an answer is welcome; after the deadline the issue goes on with its declared default. FEEDBACK: a preview to look at — does not hold the issue. CLOSING: the issue is done (the reply to whoever asked). BLOCK_NOTICE: work stopped for a cause someone must clear (one notice per cause). PROGRESS: what the issue did — timeline only by default.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum IssueSignalLevel {
+	#[serde(rename = "DECISION")]
+	#[strum(serialize = "DECISION")]
+	DECISION,
+	#[serde(rename = "QUESTION")]
+	#[strum(serialize = "QUESTION")]
+	QUESTION,
+	#[serde(rename = "FEEDBACK")]
+	#[strum(serialize = "FEEDBACK")]
+	FEEDBACK,
+	#[serde(rename = "CLOSING")]
+	#[strum(serialize = "CLOSING")]
+	CLOSING,
+	#[serde(rename = "BLOCK_NOTICE")]
+	#[strum(serialize = "BLOCK_NOTICE")]
+	BLOCK_NOTICE,
+	#[serde(rename = "PROGRESS")]
+	#[strum(serialize = "PROGRESS")]
+	PROGRESS,
+}
+
 /// Lifecycle of an Issue (a unit of work with its own terminal session). NEEDS_INPUT → WORKING → COMPLETED. Richer than whatscode's ChatSessionStatus{ACTIVE,CLOSED}.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, Hash,
@@ -721,6 +841,22 @@ pub enum IssueTimelineItemKind {
 	REGRET_WINDOW,
 }
 
+/// What a task does (fase 4, item 6d) — declared when it is born, it chooses the model the task runs on. CHANGE: it changes something (code, content, configuration). DIAGNOSIS: it reads and reports without changing anything.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum IssueWorkKind {
+	#[serde(rename = "CHANGE")]
+	#[strum(serialize = "CHANGE")]
+	CHANGE,
+	#[serde(rename = "DIAGNOSIS")]
+	#[strum(serialize = "DIAGNOSIS")]
+	DIAGNOSIS,
+}
+
 /// UI locale the app ships translations for.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, Hash,
@@ -751,6 +887,56 @@ pub enum LoopScheduleKind {
 	#[serde(rename = "INTERVAL")]
 	#[strum(serialize = "INTERVAL")]
 	INTERVAL,
+}
+
+/// What a queued item IS, declared by its producer (fase 4, items 4 and 6b) — a column of the shared agent_mailbox table, read by the claim order and by steer coalescing instead of any payload key or dedup-key prefix. DECISION_ANSWER: the resume of a task after someone answered or resolved its stop. INTERRUPT: the 'agora' (now) steer that cuts a running turn. STEER: guidance for a task. WORK: a new task's first turn. REMINDER: the automatic declaration reminder. RESULT: a task's outcome for the orchestrator to compose. OPERATOR: a message addressed to the orchestrator.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum MailboxClaimClass {
+	#[serde(rename = "DECISION_ANSWER")]
+	#[strum(serialize = "DECISION_ANSWER")]
+	DECISION_ANSWER,
+	#[serde(rename = "INTERRUPT")]
+	#[strum(serialize = "INTERRUPT")]
+	INTERRUPT,
+	#[serde(rename = "STEER")]
+	#[strum(serialize = "STEER")]
+	STEER,
+	#[serde(rename = "WORK")]
+	#[strum(serialize = "WORK")]
+	WORK,
+	#[serde(rename = "REMINDER")]
+	#[strum(serialize = "REMINDER")]
+	REMINDER,
+	#[serde(rename = "RESULT")]
+	#[strum(serialize = "RESULT")]
+	RESULT,
+	#[serde(rename = "OPERATOR")]
+	#[strum(serialize = "OPERATOR")]
+	OPERATOR,
+}
+
+/// Why a queued item is deferred (fase 5, item 2) — a column of the shared agent_mailbox table, written by every defer and cleared by every write that clears or replaces the lease, so 'null' means 'not deferred'. Each releaser decides by this cause, never by joining on paused flags. PROVIDER_LIMIT: the provider refused for its usage limit and the item waits for it. HOLD: the issue or its conversation is paused and the item waits for the resume. RETRY: the item failed and waits for its next attempt on a growing schedule.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum MailboxDeferCause {
+	#[serde(rename = "PROVIDER_LIMIT")]
+	#[strum(serialize = "PROVIDER_LIMIT")]
+	PROVIDER_LIMIT,
+	#[serde(rename = "HOLD")]
+	#[strum(serialize = "HOLD")]
+	HOLD,
+	#[serde(rename = "RETRY")]
+	#[strum(serialize = "RETRY")]
+	RETRY,
 }
 
 /// Why a turn is being scheduled. OPERATOR_MESSAGE = the operator addressed the orchestrator; ISSUE_RESULT = a subagent finished and its outcome must be composed into a reply; WORK = a newly created issue's first subagent turn; STEER = mid-flight guidance for a running issue. The first two target a THREAD, the last two an ISSUE — the pairing is not encoded here on purpose: a producer states what happened, the dispatcher decides what runs.
@@ -953,6 +1139,25 @@ pub enum OutboxSource {
 	integration,
 }
 
+/// Where the output policy sent one thing an issue said (fase 3, item 2), recorded on its transcript entry. GROUP: its own message in the group. DIGEST: one message together with the other questions/previews for the same person within the digest window. PANEL: timeline/panel only — never sent to the channel.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum OutputRouting {
+	#[serde(rename = "GROUP")]
+	#[strum(serialize = "GROUP")]
+	GROUP,
+	#[serde(rename = "DIGEST")]
+	#[strum(serialize = "DIGEST")]
+	DIGEST,
+	#[serde(rename = "PANEL")]
+	#[strum(serialize = "PANEL")]
+	PANEL,
+}
+
 /// Discriminator for the tenant aggregate (Owner). Generic, product-agnostic placeholder values — a product specializes them (e.g. CLINIC / SOLO_DOCTOR, STORE / MERCHANT) by re-labelling. The kernel only cares that an ownerId resolves to some kind. Persisted on owner.owners.kind.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, Hash,
@@ -969,7 +1174,7 @@ pub enum OwnerKind {
 	INDIVIDUAL,
 }
 
-/// What an identified person asked for on the group's cloud panel (fase 2, item 6b). PAUSE / RESUME hold or release one issue; STEER sends that issue's session a short instruction; ANSWER_STOP answers the issue's open stop (only a member who may release). Requested in the cloud, executed by the daemon as that member on its next pull.
+/// What an identified person asked for on the group's cloud panel (fase 2, item 6b). PAUSE / RESUME hold or release one issue; STEER sends that issue's session a short instruction; ANSWER_STOP answers the issue's open stop (only a member who may release). ANSWER_ASK (fase 3) answers one of the issue's asks — a decision or a question — with an option or text (who may answer follows the ask: with a declared effect only a member who may release; otherwise anyone who may act). Requested in the cloud, executed by the daemon as that member on its next pull.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, Hash,
 	serde::Serialize, serde::Deserialize,
@@ -989,6 +1194,9 @@ pub enum PanelActionKind {
 	#[serde(rename = "ANSWER_STOP")]
 	#[strum(serialize = "ANSWER_STOP")]
 	ANSWER_STOP,
+	#[serde(rename = "ANSWER_ASK")]
+	#[strum(serialize = "ANSWER_ASK")]
+	ANSWER_ASK,
 }
 
 /// What the daemon did with a panel action (fase 2, item 6b), reported on its next pull. DONE: executed as the member who asked. REFUSED: not executed — the outcome carries the error code (the member lost the release grant, the issue was not pausable, the stop was already answered…).
@@ -1068,6 +1276,25 @@ pub enum PresenceType {
 	#[serde(rename = "PAUSED")]
 	#[strum(serialize = "PAUSED")]
 	PAUSED,
+}
+
+/// Why a task has the priority it has (fase 4, item 4). CLIENT_BUG: a bug a client is hitting — claimed ahead of every declared priority. DECLARED: the orchestrator declared the priority. DEFAULT: nobody declared one.
+#[derive(
+	Debug, Clone, Copy, PartialEq, Eq, Hash,
+	serde::Serialize, serde::Deserialize,
+	strum::EnumString, strum::IntoStaticStr, strum::Display,
+)]
+#[allow(non_camel_case_types)]
+pub enum PriorityReason {
+	#[serde(rename = "CLIENT_BUG")]
+	#[strum(serialize = "CLIENT_BUG")]
+	CLIENT_BUG,
+	#[serde(rename = "DECLARED")]
+	#[strum(serialize = "DECLARED")]
+	DECLARED,
+	#[serde(rename = "DEFAULT")]
+	#[strum(serialize = "DEFAULT")]
+	DEFAULT,
 }
 
 /// Terminal coding-agent CLI a thread/issue runs against. Harmonized name (source modeling called it ProviderName) — aligns with the *Kind convention across the wire enums.
@@ -1182,6 +1409,15 @@ pub enum StopKind {
 	#[serde(rename = "PERMISSION_DENIED")]
 	#[strum(serialize = "PERMISSION_DENIED")]
 	PERMISSION_DENIED,
+	#[serde(rename = "DECISION_REQUESTED")]
+	#[strum(serialize = "DECISION_REQUESTED")]
+	DECISION_REQUESTED,
+	#[serde(rename = "QUESTION_ASKED")]
+	#[strum(serialize = "QUESTION_ASKED")]
+	QUESTION_ASKED,
+	#[serde(rename = "STALLED")]
+	#[strum(serialize = "STALLED")]
+	STALLED,
 }
 
 /// How an operator resolves a stop. The resolution must match the stop kind (e.g. APPROVE/DENY only for APPROVAL_NEEDED); TAKE_OVER additionally pauses the thread for direct conversation.
@@ -1207,6 +1443,15 @@ pub enum StopResolution {
 	#[serde(rename = "DENY")]
 	#[strum(serialize = "DENY")]
 	DENY,
+	#[serde(rename = "ANSWER")]
+	#[strum(serialize = "ANSWER")]
+	ANSWER,
+	#[serde(rename = "DEFAULT_APPLIED")]
+	#[strum(serialize = "DEFAULT_APPLIED")]
+	DEFAULT_APPLIED,
+	#[serde(rename = "AUTO_RETRY")]
+	#[strum(serialize = "AUTO_RETRY")]
+	AUTO_RETRY,
 }
 
 /// Operator composer mode on a Thread. STEER = agents live, typed text is a whisper injected into agent context (never sent to the channel); DIRECT = thread paused, the owner talks directly on the channel as themselves. Promoted from the modeling's inline composerMode (mirrors the MessageAuthor promotion).

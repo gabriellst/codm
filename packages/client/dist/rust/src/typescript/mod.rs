@@ -208,6 +208,7 @@ pub mod types {
     ///    "AGENT_ENTRY_FORBIDS_SENDER",
     ///    "AGENT_RUN_SCOPE_MISMATCH",
     ///    "AGENT_RUN_TOKEN_INVALID",
+    ///    "AGENT_STOP_KIND_NOT_DECLARABLE",
     ///    "AGENT_TOOLS_UNSUPPORTED",
     ///    "AGENT_TRANSPORT_STOP_NOT_DECLARABLE",
     ///    "ARTIFACT_FILE_MISSING",
@@ -217,6 +218,9 @@ pub mod types {
     ///    "ARTIFACT_NOT_PREVIEWABLE",
     ///    "ARTIFACT_NOT_SERVABLE",
     ///    "ARTIFACT_TOO_LARGE",
+    ///    "ASK_DEFAULT_REQUIRED",
+    ///    "ASK_OPTIONS_DUPLICATED",
+    ///    "ASK_OPTION_UNKNOWN",
     ///    "CANNOT_CONVERT_INPUT",
     ///    "CHANNEL_MEDIA_UNSUPPORTED",
     ///    "CHANNEL_NOT_CONNECTED",
@@ -350,6 +354,8 @@ pub mod types {
         AgentRunScopeMismatch,
         #[serde(rename = "AGENT_RUN_TOKEN_INVALID")]
         AgentRunTokenInvalid,
+        #[serde(rename = "AGENT_STOP_KIND_NOT_DECLARABLE")]
+        AgentStopKindNotDeclarable,
         #[serde(rename = "AGENT_TOOLS_UNSUPPORTED")]
         AgentToolsUnsupported,
         #[serde(rename = "AGENT_TRANSPORT_STOP_NOT_DECLARABLE")]
@@ -368,6 +374,12 @@ pub mod types {
         ArtifactNotServable,
         #[serde(rename = "ARTIFACT_TOO_LARGE")]
         ArtifactTooLarge,
+        #[serde(rename = "ASK_DEFAULT_REQUIRED")]
+        AskDefaultRequired,
+        #[serde(rename = "ASK_OPTIONS_DUPLICATED")]
+        AskOptionsDuplicated,
+        #[serde(rename = "ASK_OPTION_UNKNOWN")]
+        AskOptionUnknown,
         #[serde(rename = "CANNOT_CONVERT_INPUT")]
         CannotConvertInput,
         #[serde(rename = "CHANNEL_MEDIA_UNSUPPORTED")]
@@ -602,6 +614,9 @@ pub mod types {
                 }
                 Self::AgentRunScopeMismatch => f.write_str("AGENT_RUN_SCOPE_MISMATCH"),
                 Self::AgentRunTokenInvalid => f.write_str("AGENT_RUN_TOKEN_INVALID"),
+                Self::AgentStopKindNotDeclarable => {
+                    f.write_str("AGENT_STOP_KIND_NOT_DECLARABLE")
+                }
                 Self::AgentToolsUnsupported => f.write_str("AGENT_TOOLS_UNSUPPORTED"),
                 Self::AgentTransportStopNotDeclarable => {
                     f.write_str("AGENT_TRANSPORT_STOP_NOT_DECLARABLE")
@@ -613,6 +628,9 @@ pub mod types {
                 Self::ArtifactNotPreviewable => f.write_str("ARTIFACT_NOT_PREVIEWABLE"),
                 Self::ArtifactNotServable => f.write_str("ARTIFACT_NOT_SERVABLE"),
                 Self::ArtifactTooLarge => f.write_str("ARTIFACT_TOO_LARGE"),
+                Self::AskDefaultRequired => f.write_str("ASK_DEFAULT_REQUIRED"),
+                Self::AskOptionsDuplicated => f.write_str("ASK_OPTIONS_DUPLICATED"),
+                Self::AskOptionUnknown => f.write_str("ASK_OPTION_UNKNOWN"),
                 Self::CannotConvertInput => f.write_str("CANNOT_CONVERT_INPUT"),
                 Self::ChannelMediaUnsupported => f.write_str("CHANNEL_MEDIA_UNSUPPORTED"),
                 Self::ChannelNotConnected => f.write_str("CHANNEL_NOT_CONNECTED"),
@@ -755,6 +773,7 @@ pub mod types {
                 "AGENT_ENTRY_FORBIDS_SENDER" => Ok(Self::AgentEntryForbidsSender),
                 "AGENT_RUN_SCOPE_MISMATCH" => Ok(Self::AgentRunScopeMismatch),
                 "AGENT_RUN_TOKEN_INVALID" => Ok(Self::AgentRunTokenInvalid),
+                "AGENT_STOP_KIND_NOT_DECLARABLE" => Ok(Self::AgentStopKindNotDeclarable),
                 "AGENT_TOOLS_UNSUPPORTED" => Ok(Self::AgentToolsUnsupported),
                 "AGENT_TRANSPORT_STOP_NOT_DECLARABLE" => {
                     Ok(Self::AgentTransportStopNotDeclarable)
@@ -766,6 +785,9 @@ pub mod types {
                 "ARTIFACT_NOT_PREVIEWABLE" => Ok(Self::ArtifactNotPreviewable),
                 "ARTIFACT_NOT_SERVABLE" => Ok(Self::ArtifactNotServable),
                 "ARTIFACT_TOO_LARGE" => Ok(Self::ArtifactTooLarge),
+                "ASK_DEFAULT_REQUIRED" => Ok(Self::AskDefaultRequired),
+                "ASK_OPTIONS_DUPLICATED" => Ok(Self::AskOptionsDuplicated),
+                "ASK_OPTION_UNKNOWN" => Ok(Self::AskOptionUnknown),
                 "CANNOT_CONVERT_INPUT" => Ok(Self::CannotConvertInput),
                 "CHANNEL_MEDIA_UNSUPPORTED" => Ok(Self::ChannelMediaUnsupported),
                 "CHANNEL_NOT_CONNECTED" => Ok(Self::ChannelNotConnected),
@@ -915,10 +937,28 @@ pub mod types {
     ///    "question"
     ///  ],
     ///  "properties": {
+    ///    "deadlineMinutes": {
+    ///      "type": "integer",
+    ///      "maximum": 2880.0,
+    ///      "minimum": 15.0
+    ///    },
+    ///    "options": {
+    ///      "type": "array",
+    ///      "items": {
+    ///        "type": "string",
+    ///        "maxLength": 200,
+    ///        "minLength": 1
+    ///      },
+    ///      "maxItems": 6,
+    ///      "minItems": 2
+    ///    },
     ///    "question": {
     ///      "type": "string",
     ///      "maxLength": 4000,
     ///      "minLength": 1
+    ///    },
+    ///    "recommended": {
+    ///      "$ref": "#/components/schemas/Recommended"
     ///    }
     ///  }
     ///}
@@ -926,11 +966,103 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct AskOperatorBody {
+        #[serde(
+            rename = "deadlineMinutes",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub deadline_minutes: ::std::option::Option<i64>,
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub options: ::std::vec::Vec<AskOperatorBodyOptionsItem>,
         pub question: AskOperatorBodyQuestion,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub recommended: ::std::option::Option<Recommended>,
     }
     impl ::std::convert::From<&AskOperatorBody> for AskOperatorBody {
         fn from(value: &AskOperatorBody) -> Self {
             value.clone()
+        }
+    }
+    ///`AskOperatorBodyOptionsItem`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 200,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AskOperatorBodyOptionsItem(::std::string::String);
+    impl ::std::ops::Deref for AskOperatorBodyOptionsItem {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AskOperatorBodyOptionsItem> for ::std::string::String {
+        fn from(value: AskOperatorBodyOptionsItem) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&AskOperatorBodyOptionsItem>
+    for AskOperatorBodyOptionsItem {
+        fn from(value: &AskOperatorBodyOptionsItem) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for AskOperatorBodyOptionsItem {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AskOperatorBodyOptionsItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for AskOperatorBodyOptionsItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AskOperatorBodyOptionsItem {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AskOperatorBodyOptionsItem {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`AskOperatorBodyQuestion`
@@ -10413,6 +10545,101 @@ pub mod types {
             value.clone()
         }
     }
+    ///`Recommended`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "A",
+    ///    "B",
+    ///    "C",
+    ///    "D",
+    ///    "E",
+    ///    "F"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd
+    )]
+    pub enum Recommended {
+        A,
+        B,
+        C,
+        D,
+        E,
+        F,
+    }
+    impl ::std::convert::From<&Self> for Recommended {
+        fn from(value: &Recommended) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for Recommended {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::A => f.write_str("A"),
+                Self::B => f.write_str("B"),
+                Self::C => f.write_str("C"),
+                Self::D => f.write_str("D"),
+                Self::E => f.write_str("E"),
+                Self::F => f.write_str("F"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for Recommended {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "A" => Ok(Self::A),
+                "B" => Ok(Self::B),
+                "C" => Ok(Self::C),
+                "D" => Ok(Self::D),
+                "E" => Ok(Self::E),
+                "F" => Ok(Self::F),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for Recommended {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for Recommended {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for Recommended {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
     ///`RecordArtifactBody`
     ///
     /// <details><summary>JSON schema</summary>
@@ -14098,7 +14325,7 @@ Sends a `POST` request to `/threads/{threadId}/issues/fork`
             _ => Err(Error::UnexpectedResponse(response)),
         }
     }
-    /**Ask the operator a question (fire-and-forget; surfaces as a Needs-you stop)
+    /**Ask the group a question (fire-and-forget). Give 2-6 short options and mark the one you recommend; people can always answer something else
 
 Sends a `POST` request to `/threads/{threadId}/issues/{issueId}/operator-questions`
 

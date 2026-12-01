@@ -6,6 +6,7 @@ import { ChannelSender } from '../services/ChannelSender'
 import { ReplyStreamer, streamKey } from '../services/ReplyStreamer'
 import { endTypingPresence } from '../services/TypingPresence'
 import { ConsumedMessageRepository } from '../repositories/ConsumedMessageRepository'
+import { ThreadRepository } from '../repositories/ThreadRepository'
 import { CUE_REPLIED } from '../utils/ChannelCues'
 import type { ReactToChannelMessage } from './ReactToChannelMessage'
 
@@ -51,6 +52,12 @@ export const DeliverChannelMessageInputSchema = z.object({
 	 * behaviour — see `recordOutbound`'s `?? true`.
 	 */
 	reactionsEnabled: z.boolean().optional(),
+	/**
+	 * 0.13.6 (perguntas com recomendada): this message puts a QUESTION_ASKED to the group, and this is how long
+	 * it waits once the gateway accepts it — the deadline STARTS at that acceptance (`markAskDelivered`), so
+	 * a question never delivered never falls due. Absent on every other message (a decision has no deadline).
+	 */
+	askDeadlineMinutes: z.number().int().positive().optional(),
 })
 
 export const DeliverChannelMessageOutputSchema = z.void()
@@ -101,6 +108,7 @@ export class DeliverChannelMessage extends Handler<typeof DeliverChannelMessageI
 		private readonly consumed: ConsumedMessageRepository,
 		private readonly commands: CommandQueue,
 		private readonly logging: LoggingService,
+		private readonly threads: ThreadRepository,
 	) {
 		super()
 	}
@@ -275,6 +283,12 @@ export class DeliverChannelMessage extends Handler<typeof DeliverChannelMessageI
 			// outbound row was until now. Reachable by a command row enqueued before these fields existed.
 			if (replyEntryId && replyThreadId) {
 				await this.consumed.linkEntry({ channelId, platformMessageId: messageId, threadId: replyThreadId, entryId: replyEntryId }, tx)
+				// THE CLOCK OF A QUESTION STARTS HERE (main's fase 3, item 1b; 0.13.6): the gateway ACCEPTED the
+				// message that puts it to the group — "delivered" means `send` returned, not WhatsApp's ✓✓.
+				// Conditional on `due_at IS NULL`, in this same transaction: a redelivery never pushes the deadline.
+				if (input.askDeadlineMinutes !== undefined) {
+					await this.threads.markAskDelivered(replyEntryId, new Date(), input.askDeadlineMinutes, tx)
+				}
 			}
 
 			// THE `🤖` (founder, 2026-08-25) — the agent's finished reply is stamped as the agent's, on the

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
 import { TestBed, testId } from '@test/support'
 import { DomainEventRepository } from '@codm/core-typescript'
-import { StopKind } from '@codm/contracts-typescript/wire/enums'
+import { AskAnswerKind, StopKind } from '@codm/contracts-typescript/wire/enums'
 import { AskOperator } from './AskOperator'
 import { AgentRunStopRaisedEvent } from '../events/AgentRunStopRaisedEvent'
 import { FactSource } from '../enums'
@@ -83,5 +83,99 @@ describe('AskOperator — fire-and-forget, exactly one stop fact (AC-6.10)', () 
 		const after = await testBed.probe().snapshot(COUNTED)
 		expect(after.events).toBe(before.events + 1)
 		expect(after.outbox).toBe(before.outbox + 1)
+	})
+})
+
+/**
+ * 0.13.6 — perguntas com recomendada e "Outro" (`.specs/2026-11-30-perguntas-com-recomendada-design.md`).
+ * With `options` the call declares an ASK: ids A.. in order, the kind decided by whether a recommendation
+ * exists, and a bad recommendation refused ON THE CALL (never later, behind the outbox).
+ */
+describe('AskOperator — options, the recommended one and the deadline (0.13.6)', () => {
+	let testBed: TestBed
+	let testContainer: DependencyContainer
+
+	const ownerId = testId('ask-operator-options', 'owner')
+	const issueId = testId('ask-operator-options', 'issue')
+	const threadId = testId('ask-operator-options', 'thread')
+	const question = 'Publico o ajuste do cupom agora ou espero o fim do dia?'
+	const options = ['Publicar agora', 'Esperar o fim do dia']
+
+	beforeAll(async () => {
+		testContainer = container.createChildContainer()
+		testBed = await TestBed.create('integration', { testContainer, ownerId })
+	})
+	beforeEach(async () => {
+		await testBed.reset()
+	})
+	afterAll(async () => {
+		await testBed.destroy()
+	})
+
+	/** The ONE stop fact the call saved — a second one would be a double raise, so it is refused here. */
+	const onlyFact = async () => {
+		const facts = await testBed.resolve(DomainEventRepository).findByType(AgentRunStopRaisedEvent)
+		if (facts.length !== 1) throw new Error(`expected exactly one stop fact, found ${facts.length}`)
+		return facts[0]!.payload
+	}
+
+	it('with a recommended option it is a QUESTION_ASKED carrying the ask and the deadline', async () => {
+		await testBed.resolve(AskOperator).execute({ ownerId, issueId, threadId, question, options, recommended: 'A', deadlineMinutes: 30 })
+
+		const fact = await onlyFact()
+		expect(fact.kind).toBe(StopKind.QUESTION_ASKED)
+		expect(fact.detail).toBe(question)
+		expect(fact.ask).toEqual({
+			question,
+			options: [
+				{ id: 'A', label: 'Publicar agora' },
+				{ id: 'B', label: 'Esperar o fim do dia' },
+			],
+			default: { kind: AskAnswerKind.OPTION, optionId: 'A' },
+			effects: [],
+		})
+		expect(fact.deadlineMinutes).toBe(30)
+	})
+
+	it('without a recommendation it is a DECISION_REQUESTED — and a deadline means nothing there', async () => {
+		await testBed.resolve(AskOperator).execute({ ownerId, issueId, threadId, question, options, deadlineMinutes: 30 })
+
+		const fact = await onlyFact()
+		expect(fact.kind).toBe(StopKind.DECISION_REQUESTED)
+		expect(fact.ask?.default).toBeUndefined()
+		expect(fact.deadlineMinutes).toBeUndefined()
+	})
+
+	it('without options it is the question of before — HUMAN_REQUESTED, no ask', async () => {
+		await testBed.resolve(AskOperator).execute({ ownerId, issueId, threadId, question })
+
+		const fact = await onlyFact()
+		expect(fact.kind).toBe(StopKind.HUMAN_REQUESTED)
+		expect(fact.ask).toBeUndefined()
+		expect(fact.deadlineMinutes).toBeUndefined()
+	})
+
+	it('FALSEADOR — a recommendation that names no option is refused on the call, and nothing is raised', async () => {
+		await expect(
+			testBed.resolve(AskOperator).execute({ ownerId, issueId, threadId, question, options, recommended: 'C' }),
+		).rejects.toMatchObject({ name: 'ASK_OPTION_UNKNOWN' })
+		await expect(testBed.resolve(AskOperator).execute({ ownerId, issueId, threadId, question, recommended: 'A' })).rejects.toMatchObject({
+			name: 'ASK_OPTION_UNKNOWN',
+		})
+		expect(await testBed.resolve(DomainEventRepository).findByType(AgentRunStopRaisedEvent)).toHaveLength(0)
+	})
+
+	it('the tool body bounds what the model may declare — 2 to 6 options, 15 min to 48 h', async () => {
+		const useCase = testBed.resolve(AskOperator)
+		await expect(useCase.execute({ ownerId, issueId, threadId, question, options: ['Só uma'] })).rejects.toBeDefined()
+		await expect(
+			useCase.execute({ ownerId, issueId, threadId, question, options: ['1', '2', '3', '4', '5', '6', '7'] }),
+		).rejects.toBeDefined()
+		await expect(
+			useCase.execute({ ownerId, issueId, threadId, question, options, recommended: 'A', deadlineMinutes: 10 }),
+		).rejects.toBeDefined()
+		await expect(
+			useCase.execute({ ownerId, issueId, threadId, question, options, recommended: 'A', deadlineMinutes: 2881 }),
+		).rejects.toBeDefined()
 	})
 })

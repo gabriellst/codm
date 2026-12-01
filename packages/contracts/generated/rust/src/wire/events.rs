@@ -689,6 +689,12 @@ pub struct ThreadStopRaisedPayload {
 	pub kind: StopKind,
 	/// The human-readable reason the agent gave. ADDITIVE field (GOAL-agent-abstraction Fase 6, §4.4 item (i)): without it the text of `RaiseStop(kind, detail)` and the question of `AskOperator(question)` die at the bridge and the Needs-you card is born empty. Empty string when the fact carries no text — required rather than optional so no producer can omit it silently.
 	pub detail: String,
+	/// ADDITIVE (fase 3, item 1): the issue's ask — question, options, declared effects, default (a question's), addressee. Present only on the asks (DECISION_REQUESTED / QUESTION_ASKED); transport stops carry none. Typed `unknown` ON PURPOSE: the wire codegen carries scalars, enums and arrays, never nested shapes (the same rule the union slots follow), so the shape is owned by the TS core — `StopAskSchema` in `@shared/objects` — and the consumer parses it there. Producer and consumer are both the TS core; the Go side only carries it.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub ask: Option<serde_json::Value>,
+	/// ADDITIVE (0.13.6, perguntas com recomendada): how long a QUESTION_ASKED waits for an answer, in minutes (15..2880), counted from the moment its message is accepted by the gateway — absent ⇒ the default (2 h). Only a question carries one; a decision waits without a deadline. A scalar beside the ask rather than inside it, so `StopAsk` keeps main's frozen shape.
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub deadline_minutes: Option<i32>,
 }
 
 /// `integration.thread.stop_raised` in the canonical transport envelope.

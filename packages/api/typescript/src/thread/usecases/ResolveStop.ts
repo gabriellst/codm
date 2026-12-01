@@ -4,7 +4,8 @@ import type { Transaction } from '@codm/core-typescript'
 import { PermissionPosture, StopResolution } from '@codm/contracts-typescript/wire/enums'
 import { OPERATOR_PARTICIPANT_ID } from '../entities/Thread'
 import { ThreadRepository } from '../repositories/ThreadRepository'
-import type { ApplicationErrors } from '../errors'
+import { GIVEN_BY_NAME_ALONE } from '../utils/StopResolutions'
+import type { ApplicationErrors, DomainErrors } from '../errors'
 import type { AgentInterfaceErrors } from '@agent/errors'
 
 export const ResolveStopInputSchema = z.object({
@@ -63,6 +64,12 @@ export class ResolveStop extends Handler<typeof ResolveStopInputSchema, typeof R
 	}
 
 	protected async handle(input: this['input'], tx?: Transaction): Promise<void> {
+		// THE BARE DOOR (fase 3, ported in 0.13.6): this use case carries a resolution and nothing else, so an
+		// ask's ANSWER (which needs the answer) and the deadline job's DEFAULT_APPLIED never come through it.
+		if (!GIVEN_BY_NAME_ALONE[input.resolution]) {
+			throw new BaseError<DomainErrors>('RESOLUTION_NOT_APPLICABLE', `${input.resolution} is not given by its name alone`)
+		}
+
 		if (input.runThreadId !== undefined) {
 			const open = await this.threads.openStops(input.runThreadId)
 			if (!open.some(stop => stop.stopId === input.stopId)) {

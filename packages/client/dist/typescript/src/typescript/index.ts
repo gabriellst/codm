@@ -164,6 +164,7 @@ export type { PauseThread200, PauseThreadMutation, PauseThreadMutationResponse, 
 export type { ProviderKind, ProviderKindEnumKey } from "./types/ProviderKind.ts";
 export type { ProviderStatus, ProviderStatusEnumKey } from "./types/ProviderStatus.ts";
 export type { RaiseStop200, RaiseStopMutation, RaiseStopMutationRequest, RaiseStopMutationResponse, RaiseStopPathParams } from "./types/RaiseStop.ts";
+export type { Recommended, RecommendedEnumKey } from "./types/Recommended.ts";
 export type { RecordArtifact200, RecordArtifactMutation, RecordArtifactMutationRequest, RecordArtifactMutationResponse, RecordArtifactPathParams } from "./types/RecordArtifact.ts";
 export type { RegretWindowOutcome, RegretWindowOutcomeEnumKey } from "./types/RegretWindowOutcome.ts";
 export type { RemoveWorkspace200, RemoveWorkspaceMutation, RemoveWorkspaceMutationResponse, RemoveWorkspacePathParams } from "./types/RemoveWorkspace.ts";
@@ -647,6 +648,7 @@ export { MessageTypeEnum } from "./types/MessageType.ts";
 export { OnboardingStepEnum } from "./types/OnboardingStep.ts";
 export { ProviderKindEnum } from "./types/ProviderKind.ts";
 export { ProviderStatusEnum } from "./types/ProviderStatus.ts";
+export { RecommendedEnum } from "./types/Recommended.ts";
 export { RegretWindowOutcomeEnum } from "./types/RegretWindowOutcome.ts";
 export { StatusEnum } from "./types/Status.ts";
 export { Status2Enum } from "./types/Status2.ts";
@@ -732,6 +734,7 @@ export { pauseThread200Schema, pauseThreadMutationResponseSchema, pauseThreadPat
 export { providerKindSchema } from "./zod/providerKindSchema.ts";
 export { providerStatusSchema } from "./zod/providerStatusSchema.ts";
 export { raiseStop200Schema, raiseStopMutationRequestSchema, raiseStopMutationResponseSchema, raiseStopPathParamsSchema } from "./zod/raiseStopSchema.ts";
+export { recommendedSchema } from "./zod/recommendedSchema.ts";
 export { recordArtifact200Schema, recordArtifactMutationRequestSchema, recordArtifactMutationResponseSchema, recordArtifactPathParamsSchema } from "./zod/recordArtifactSchema.ts";
 export { regretWindowOutcomeSchema } from "./zod/regretWindowOutcomeSchema.ts";
 export { removeWorkspace200Schema, removeWorkspaceMutationResponseSchema, removeWorkspacePathParamsSchema } from "./zod/removeWorkspaceSchema.ts";

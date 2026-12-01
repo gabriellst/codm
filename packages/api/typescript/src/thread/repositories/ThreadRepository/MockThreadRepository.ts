@@ -1,4 +1,6 @@
 import { injectable } from 'tsyringe-neo'
+import { StopKind } from '@codm/contracts-typescript/wire/enums'
+import { askDueAt } from '../../objects/StopAsk'
 import { Thread, type Stop, type TranscriptEntry } from '../../entities/Thread'
 import { ThreadRepository } from './ThreadRepository'
 
@@ -85,6 +87,16 @@ export class MockThreadRepository extends ThreadRepository {
 
 	async openStopsByIssue(issueId: string): Promise<Stop[]> {
 		return this.stopRows.filter(s => s.issueId === issueId && !s.resolvedAt)
+	}
+
+	async nextAskSeq(issueId: string): Promise<number> {
+		return Math.max(0, ...this.stopRows.filter(s => s.issueId === issueId).map(s => s.seq ?? 0)) + 1
+	}
+
+	async markAskDelivered(entryId: string, deliveredAt: Date, deadlineMinutes: number): Promise<string[]> {
+		const marked = this.stopRows.filter(s => s.kind === StopKind.QUESTION_ASKED && !s.resolvedAt && !s.dueAt && s.askEntryId === entryId)
+		for (const stop of marked) stop.dueAt = askDueAt(deliveredAt, deadlineMinutes)
+		return marked.map(stop => stop.stopId)
 	}
 
 	private byThreadChronological(threadId: string): TranscriptEntry[] {

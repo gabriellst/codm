@@ -4,6 +4,8 @@ import { eq } from 'drizzle-orm'
 import { threads, transcriptEntries, stops } from '@codm/contracts/db'
 import { LibSqlDatabaseDriver, LibSqlTransaction } from '@codm/core-typescript'
 import {
+	AskAnswerKind,
+	AskEffect,
 	TranscriptKind,
 	StopKind,
 	StopResolution,
@@ -258,5 +260,76 @@ describe('LibSqlThreadRepository — the thread row and its transcript entries c
 		expect(cleared.language).toBeUndefined()
 		const [clearedRow] = await db.select().from(threads).where(eq(threads.id, thread.id.value))
 		expect(clearedRow?.language).toBeNull()
+	})
+
+	/**
+	 * 0.13.6 — the VPS ran 0.12 (main's fase 3–5) against this same SQLite file, so `issue_stops` already holds
+	 * rows main wrote: asks with declared effects, an addressee, `onPublished`, options that `authorize`, a
+	 * recorded DEFAULT answer, the STALLED kind and the AUTO_RETRY resolution. Reading them must never throw —
+	 * a stop that does not hydrate is a thread whose Needs-you list, panel and roster all fail.
+	 */
+	it('hydrates a stop row written by main (0.12) — every field main stores, unknown keys dropped', async () => {
+		const thread = await givenThread(testBed, { ownerId: MOCK_CLOUD_OWNER_ID })
+		const issueId = '019e4d24-6524-7041-9e1c-8108180cde01'
+		await db.insert(stops).values([
+			{
+				id: '019e4d24-6524-7041-9e1c-8108180cde11',
+				ownerId: MOCK_CLOUD_OWNER_ID,
+				issueId,
+				threadId: thread.id.value,
+				kind: StopKind.QUESTION_ASKED,
+				title: 'Uma tarefa fez uma pergunta',
+				detail: 'Publico?',
+				raisedAt: new Date('2026-11-20T10:00:00.000Z'),
+				resolution: StopResolution.DEFAULT_APPLIED,
+				resolvedAt: new Date('2026-11-20T10:15:00.000Z'),
+				ask: {
+					question: 'Publico?',
+					options: [
+						{ id: 'yes', label: 'Sim', authorizes: ['PUBLISH'] },
+						{ id: 'no', label: 'Não' },
+					],
+					default: { kind: 'OPTION', optionId: 'yes' },
+					effects: ['PUBLISH'],
+					addresseeId: '5500000000002@s.whatsapp.net',
+					onPublished: { kind: 'COMPLETE', summary: 'publicado' },
+				},
+				answer: { kind: 'DEFAULT', default: { kind: 'OPTION', optionId: 'yes' } },
+				seq: 3,
+				dueAt: new Date('2026-11-20T10:15:00.000Z'),
+				askEntryId: '019e4d24-6524-7041-9e1c-8108180cde21',
+			},
+			{
+				id: '019e4d24-6524-7041-9e1c-8108180cde12',
+				ownerId: MOCK_CLOUD_OWNER_ID,
+				issueId,
+				threadId: thread.id.value,
+				kind: StopKind.STALLED,
+				title: 'Uma tarefa parou sem dizer o que falta',
+				detail: '',
+				raisedAt: new Date('2026-11-20T11:00:00.000Z'),
+				resolution: StopResolution.AUTO_RETRY,
+				resolvedAt: new Date('2026-11-20T11:30:00.000Z'),
+			},
+		])
+
+		const question = await repo.findStop('019e4d24-6524-7041-9e1c-8108180cde11')
+		expect(question?.kind).toBe(StopKind.QUESTION_ASKED)
+		expect(question?.ask?.effects).toEqual([AskEffect.PUBLISH])
+		expect(question?.ask?.options[0]).toEqual({ id: 'yes', label: 'Sim', authorizes: [AskEffect.PUBLISH] })
+		expect(question?.ask?.addresseeId).toBe('5500000000002@s.whatsapp.net')
+		expect(question?.ask && 'onPublished' in question.ask).toBe(false)
+		expect(question?.answer).toEqual({ kind: AskAnswerKind.DEFAULT, default: { kind: AskAnswerKind.OPTION, optionId: 'yes' } })
+		expect(question?.seq).toBe(3)
+		expect(question?.dueAt?.toISOString()).toBe('2026-11-20T10:15:00.000Z')
+		expect(question?.askEntryId).toBe('019e4d24-6524-7041-9e1c-8108180cde21')
+
+		const stalled = await repo.findStop('019e4d24-6524-7041-9e1c-8108180cde12')
+		expect(stalled?.kind).toBe(StopKind.STALLED)
+		expect(stalled?.resolution).toBe(StopResolution.AUTO_RETRY)
+		expect(stalled?.ask).toBeUndefined()
+
+		// And the next ask of that issue never reuses a number 0.12 already gave.
+		expect(await repo.nextAskSeq(issueId)).toBe(4)
 	})
 })
