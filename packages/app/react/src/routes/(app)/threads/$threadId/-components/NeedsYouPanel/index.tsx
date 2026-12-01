@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
+import { useForm } from '@tanstack/react-form'
 import {
 	AnswerStopMutationRequestKindEnum,
 	AnswerStopMutationRequestKindEnum2,
@@ -131,6 +131,9 @@ function StopRow({ threadId, stop, className, ...props }: ComponentProps<'div'> 
 	)
 }
 
+/** "Outro" starts empty — the TEXT member of the SDK's answer union. */
+const OTHER_DEFAULT: AnswerStopMutationRequest = { kind: AnswerStopMutationRequestKindEnum2.TEXT, text: '' }
+
 /** The secondary action on this dark surface — the same derivation `StopRow` documents for "Negar". */
 const secondaryAction =
 	'border-background/20 bg-transparent text-background/70 hover:border-success-bright hover:bg-transparent hover:text-success-bright active:bg-transparent'
@@ -144,7 +147,6 @@ const secondaryAction =
 function AskRow({ threadId, stop, ask, className, ...props }: ComponentProps<'div'> & { threadId: string; stop: Stop; ask: Ask }) {
 	const { t, i18n } = useTranslation()
 	const queryClient = useQueryClient()
-	const [other, setOther] = useState('')
 	const answer = useAnswerStop({
 		mutation: {
 			onSuccess: () => {
@@ -166,9 +168,14 @@ function AskRow({ threadId, stop, ask, className, ...props }: ComponentProps<'di
 				t('session.ask.deadline', {
 					time: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(dueAt)),
 				})
-	// "Outro" validates against the SDK's own request schema — never a parallel rule of what a text answer is.
-	const otherAnswer = answerStopMutationRequestSchema.safeParse({ kind: AnswerStopMutationRequestKindEnum2.TEXT, text: other.trim() })
 	const send = (data: AnswerStopMutationRequest) => answer.mutate({ stopId: stop.stopId, data })
+	// "Outro" is a form over the SDK's own request schema — the TEXT member of the answer union, never a parallel
+	// rule of what a text answer is. Validated on mount too, so Send starts disabled.
+	const form = useForm({
+		defaultValues: OTHER_DEFAULT,
+		validators: { onMount: answerStopMutationRequestSchema, onChange: answerStopMutationRequestSchema },
+		onSubmit: ({ value }) => send(value),
+	})
 
 	return (
 		<div className={cn('flex flex-col gap-3 px-5 py-3', className)} {...props}>
@@ -203,22 +210,34 @@ function AskRow({ threadId, stop, ask, className, ...props }: ComponentProps<'di
 			)}
 			{note && <span className="text-xs text-background/60">{note}</span>}
 			<form
+				noValidate
 				className="flex gap-2"
 				onSubmit={event => {
 					event.preventDefault()
-					if (otherAnswer.success) send(otherAnswer.data)
+					event.stopPropagation()
+					form.handleSubmit()
 				}}
 			>
-				<Input
-					value={other}
-					onChange={event => setOther(event.target.value)}
-					placeholder={t('session.ask.otherPlaceholder')}
-					aria-label={t('session.ask.other')}
-					className="border-background/20 bg-transparent text-background placeholder:text-background/40"
-				/>
-				<Button type="submit" size="sm" variant="outline" disabled={!otherAnswer.success || answer.isPending} className={secondaryAction}>
-					{t('session.ask.send')}
-				</Button>
+				<form.Field name="text">
+					{field => (
+						<Input
+							id={`${stop.stopId}-other`}
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onChange={event => field.handleChange(event.target.value)}
+							placeholder={t('session.ask.otherPlaceholder')}
+							aria-label={t('session.ask.other')}
+							className="border-background/20 bg-transparent text-background placeholder:text-background/40"
+						/>
+					)}
+				</form.Field>
+				<form.Subscribe selector={state => state.canSubmit}>
+					{canSubmit => (
+						<Button type="submit" size="sm" variant="outline" disabled={!canSubmit || answer.isPending} className={secondaryAction}>
+							{t('session.ask.send')}
+						</Button>
+					)}
+				</form.Subscribe>
 			</form>
 		</div>
 	)

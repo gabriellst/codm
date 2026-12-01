@@ -86,8 +86,8 @@ describe('NeedsYouPanel — a task question', () => {
 		expect(buttons).toContain('A) Publicar agora ⭐')
 		expect(buttons).toContain('B) Esperar o fim do dia')
 		expect(view.textContent).toContain('segue com a ⭐')
-		expect(view.querySelector('input[aria-label="Outro"]')).not.toBeNull()
-		const send = [...view.querySelectorAll('button')].find(button => button.textContent === 'Enviar')
+		expect(view.querySelector(`input[aria-label="${i18n.t('session.ask.other')}"]`)).not.toBeNull()
+		const send = [...view.querySelectorAll('button')].find(button => button.textContent === i18n.t('session.ask.send'))
 		expect(send?.disabled).toBe(true)
 	})
 
@@ -108,14 +108,14 @@ describe('NeedsYouPanel — a task question', () => {
 		])
 
 		expect(view.textContent).not.toContain('⭐')
-		expect(view.textContent).toContain('🔒 Parada até alguém responder.')
-		expect(view.querySelector('input[aria-label="Outro"]')).not.toBeNull()
+		expect(view.textContent).toContain(i18n.t('session.ask.blocked'))
+		expect(view.querySelector(`input[aria-label="${i18n.t('session.ask.other')}"]`)).not.toBeNull()
 	})
 
 	it('a stop that asks nothing keeps its bare resolution buttons', () => {
 		const view = render([{ ...base, kind: 'SERVER_ERROR', availableResolutions: ['RETRY', 'TAKE_OVER'] }])
 
-		expect(view.querySelector('input[aria-label="Outro"]')).toBeNull()
+		expect(view.querySelector(`input[aria-label="${i18n.t('session.ask.other')}"]`)).toBeNull()
 		expect(view.querySelectorAll('button')).toHaveLength(2)
 	})
 })
