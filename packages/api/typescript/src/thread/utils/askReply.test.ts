@@ -104,5 +104,10 @@ describe('reading an answer out of a group message (0.13.6 slice A2)', () => {
 			expect(readUnquotedReply('2A', [one])).toBeUndefined()
 			expect(readUnquotedReply('1F', [one])).toBeUndefined()
 		})
+
+		it('FALSEADOR — times, decimals and ranges are conversation, not "1: texto"', () => {
+			for (const text of ['1:30 chego', '1: 30 min', '1.5 horas', '1. vou ver', '1 - depois', '2-3 dias', '1:depois'])
+				expect(readUnquotedReply(text, [one])).toBeUndefined()
+		})
 	})
 })

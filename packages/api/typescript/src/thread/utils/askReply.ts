@@ -14,8 +14,12 @@ import { ASKED_AS } from '../objects/StopAsk'
 
 /** `1A` — an ask's number and an option letter, the whole message. */
 const NUMBERED_OPTION = /^\s*(\d+)\s*([A-Fa-f])\s*$/
-/** `1: texto` (or `1. texto`, `1 - texto`) — an ask's number and free text. */
-const NUMBERED_TEXT = /^\s*(\d+)\s*[:.-]\s*(.+)$/
+/**
+ * `1: texto` — an ask's number, a colon, a SPACE and free text that does not start with a digit. Strict on
+ * purpose: without the space and the no-digit rule, ordinary messages read as answers — "1:30 chego",
+ * "1.5 horas", "2-3 dias" (the group format tells people to write `1: texto`).
+ */
+const NUMBERED_TEXT = /^\s*(\d+)\s*:\s+(?!\d)(\S.*)$/
 /** A bare option, as a quoted reply may carry it: `A`, `b`, `A)`, `A.`, `opção A`, `opcao a`. */
 const BARE_OPTION = /^(?:op[çc][ãa]o\s+)?([A-Fa-f])\s*[).]?$/iu
 /** The mentions people put in front of a reply (`@bk A`) — stripped before reading it. */
