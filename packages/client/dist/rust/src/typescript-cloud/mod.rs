@@ -59,7 +59,9 @@ pub mod types {
     ///    "ARTIFACT_NOT_PREVIEWABLE",
     ///    "ARTIFACT_NOT_SERVABLE",
     ///    "ARTIFACT_TOO_LARGE",
+    ///    "ASK_ANSWER_REQUIRED",
     ///    "ASK_DEFAULT_REQUIRED",
+    ///    "ASK_NOT_DUE",
     ///    "ASK_OPTIONS_DUPLICATED",
     ///    "ASK_OPTION_UNKNOWN",
     ///    "CANNOT_CONVERT_INPUT",
@@ -215,8 +217,12 @@ pub mod types {
         ArtifactNotServable,
         #[serde(rename = "ARTIFACT_TOO_LARGE")]
         ArtifactTooLarge,
+        #[serde(rename = "ASK_ANSWER_REQUIRED")]
+        AskAnswerRequired,
         #[serde(rename = "ASK_DEFAULT_REQUIRED")]
         AskDefaultRequired,
+        #[serde(rename = "ASK_NOT_DUE")]
+        AskNotDue,
         #[serde(rename = "ASK_OPTIONS_DUPLICATED")]
         AskOptionsDuplicated,
         #[serde(rename = "ASK_OPTION_UNKNOWN")]
@@ -469,7 +475,9 @@ pub mod types {
                 Self::ArtifactNotPreviewable => f.write_str("ARTIFACT_NOT_PREVIEWABLE"),
                 Self::ArtifactNotServable => f.write_str("ARTIFACT_NOT_SERVABLE"),
                 Self::ArtifactTooLarge => f.write_str("ARTIFACT_TOO_LARGE"),
+                Self::AskAnswerRequired => f.write_str("ASK_ANSWER_REQUIRED"),
                 Self::AskDefaultRequired => f.write_str("ASK_DEFAULT_REQUIRED"),
+                Self::AskNotDue => f.write_str("ASK_NOT_DUE"),
                 Self::AskOptionsDuplicated => f.write_str("ASK_OPTIONS_DUPLICATED"),
                 Self::AskOptionUnknown => f.write_str("ASK_OPTION_UNKNOWN"),
                 Self::CannotConvertInput => f.write_str("CANNOT_CONVERT_INPUT"),
@@ -626,7 +634,9 @@ pub mod types {
                 "ARTIFACT_NOT_PREVIEWABLE" => Ok(Self::ArtifactNotPreviewable),
                 "ARTIFACT_NOT_SERVABLE" => Ok(Self::ArtifactNotServable),
                 "ARTIFACT_TOO_LARGE" => Ok(Self::ArtifactTooLarge),
+                "ASK_ANSWER_REQUIRED" => Ok(Self::AskAnswerRequired),
                 "ASK_DEFAULT_REQUIRED" => Ok(Self::AskDefaultRequired),
+                "ASK_NOT_DUE" => Ok(Self::AskNotDue),
                 "ASK_OPTIONS_DUPLICATED" => Ok(Self::AskOptionsDuplicated),
                 "ASK_OPTION_UNKNOWN" => Ok(Self::AskOptionUnknown),
                 "CANNOT_CONVERT_INPUT" => Ok(Self::CannotConvertInput),

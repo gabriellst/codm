@@ -3905,6 +3905,156 @@
                             "items": {
                               "$ref": "#/components/schemas/StopResolution"
                             }
+                          },
+                          "ask": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "DECISION_REQUESTED"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "question": {
+                                    "type": "string"
+                                  },
+                                  "reply": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "OPTION"
+                                          },
+                                          "options": {
+                                            "minItems": 1,
+                                            "maxItems": 6,
+                                            "type": "array",
+                                            "items": {
+                                              "$ref": "#/components/schemas/AskOption"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "options"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "TEXT"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  },
+                                  "releaseRequired": {
+                                    "type": "boolean"
+                                  },
+                                  "number": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "code",
+                                  "question",
+                                  "reply",
+                                  "releaseRequired"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "QUESTION_ASKED"
+                                  },
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "question": {
+                                    "type": "string"
+                                  },
+                                  "reply": {
+                                    "oneOf": [
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "OPTION"
+                                          },
+                                          "options": {
+                                            "minItems": 1,
+                                            "maxItems": 6,
+                                            "type": "array",
+                                            "items": {
+                                              "$ref": "#/components/schemas/AskOption"
+                                            }
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "options"
+                                        ],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "kind": {
+                                            "type": "string",
+                                            "const": "TEXT"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    ]
+                                  },
+                                  "defaultLabel": {
+                                    "type": "string"
+                                  },
+                                  "dueAt": {
+                                    "type": "string"
+                                  },
+                                  "number": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "defaultOptionId": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "code",
+                                  "question",
+                                  "reply",
+                                  "defaultLabel"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -3991,6 +4141,91 @@
         "x-mcp-scope": [
           "orchestration"
         ]
+      }
+    },
+    "/stops/{stopId}/answer": {
+      "post": {
+        "tags": [
+          "thread"
+        ],
+        "description": "Answer an issue's decision or question with one of its options or free text",
+        "operationId": "AnswerStop",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "OPTION"
+                      },
+                      "optionId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "optionId"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "TEXT"
+                      },
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "text"
+                    ]
+                  }
+                ]
+              },
+              "examples": {
+                "default": {
+                  "value": {
+                    "kind": "OPTION",
+                    "optionId": "A"
+                  },
+                  "summary": "Example"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "stopId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "019e4d24-6524-7041-9e1c-8108180cddb1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Answer an issue's decision or question with one of its options or free text",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
       }
     },
     "/settings/stop-criteria": {
@@ -9809,7 +10044,9 @@
           "ARTIFACT_NOT_PREVIEWABLE",
           "ARTIFACT_NOT_SERVABLE",
           "ARTIFACT_TOO_LARGE",
+          "ASK_ANSWER_REQUIRED",
           "ASK_DEFAULT_REQUIRED",
+          "ASK_NOT_DUE",
           "ASK_OPTIONS_DUPLICATED",
           "ASK_OPTION_UNKNOWN",
           "CANNOT_CONVERT_INPUT",
@@ -10094,6 +10331,40 @@
           "DIRECT"
         ]
       },
+      "AskEffect": {
+        "type": "string",
+        "enum": [
+          "PUBLISH",
+          "IRREVERSIBLE",
+          "CLIENT_DATA"
+        ]
+      },
+      "AskOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "authorizes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AskEffect"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      },
       "StopResolution": {
         "type": "string",
         "enum": [
@@ -10359,7 +10630,9 @@
     "ARTIFACT_NOT_PREVIEWABLE",
     "ARTIFACT_NOT_SERVABLE",
     "ARTIFACT_TOO_LARGE",
+    "ASK_ANSWER_REQUIRED",
     "ASK_DEFAULT_REQUIRED",
+    "ASK_NOT_DUE",
     "ASK_OPTIONS_DUPLICATED",
     "ASK_OPTION_UNKNOWN",
     "CANNOT_CONVERT_INPUT",

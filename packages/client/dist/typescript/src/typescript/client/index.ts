@@ -1,4 +1,5 @@
 export { addWorkspace } from './addWorkspace.ts'
+export { answerStop } from './answerStop.ts'
 export { archiveIssue } from './archiveIssue.ts'
 export { askOperator } from './askOperator.ts'
 export { attachThread } from './attachThread.ts'

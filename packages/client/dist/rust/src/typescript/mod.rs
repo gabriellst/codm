@@ -196,6 +196,232 @@ pub mod types {
             value.clone()
         }
     }
+    ///`AnswerStopBody`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "oneOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "kind",
+    ///        "optionId"
+    ///      ],
+    ///      "properties": {
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "OPTION"
+    ///          ]
+    ///        },
+    ///        "optionId": {
+    ///          "type": "string",
+    ///          "maxLength": 40,
+    ///          "minLength": 1
+    ///        }
+    ///      }
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "kind",
+    ///        "text"
+    ///      ],
+    ///      "properties": {
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "TEXT"
+    ///          ]
+    ///        },
+    ///        "text": {
+    ///          "type": "string",
+    ///          "maxLength": 2000,
+    ///          "minLength": 1
+    ///        }
+    ///      }
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(tag = "kind")]
+    pub enum AnswerStopBody {
+        #[serde(rename = "OPTION")]
+        Option { #[serde(rename = "optionId")] option_id: AnswerStopBodyOptionId },
+        #[serde(rename = "TEXT")]
+        Text { text: AnswerStopBodyText },
+    }
+    impl ::std::convert::From<&Self> for AnswerStopBody {
+        fn from(value: &AnswerStopBody) -> Self {
+            value.clone()
+        }
+    }
+    ///`AnswerStopBodyOptionId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 40,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AnswerStopBodyOptionId(::std::string::String);
+    impl ::std::ops::Deref for AnswerStopBodyOptionId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AnswerStopBodyOptionId> for ::std::string::String {
+        fn from(value: AnswerStopBodyOptionId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&AnswerStopBodyOptionId> for AnswerStopBodyOptionId {
+        fn from(value: &AnswerStopBodyOptionId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for AnswerStopBodyOptionId {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 40usize {
+                return Err("longer than 40 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AnswerStopBodyOptionId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for AnswerStopBodyOptionId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AnswerStopBodyOptionId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AnswerStopBodyOptionId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`AnswerStopBodyText`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 2000,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AnswerStopBodyText(::std::string::String);
+    impl ::std::ops::Deref for AnswerStopBodyText {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AnswerStopBodyText> for ::std::string::String {
+        fn from(value: AnswerStopBodyText) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&AnswerStopBodyText> for AnswerStopBodyText {
+        fn from(value: &AnswerStopBodyText) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for AnswerStopBodyText {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 2000usize {
+                return Err("longer than 2000 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AnswerStopBodyText {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for AnswerStopBodyText {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AnswerStopBodyText {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AnswerStopBodyText {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///All possible error codes
     ///
     /// <details><summary>JSON schema</summary>
@@ -218,7 +444,9 @@ pub mod types {
     ///    "ARTIFACT_NOT_PREVIEWABLE",
     ///    "ARTIFACT_NOT_SERVABLE",
     ///    "ARTIFACT_TOO_LARGE",
+    ///    "ASK_ANSWER_REQUIRED",
     ///    "ASK_DEFAULT_REQUIRED",
+    ///    "ASK_NOT_DUE",
     ///    "ASK_OPTIONS_DUPLICATED",
     ///    "ASK_OPTION_UNKNOWN",
     ///    "CANNOT_CONVERT_INPUT",
@@ -374,8 +602,12 @@ pub mod types {
         ArtifactNotServable,
         #[serde(rename = "ARTIFACT_TOO_LARGE")]
         ArtifactTooLarge,
+        #[serde(rename = "ASK_ANSWER_REQUIRED")]
+        AskAnswerRequired,
         #[serde(rename = "ASK_DEFAULT_REQUIRED")]
         AskDefaultRequired,
+        #[serde(rename = "ASK_NOT_DUE")]
+        AskNotDue,
         #[serde(rename = "ASK_OPTIONS_DUPLICATED")]
         AskOptionsDuplicated,
         #[serde(rename = "ASK_OPTION_UNKNOWN")]
@@ -628,7 +860,9 @@ pub mod types {
                 Self::ArtifactNotPreviewable => f.write_str("ARTIFACT_NOT_PREVIEWABLE"),
                 Self::ArtifactNotServable => f.write_str("ARTIFACT_NOT_SERVABLE"),
                 Self::ArtifactTooLarge => f.write_str("ARTIFACT_TOO_LARGE"),
+                Self::AskAnswerRequired => f.write_str("ASK_ANSWER_REQUIRED"),
                 Self::AskDefaultRequired => f.write_str("ASK_DEFAULT_REQUIRED"),
+                Self::AskNotDue => f.write_str("ASK_NOT_DUE"),
                 Self::AskOptionsDuplicated => f.write_str("ASK_OPTIONS_DUPLICATED"),
                 Self::AskOptionUnknown => f.write_str("ASK_OPTION_UNKNOWN"),
                 Self::CannotConvertInput => f.write_str("CANNOT_CONVERT_INPUT"),
@@ -785,7 +1019,9 @@ pub mod types {
                 "ARTIFACT_NOT_PREVIEWABLE" => Ok(Self::ArtifactNotPreviewable),
                 "ARTIFACT_NOT_SERVABLE" => Ok(Self::ArtifactNotServable),
                 "ARTIFACT_TOO_LARGE" => Ok(Self::ArtifactTooLarge),
+                "ASK_ANSWER_REQUIRED" => Ok(Self::AskAnswerRequired),
                 "ASK_DEFAULT_REQUIRED" => Ok(Self::AskDefaultRequired),
+                "ASK_NOT_DUE" => Ok(Self::AskNotDue),
                 "ASK_OPTIONS_DUPLICATED" => Ok(Self::AskOptionsDuplicated),
                 "ASK_OPTION_UNKNOWN" => Ok(Self::AskOptionUnknown),
                 "CANNOT_CONVERT_INPUT" => Ok(Self::CannotConvertInput),
@@ -1184,6 +1420,214 @@ pub mod types {
     impl ::std::convert::From<&AskOperatorResponse> for AskOperatorResponse {
         fn from(value: &AskOperatorResponse) -> Self {
             value.clone()
+        }
+    }
+    ///`AskOption`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "id",
+    ///    "label"
+    ///  ],
+    ///  "properties": {
+    ///    "authorizes": {
+    ///      "type": "array",
+    ///      "items": {
+    ///        "$ref": "#/components/schemas/AskEffect"
+    ///      }
+    ///    },
+    ///    "id": {
+    ///      "type": "string",
+    ///      "maxLength": 40,
+    ///      "minLength": 1
+    ///    },
+    ///    "label": {
+    ///      "type": "string",
+    ///      "maxLength": 200,
+    ///      "minLength": 1
+    ///    }
+    ///  },
+    ///  "additionalProperties": false
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct AskOption {
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub authorizes: ::std::vec::Vec<::codm_contracts_rust::wire::enums::AskEffect>,
+        pub id: AskOptionId,
+        pub label: AskOptionLabel,
+    }
+    impl ::std::convert::From<&AskOption> for AskOption {
+        fn from(value: &AskOption) -> Self {
+            value.clone()
+        }
+    }
+    ///`AskOptionId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 40,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AskOptionId(::std::string::String);
+    impl ::std::ops::Deref for AskOptionId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AskOptionId> for ::std::string::String {
+        fn from(value: AskOptionId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&AskOptionId> for AskOptionId {
+        fn from(value: &AskOptionId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for AskOptionId {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 40usize {
+                return Err("longer than 40 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AskOptionId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for AskOptionId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AskOptionId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AskOptionId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`AskOptionLabel`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 200,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AskOptionLabel(::std::string::String);
+    impl ::std::ops::Deref for AskOptionLabel {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AskOptionLabel> for ::std::string::String {
+        fn from(value: AskOptionLabel) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&AskOptionLabel> for AskOptionLabel {
+        fn from(value: &AskOptionLabel) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for AskOptionLabel {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 200usize {
+                return Err("longer than 200 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AskOptionLabel {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for AskOptionLabel {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AskOptionLabel {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AskOptionLabel {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`AttachThreadBody`
@@ -6531,6 +6975,168 @@ pub mod types {
     ///          "title"
     ///        ],
     ///        "properties": {
+    ///          "ask": {
+    ///            "oneOf": [
+    ///              {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "code",
+    ///                  "kind",
+    ///                  "question",
+    ///                  "releaseRequired",
+    ///                  "reply"
+    ///                ],
+    ///                "properties": {
+    ///                  "code": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "kind": {
+    ///                    "type": "string",
+    ///                    "enum": [
+    ///                      "DECISION_REQUESTED"
+    ///                    ]
+    ///                  },
+    ///                  "number": {
+    ///                    "type": "integer",
+    ///                    "maximum": 9007199254740991.0,
+    ///                    "minimum": 1.0
+    ///                  },
+    ///                  "question": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "releaseRequired": {
+    ///                    "type": "boolean"
+    ///                  },
+    ///                  "reply": {
+    ///                    "oneOf": [
+    ///                      {
+    ///                        "type": "object",
+    ///                        "required": [
+    ///                          "kind",
+    ///                          "options"
+    ///                        ],
+    ///                        "properties": {
+    ///                          "kind": {
+    ///                            "type": "string",
+    ///                            "enum": [
+    ///                              "OPTION"
+    ///                            ]
+    ///                          },
+    ///                          "options": {
+    ///                            "type": "array",
+    ///                            "items": {
+    ///                              "$ref": "#/components/schemas/AskOption"
+    ///                            },
+    ///                            "maxItems": 6,
+    ///                            "minItems": 1
+    ///                          }
+    ///                        },
+    ///                        "additionalProperties": false
+    ///                      },
+    ///                      {
+    ///                        "type": "object",
+    ///                        "required": [
+    ///                          "kind"
+    ///                        ],
+    ///                        "properties": {
+    ///                          "kind": {
+    ///                            "type": "string",
+    ///                            "enum": [
+    ///                              "TEXT"
+    ///                            ]
+    ///                          }
+    ///                        },
+    ///                        "additionalProperties": false
+    ///                      }
+    ///                    ]
+    ///                  }
+    ///                },
+    ///                "additionalProperties": false
+    ///              },
+    ///              {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "code",
+    ///                  "defaultLabel",
+    ///                  "kind",
+    ///                  "question",
+    ///                  "reply"
+    ///                ],
+    ///                "properties": {
+    ///                  "code": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "defaultLabel": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "defaultOptionId": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "dueAt": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "kind": {
+    ///                    "type": "string",
+    ///                    "enum": [
+    ///                      "QUESTION_ASKED"
+    ///                    ]
+    ///                  },
+    ///                  "number": {
+    ///                    "type": "integer",
+    ///                    "maximum": 9007199254740991.0,
+    ///                    "minimum": 1.0
+    ///                  },
+    ///                  "question": {
+    ///                    "type": "string"
+    ///                  },
+    ///                  "reply": {
+    ///                    "oneOf": [
+    ///                      {
+    ///                        "type": "object",
+    ///                        "required": [
+    ///                          "kind",
+    ///                          "options"
+    ///                        ],
+    ///                        "properties": {
+    ///                          "kind": {
+    ///                            "type": "string",
+    ///                            "enum": [
+    ///                              "OPTION"
+    ///                            ]
+    ///                          },
+    ///                          "options": {
+    ///                            "type": "array",
+    ///                            "items": {
+    ///                              "$ref": "#/components/schemas/AskOption"
+    ///                            },
+    ///                            "maxItems": 6,
+    ///                            "minItems": 1
+    ///                          }
+    ///                        },
+    ///                        "additionalProperties": false
+    ///                      },
+    ///                      {
+    ///                        "type": "object",
+    ///                        "required": [
+    ///                          "kind"
+    ///                        ],
+    ///                        "properties": {
+    ///                          "kind": {
+    ///                            "type": "string",
+    ///                            "enum": [
+    ///                              "TEXT"
+    ///                            ]
+    ///                          }
+    ///                        },
+    ///                        "additionalProperties": false
+    ///                      }
+    ///                    ]
+    ///                  }
+    ///                },
+    ///                "additionalProperties": false
+    ///              }
+    ///            ]
+    ///          },
     ///          "availableResolutions": {
     ///            "type": "array",
     ///            "items": {
@@ -6597,6 +7203,168 @@ pub mod types {
     ///    "title"
     ///  ],
     ///  "properties": {
+    ///    "ask": {
+    ///      "oneOf": [
+    ///        {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "code",
+    ///            "kind",
+    ///            "question",
+    ///            "releaseRequired",
+    ///            "reply"
+    ///          ],
+    ///          "properties": {
+    ///            "code": {
+    ///              "type": "string"
+    ///            },
+    ///            "kind": {
+    ///              "type": "string",
+    ///              "enum": [
+    ///                "DECISION_REQUESTED"
+    ///              ]
+    ///            },
+    ///            "number": {
+    ///              "type": "integer",
+    ///              "maximum": 9007199254740991.0,
+    ///              "minimum": 1.0
+    ///            },
+    ///            "question": {
+    ///              "type": "string"
+    ///            },
+    ///            "releaseRequired": {
+    ///              "type": "boolean"
+    ///            },
+    ///            "reply": {
+    ///              "oneOf": [
+    ///                {
+    ///                  "type": "object",
+    ///                  "required": [
+    ///                    "kind",
+    ///                    "options"
+    ///                  ],
+    ///                  "properties": {
+    ///                    "kind": {
+    ///                      "type": "string",
+    ///                      "enum": [
+    ///                        "OPTION"
+    ///                      ]
+    ///                    },
+    ///                    "options": {
+    ///                      "type": "array",
+    ///                      "items": {
+    ///                        "$ref": "#/components/schemas/AskOption"
+    ///                      },
+    ///                      "maxItems": 6,
+    ///                      "minItems": 1
+    ///                    }
+    ///                  },
+    ///                  "additionalProperties": false
+    ///                },
+    ///                {
+    ///                  "type": "object",
+    ///                  "required": [
+    ///                    "kind"
+    ///                  ],
+    ///                  "properties": {
+    ///                    "kind": {
+    ///                      "type": "string",
+    ///                      "enum": [
+    ///                        "TEXT"
+    ///                      ]
+    ///                    }
+    ///                  },
+    ///                  "additionalProperties": false
+    ///                }
+    ///              ]
+    ///            }
+    ///          },
+    ///          "additionalProperties": false
+    ///        },
+    ///        {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "code",
+    ///            "defaultLabel",
+    ///            "kind",
+    ///            "question",
+    ///            "reply"
+    ///          ],
+    ///          "properties": {
+    ///            "code": {
+    ///              "type": "string"
+    ///            },
+    ///            "defaultLabel": {
+    ///              "type": "string"
+    ///            },
+    ///            "defaultOptionId": {
+    ///              "type": "string"
+    ///            },
+    ///            "dueAt": {
+    ///              "type": "string"
+    ///            },
+    ///            "kind": {
+    ///              "type": "string",
+    ///              "enum": [
+    ///                "QUESTION_ASKED"
+    ///              ]
+    ///            },
+    ///            "number": {
+    ///              "type": "integer",
+    ///              "maximum": 9007199254740991.0,
+    ///              "minimum": 1.0
+    ///            },
+    ///            "question": {
+    ///              "type": "string"
+    ///            },
+    ///            "reply": {
+    ///              "oneOf": [
+    ///                {
+    ///                  "type": "object",
+    ///                  "required": [
+    ///                    "kind",
+    ///                    "options"
+    ///                  ],
+    ///                  "properties": {
+    ///                    "kind": {
+    ///                      "type": "string",
+    ///                      "enum": [
+    ///                        "OPTION"
+    ///                      ]
+    ///                    },
+    ///                    "options": {
+    ///                      "type": "array",
+    ///                      "items": {
+    ///                        "$ref": "#/components/schemas/AskOption"
+    ///                      },
+    ///                      "maxItems": 6,
+    ///                      "minItems": 1
+    ///                    }
+    ///                  },
+    ///                  "additionalProperties": false
+    ///                },
+    ///                {
+    ///                  "type": "object",
+    ///                  "required": [
+    ///                    "kind"
+    ///                  ],
+    ///                  "properties": {
+    ///                    "kind": {
+    ///                      "type": "string",
+    ///                      "enum": [
+    ///                        "TEXT"
+    ///                      ]
+    ///                    }
+    ///                  },
+    ///                  "additionalProperties": false
+    ///                }
+    ///              ]
+    ///            }
+    ///          },
+    ///          "additionalProperties": false
+    ///        }
+    ///      ]
+    ///    },
     ///    "availableResolutions": {
     ///      "type": "array",
     ///      "items": {
@@ -6636,6 +7404,8 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     #[serde(deny_unknown_fields)]
     pub struct GetNeedsYouPanelResponseStopsItem {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub ask: ::std::option::Option<GetNeedsYouPanelResponseStopsItemAsk>,
         #[serde(rename = "availableResolutions")]
         pub available_resolutions: ::std::vec::Vec<
             ::codm_contracts_rust::wire::enums::StopResolution,
@@ -6664,6 +7434,285 @@ pub mod types {
     for GetNeedsYouPanelResponseStopsItem {
         fn from(value: &GetNeedsYouPanelResponseStopsItem) -> Self {
             value.clone()
+        }
+    }
+    ///`GetNeedsYouPanelResponseStopsItemAsk`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "oneOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "code",
+    ///        "kind",
+    ///        "question",
+    ///        "releaseRequired",
+    ///        "reply"
+    ///      ],
+    ///      "properties": {
+    ///        "code": {
+    ///          "type": "string"
+    ///        },
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "DECISION_REQUESTED"
+    ///          ]
+    ///        },
+    ///        "number": {
+    ///          "type": "integer",
+    ///          "maximum": 9007199254740991.0,
+    ///          "minimum": 1.0
+    ///        },
+    ///        "question": {
+    ///          "type": "string"
+    ///        },
+    ///        "releaseRequired": {
+    ///          "type": "boolean"
+    ///        },
+    ///        "reply": {
+    ///          "oneOf": [
+    ///            {
+    ///              "type": "object",
+    ///              "required": [
+    ///                "kind",
+    ///                "options"
+    ///              ],
+    ///              "properties": {
+    ///                "kind": {
+    ///                  "type": "string",
+    ///                  "enum": [
+    ///                    "OPTION"
+    ///                  ]
+    ///                },
+    ///                "options": {
+    ///                  "type": "array",
+    ///                  "items": {
+    ///                    "$ref": "#/components/schemas/AskOption"
+    ///                  },
+    ///                  "maxItems": 6,
+    ///                  "minItems": 1
+    ///                }
+    ///              },
+    ///              "additionalProperties": false
+    ///            },
+    ///            {
+    ///              "type": "object",
+    ///              "required": [
+    ///                "kind"
+    ///              ],
+    ///              "properties": {
+    ///                "kind": {
+    ///                  "type": "string",
+    ///                  "enum": [
+    ///                    "TEXT"
+    ///                  ]
+    ///                }
+    ///              },
+    ///              "additionalProperties": false
+    ///            }
+    ///          ]
+    ///        }
+    ///      },
+    ///      "additionalProperties": false
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "code",
+    ///        "defaultLabel",
+    ///        "kind",
+    ///        "question",
+    ///        "reply"
+    ///      ],
+    ///      "properties": {
+    ///        "code": {
+    ///          "type": "string"
+    ///        },
+    ///        "defaultLabel": {
+    ///          "type": "string"
+    ///        },
+    ///        "defaultOptionId": {
+    ///          "type": "string"
+    ///        },
+    ///        "dueAt": {
+    ///          "type": "string"
+    ///        },
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "QUESTION_ASKED"
+    ///          ]
+    ///        },
+    ///        "number": {
+    ///          "type": "integer",
+    ///          "maximum": 9007199254740991.0,
+    ///          "minimum": 1.0
+    ///        },
+    ///        "question": {
+    ///          "type": "string"
+    ///        },
+    ///        "reply": {
+    ///          "oneOf": [
+    ///            {
+    ///              "type": "object",
+    ///              "required": [
+    ///                "kind",
+    ///                "options"
+    ///              ],
+    ///              "properties": {
+    ///                "kind": {
+    ///                  "type": "string",
+    ///                  "enum": [
+    ///                    "OPTION"
+    ///                  ]
+    ///                },
+    ///                "options": {
+    ///                  "type": "array",
+    ///                  "items": {
+    ///                    "$ref": "#/components/schemas/AskOption"
+    ///                  },
+    ///                  "maxItems": 6,
+    ///                  "minItems": 1
+    ///                }
+    ///              },
+    ///              "additionalProperties": false
+    ///            },
+    ///            {
+    ///              "type": "object",
+    ///              "required": [
+    ///                "kind"
+    ///              ],
+    ///              "properties": {
+    ///                "kind": {
+    ///                  "type": "string",
+    ///                  "enum": [
+    ///                    "TEXT"
+    ///                  ]
+    ///                }
+    ///              },
+    ///              "additionalProperties": false
+    ///            }
+    ///          ]
+    ///        }
+    ///      },
+    ///      "additionalProperties": false
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(tag = "kind", deny_unknown_fields)]
+    pub enum GetNeedsYouPanelResponseStopsItemAsk {
+        #[serde(rename = "DECISION_REQUESTED")]
+        DecisionRequested {
+            code: ::std::string::String,
+            #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+            number: ::std::option::Option<::std::num::NonZeroU64>,
+            question: ::std::string::String,
+            #[serde(rename = "releaseRequired")]
+            release_required: bool,
+            reply: GetNeedsYouPanelResponseStopsItemAskReply,
+        },
+        #[serde(rename = "QUESTION_ASKED")]
+        QuestionAsked {
+            code: ::std::string::String,
+            #[serde(rename = "defaultLabel")]
+            default_label: ::std::string::String,
+            #[serde(
+                rename = "defaultOptionId",
+                default,
+                skip_serializing_if = "::std::option::Option::is_none"
+            )]
+            default_option_id: ::std::option::Option<::std::string::String>,
+            #[serde(
+                rename = "dueAt",
+                default,
+                skip_serializing_if = "::std::option::Option::is_none"
+            )]
+            due_at: ::std::option::Option<::std::string::String>,
+            #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+            number: ::std::option::Option<::std::num::NonZeroU64>,
+            question: ::std::string::String,
+            reply: GetNeedsYouPanelResponseStopsItemAskReply,
+        },
+    }
+    impl ::std::convert::From<&Self> for GetNeedsYouPanelResponseStopsItemAsk {
+        fn from(value: &GetNeedsYouPanelResponseStopsItemAsk) -> Self {
+            value.clone()
+        }
+    }
+    ///`GetNeedsYouPanelResponseStopsItemAskReply`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "oneOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "kind",
+    ///        "options"
+    ///      ],
+    ///      "properties": {
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "OPTION"
+    ///          ]
+    ///        },
+    ///        "options": {
+    ///          "type": "array",
+    ///          "items": {
+    ///            "$ref": "#/components/schemas/AskOption"
+    ///          },
+    ///          "maxItems": 6,
+    ///          "minItems": 1
+    ///        }
+    ///      },
+    ///      "additionalProperties": false
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "kind"
+    ///      ],
+    ///      "properties": {
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "TEXT"
+    ///          ]
+    ///        }
+    ///      },
+    ///      "additionalProperties": false
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(tag = "kind", content = "options")]
+    pub enum GetNeedsYouPanelResponseStopsItemAskReply {
+        #[serde(rename = "OPTION")]
+        Option(::std::vec::Vec<AskOption>),
+        #[serde(rename = "TEXT")]
+        Text,
+    }
+    impl ::std::convert::From<&Self> for GetNeedsYouPanelResponseStopsItemAskReply {
+        fn from(value: &GetNeedsYouPanelResponseStopsItemAskReply) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::convert::From<::std::vec::Vec<AskOption>>
+    for GetNeedsYouPanelResponseStopsItemAskReply {
+        fn from(value: ::std::vec::Vec<AskOption>) -> Self {
+            Self::Option(value)
         }
     }
     ///`GetOnboardingResponse`
@@ -13787,6 +14836,43 @@ Sends a `GET` request to `/sign-in/loopback/claim`
                 ::reqwest::header::ACCEPT,
                 ::reqwest::header::HeaderValue::from_static("application/json"),
             )
+            .headers(header_map)
+            .build()?;
+        let result = self.client.execute(request).await;
+        let response = result?;
+        match response.status().as_u16() {
+            200u16 => ResponseValue::from_response(response).await,
+            _ => Err(Error::UnexpectedResponse(response)),
+        }
+    }
+    /**Answer an issue's decision or question with one of its options or free text
+
+Sends a `POST` request to `/stops/{stopId}/answer`
+
+*/
+    pub async fn answer_stop<'a>(
+        &'a self,
+        stop_id: &'a str,
+        body: &'a types::AnswerStopBody,
+    ) -> Result<ResponseValue<::serde_json::Value>, Error<()>> {
+        let url = format!(
+            "{}/stops/{}/answer", self.baseurl, encode_path(& stop_id.to_string()),
+        );
+        let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+        header_map
+            .append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(self.api_version()),
+            );
+        #[allow(unused_mut)]
+        let mut request = self
+            .client
+            .post(url)
+            .header(
+                ::reqwest::header::ACCEPT,
+                ::reqwest::header::HeaderValue::from_static("application/json"),
+            )
+            .json(&body)
             .headers(header_map)
             .build()?;
         let result = self.client.execute(request).await;

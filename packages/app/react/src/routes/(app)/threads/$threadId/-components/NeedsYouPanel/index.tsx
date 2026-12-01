@@ -1,22 +1,30 @@
+import { useState } from 'react'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+	AnswerStopMutationRequestKindEnum,
+	AnswerStopMutationRequestKindEnum2,
+	AskKindEnum,
+	answerStopMutationRequestSchema,
 	getHomeDashboardQueryKey,
 	getNeedsYouPanelQueryKey,
 	getSessionChatQueryKey,
+	useAnswerStop,
 	useGetNeedsYouPanel,
 	useResolveStop,
 } from '@codm/client-typescript/typescript'
-import type { GetNeedsYouPanelQueryResponse } from '@codm/client-typescript/typescript'
+import type { AnswerStopMutationRequest, GetNeedsYouPanelQueryResponse } from '@codm/client-typescript/typescript'
 import { Button } from '@codm/app-ui/button'
 import { Badge } from '@codm/app-ui/badge'
+import { Input } from '@codm/app-ui/input'
 import { alertActionButton, alertSurface } from '@codm/app-ui/surfaces'
 import { enumLabel } from '@/lib'
 import { cn } from '@/lib/utils'
 import { resolutionIsPrimary } from '@/components/console/glyphs'
 
 type Stop = GetNeedsYouPanelQueryResponse['stops'][number]
+type Ask = NonNullable<Stop['ask']>
 
 /**
  * Active stops on a thread with per-kind resolution actions (T14). Renders nothing when clear.
@@ -49,9 +57,15 @@ export function NeedsYouPanel({ threadId, className }: { threadId: string } & Pi
 				<span className="text-sm text-background/60">{t('session.agentStopped')}</span>
 			</div>
 			<div className="flex flex-col divide-y divide-background/10">
-				{stops.map(stop => (
-					<StopRow key={stop.stopId} threadId={threadId} stop={stop} />
-				))}
+				{/* A task's QUESTION (0.13.6) is answered with its options or "Outro"; every other stop keeps its bare
+				    resolution buttons. */}
+				{stops.map(stop =>
+					stop.ask ? (
+						<AskRow key={stop.stopId} threadId={threadId} stop={stop} ask={stop.ask} />
+					) : (
+						<StopRow key={stop.stopId} threadId={threadId} stop={stop} />
+					),
+				)}
 			</div>
 		</div>
 	)
@@ -113,6 +127,99 @@ function StopRow({ threadId, stop, className, ...props }: ComponentProps<'div'> 
 					</Button>
 				))}
 			</div>
+		</div>
+	)
+}
+
+/** The secondary action on this dark surface — the same derivation `StopRow` documents for "Negar". */
+const secondaryAction =
+	'border-background/20 bg-transparent text-background/70 hover:border-success-bright hover:bg-transparent hover:text-success-bright active:bg-transparent'
+
+/**
+ * A task's QUESTION (0.13.6, "perguntas com recomendada e Outro") — the question, one button per option (⭐ on
+ * the recommended one) and the "Outro" box, which is always there. Every answer goes through
+ * `POST /stops/:stopId/answer` (`useAnswerStop`), the same door the group and the cloud panel answer through:
+ * the first answer wins, and the task resumes with it.
+ */
+function AskRow({ threadId, stop, ask, className, ...props }: ComponentProps<'div'> & { threadId: string; stop: Stop; ask: Ask }) {
+	const { t, i18n } = useTranslation()
+	const queryClient = useQueryClient()
+	const [other, setOther] = useState('')
+	const answer = useAnswerStop({
+		mutation: {
+			onSuccess: () => {
+				queryClient.invalidateQueries({ queryKey: getNeedsYouPanelQueryKey(threadId) })
+				queryClient.invalidateQueries({ queryKey: getSessionChatQueryKey(threadId) })
+				queryClient.invalidateQueries({ queryKey: getHomeDashboardQueryKey() })
+			},
+		},
+	})
+
+	const options = 'options' in ask.reply ? ask.reply.options : []
+	const recommended = 'defaultOptionId' in ask ? ask.defaultOptionId : undefined
+	const dueAt = 'dueAt' in ask ? ask.dueAt : undefined
+	// 🔒 without a recommendation; with one, the deadline — once the group has the question (its clock starts there).
+	const note =
+		ask.kind === AskKindEnum.DECISION_REQUESTED
+			? t('session.ask.blocked')
+			: dueAt &&
+				t('session.ask.deadline', {
+					time: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' }).format(new Date(dueAt)),
+				})
+	// "Outro" validates against the SDK's own request schema — never a parallel rule of what a text answer is.
+	const otherAnswer = answerStopMutationRequestSchema.safeParse({ kind: AnswerStopMutationRequestKindEnum2.TEXT, text: other.trim() })
+	const send = (data: AnswerStopMutationRequest) => answer.mutate({ stopId: stop.stopId, data })
+
+	return (
+		<div className={cn('flex flex-col gap-3 px-5 py-3', className)} {...props}>
+			<div className="flex flex-wrap items-center gap-3">
+				<Badge variant="outline" className="shrink-0 border-success-bright bg-transparent text-success-bright">
+					{enumLabel('StopKind', stop.kind)}
+				</Badge>
+				{stop.issueKey && (
+					<span className="text-sm text-background/60">
+						{stop.issueKey}
+						{ask.number !== undefined && ` · ${ask.number}`}
+					</span>
+				)}
+			</div>
+			<span className="font-medium whitespace-pre-line">{ask.question}</span>
+			{options.length > 0 && (
+				<div className="flex flex-wrap gap-2">
+					{options.map(option => (
+						<Button
+							key={option.id}
+							size="sm"
+							variant={option.id === recommended ? 'default' : 'outline'}
+							disabled={answer.isPending}
+							onClick={() => send({ kind: AnswerStopMutationRequestKindEnum.OPTION, optionId: option.id })}
+							className={option.id === recommended ? alertActionButton : secondaryAction}
+						>
+							{option.id}) {option.label}
+							{option.id === recommended && <span title={t('session.ask.recommended')}> ⭐</span>}
+						</Button>
+					))}
+				</div>
+			)}
+			{note && <span className="text-xs text-background/60">{note}</span>}
+			<form
+				className="flex gap-2"
+				onSubmit={event => {
+					event.preventDefault()
+					if (otherAnswer.success) send(otherAnswer.data)
+				}}
+			>
+				<Input
+					value={other}
+					onChange={event => setOther(event.target.value)}
+					placeholder={t('session.ask.otherPlaceholder')}
+					aria-label={t('session.ask.other')}
+					className="border-background/20 bg-transparent text-background placeholder:text-background/40"
+				/>
+				<Button type="submit" size="sm" variant="outline" disabled={!otherAnswer.success || answer.isPending} className={secondaryAction}>
+					{t('session.ask.send')}
+				</Button>
+			</form>
 		</div>
 	)
 }

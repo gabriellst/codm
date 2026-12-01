@@ -1,6 +1,7 @@
 // AUTO-GENERATED — do not edit.
 import {
 	addWorkspace,
+	answerStop,
 	archiveIssue,
 	askOperator,
 	attachThread,
@@ -84,6 +85,10 @@ export class TypescriptClient {
 
 	addWorkspace(...args: Parameters<typeof addWorkspace>): ReturnType<typeof addWorkspace> {
 		return (addWorkspace as (...a: any[]) => ReturnType<typeof addWorkspace>)(...args.slice(0, -1), { baseURL: this.config.baseUrl, client: this.config.fetch, ...(args.at(-1) as object | undefined) })
+	}
+
+	answerStop(...args: Parameters<typeof answerStop>): ReturnType<typeof answerStop> {
+		return (answerStop as (...a: any[]) => ReturnType<typeof answerStop>)(...args.slice(0, -1), { baseURL: this.config.baseUrl, client: this.config.fetch, ...(args.at(-1) as object | undefined) })
 	}
 
 	archiveIssue(...args: Parameters<typeof archiveIssue>): ReturnType<typeof archiveIssue> {

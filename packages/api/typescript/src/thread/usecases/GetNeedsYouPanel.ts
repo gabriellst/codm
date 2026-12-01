@@ -3,7 +3,10 @@ import { and, eq, isNull } from 'drizzle-orm'
 import { LibSqlDatabaseDriver, Handler, z } from '@codm/core-typescript'
 import { stops, issues, threads } from '@codm/contracts/db'
 import { StopKind, StopResolution } from '@codm/contracts-typescript/wire/enums'
+import { AskViewSchema } from '@shared/schemas'
+import { StopAskSchema } from '@shared/objects'
 import { bareResolutionsForKind } from '../utils/StopResolutions'
+import { askViewOf } from '../utils/askView'
 
 export const GetNeedsYouPanelInputSchema = z.object({ ownerId: z.uuid(), threadId: z.uuid() })
 export const GetNeedsYouPanelOutputSchema = z.object({
@@ -21,6 +24,12 @@ export const GetNeedsYouPanelOutputSchema = z.object({
 			detail: z.string(),
 			raisedAt: z.string(),
 			availableResolutions: z.array(z.enum(StopResolution)),
+			/**
+			 * The task's QUESTION (0.13.6 slice A2) — its options (⭐ on the recommended one), its number and deadline:
+			 * the same view the cloud panel shows. Present ⟺ the stop asks something; the card then answers it through
+			 * `POST /stops/:stopId/answer` (an option, or "Outro" — free text) instead of a bare resolution.
+			 */
+			ask: AskViewSchema.optional(),
 		}),
 	),
 })
@@ -57,6 +66,9 @@ export class GetNeedsYouPanel extends Handler<typeof GetNeedsYouPanelInputSchema
 				title: stops.title,
 				detail: stops.detail,
 				raisedAt: stops.raisedAt,
+				ask: stops.ask,
+				seq: stops.seq,
+				dueAt: stops.dueAt,
 			})
 			.from(stops)
 			.leftJoin(issues, eq(stops.issueId, issues.id))
@@ -85,6 +97,13 @@ export class GetNeedsYouPanel extends Handler<typeof GetNeedsYouPanelInputSchema
 				raisedAt: r.raisedAt.toISOString(),
 				// Only what a bare button can give (fase 3): an ask's ANSWER carries the answer and goes through its own door.
 				availableResolutions: bareResolutionsForKind(r.kind),
+				ask:
+					r.ask == null
+						? undefined
+						: askViewOf(
+								{ kind: r.kind, ask: StopAskSchema.parse(r.ask), seq: r.seq ?? undefined, dueAt: r.dueAt ?? undefined },
+								r.issueKey ?? '',
+							),
 			})),
 		}
 	}

@@ -64,7 +64,9 @@ const (
 	ARTIFACTNOTPREVIEWABLE          ApiErrors = "ARTIFACT_NOT_PREVIEWABLE"
 	ARTIFACTNOTSERVABLE             ApiErrors = "ARTIFACT_NOT_SERVABLE"
 	ARTIFACTTOOLARGE                ApiErrors = "ARTIFACT_TOO_LARGE"
+	ASKANSWERREQUIRED               ApiErrors = "ASK_ANSWER_REQUIRED"
 	ASKDEFAULTREQUIRED              ApiErrors = "ASK_DEFAULT_REQUIRED"
+	ASKNOTDUE                       ApiErrors = "ASK_NOT_DUE"
 	ASKOPTIONSDUPLICATED            ApiErrors = "ASK_OPTIONS_DUPLICATED"
 	ASKOPTIONUNKNOWN                ApiErrors = "ASK_OPTION_UNKNOWN"
 	CANNOTCONVERTINPUT              ApiErrors = "CANNOT_CONVERT_INPUT"
@@ -208,7 +210,11 @@ func (e ApiErrors) Valid() bool {
 		return true
 	case ARTIFACTTOOLARGE:
 		return true
+	case ASKANSWERREQUIRED:
+		return true
 	case ASKDEFAULTREQUIRED:
+		return true
+	case ASKNOTDUE:
 		return true
 	case ASKOPTIONSDUPLICATED:
 		return true
@@ -460,6 +466,27 @@ func (e ArtifactKind) Valid() bool {
 	case ArtifactKindLINK:
 		return true
 	case ArtifactKindVIDEO:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AskEffect.
+const (
+	CLIENTDATA   AskEffect = "CLIENT_DATA"
+	IRREVERSIBLE AskEffect = "IRREVERSIBLE"
+	PUBLISH      AskEffect = "PUBLISH"
+)
+
+// Valid indicates whether the value is a known member of the AskEffect enum.
+func (e AskEffect) Valid() bool {
+	switch e {
+	case CLIENTDATA:
+		return true
+	case IRREVERSIBLE:
+		return true
+	case PUBLISH:
 		return true
 	default:
 		return false
@@ -1540,6 +1567,16 @@ type ApiErrors string
 // ArtifactKind defines model for ArtifactKind.
 type ArtifactKind string
 
+// AskEffect defines model for AskEffect.
+type AskEffect string
+
+// AskOption defines model for AskOption.
+type AskOption struct {
+	Authorizes *[]AskEffect `json:"authorizes,omitempty"`
+	Id         string       `json:"id"`
+	Label      string       `json:"label"`
+}
+
 // BufferSize defines model for BufferSize.
 type BufferSize string
 
@@ -1791,6 +1828,23 @@ type SignInLoopbackParams struct {
 	Code string `form:"code" json:"code"`
 }
 
+// AnswerStopJSONBody defines parameters for AnswerStop.
+type AnswerStopJSONBody struct {
+	union json.RawMessage
+}
+
+// AnswerStopJSONBody0 defines parameters for AnswerStop.
+type AnswerStopJSONBody0 struct {
+	Kind     string `json:"kind"`
+	OptionId string `json:"optionId"`
+}
+
+// AnswerStopJSONBody1 defines parameters for AnswerStop.
+type AnswerStopJSONBody1 struct {
+	Kind string `json:"kind"`
+	Text string `json:"text"`
+}
+
 // ResolveStopJSONBody defines parameters for ResolveStop.
 type ResolveStopJSONBody struct {
 	Resolution StopResolution `json:"resolution"`
@@ -1998,6 +2052,65 @@ type ConfigureModelJSONBody struct {
 	Provider ProviderKind `json:"provider"`
 }
 
+// GetNeedsYouPanel200JSONResponseBodyStopsAsk0 defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBodyStopsAsk0 struct {
+	Code            string                                                `json:"code"`
+	Kind            string                                                `json:"kind"`
+	Number          *int                                                  `json:"number,omitempty"`
+	Question        string                                                `json:"question"`
+	ReleaseRequired bool                                                  `json:"releaseRequired"`
+	Reply           GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply `json:"reply"`
+}
+
+// GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0 defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0 struct {
+	Kind    string      `json:"kind"`
+	Options []AskOption `json:"options"`
+}
+
+// GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1 defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1 struct {
+	Kind string `json:"kind"`
+}
+
+// GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply struct {
+	union json.RawMessage
+}
+
+// GetNeedsYouPanel200JSONResponseBodyStopsAsk1 defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBodyStopsAsk1 struct {
+	Code            string                                                `json:"code"`
+	DefaultLabel    string                                                `json:"defaultLabel"`
+	DefaultOptionId *string                                               `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                               `json:"dueAt,omitempty"`
+	Kind            string                                                `json:"kind"`
+	Number          *int                                                  `json:"number,omitempty"`
+	Question        string                                                `json:"question"`
+	Reply           GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply `json:"reply"`
+}
+
+// GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0 defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0 struct {
+	Kind    string      `json:"kind"`
+	Options []AskOption `json:"options"`
+}
+
+// GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1 defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1 struct {
+	Kind string `json:"kind"`
+}
+
+// GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply struct {
+	union json.RawMessage
+}
+
+// GetNeedsYouPanel200JSONResponseBody_Stops_Ask defines parameters for GetNeedsYouPanel.
+type GetNeedsYouPanel200JSONResponseBody_Stops_Ask struct {
+	union json.RawMessage
+}
+
 // SetParticipantInvocationJSONBody defines parameters for SetParticipantInvocation.
 type SetParticipantInvocationJSONBody struct {
 	CanInvoke bool `json:"canInvoke"`
@@ -2086,6 +2199,9 @@ type SetCloudTokenJSONRequestBody SetCloudTokenJSONBody
 
 // UpdateStopCriteriaJSONRequestBody defines body for UpdateStopCriteria for application/json ContentType.
 type UpdateStopCriteriaJSONRequestBody UpdateStopCriteriaJSONBody
+
+// AnswerStopJSONRequestBody defines body for AnswerStop for application/json ContentType.
+type AnswerStopJSONRequestBody AnswerStopJSONBody
 
 // ResolveStopJSONRequestBody defines body for ResolveStop for application/json ContentType.
 type ResolveStopJSONRequestBody ResolveStopJSONBody
@@ -2490,6 +2606,68 @@ func (t *GetIssueTimeline200JSONResponseBody_Items_Item) UnmarshalJSON(b []byte)
 	return err
 }
 
+// AsAnswerStopJSONBody0 returns the union data inside the AnswerStopJSONBody as a AnswerStopJSONBody0
+func (t AnswerStopJSONBody) AsAnswerStopJSONBody0() (AnswerStopJSONBody0, error) {
+	var body AnswerStopJSONBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAnswerStopJSONBody0 overwrites any union data inside the AnswerStopJSONBody as the provided AnswerStopJSONBody0
+func (t *AnswerStopJSONBody) FromAnswerStopJSONBody0(v AnswerStopJSONBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAnswerStopJSONBody0 performs a merge with any union data inside the AnswerStopJSONBody, using the provided AnswerStopJSONBody0
+func (t *AnswerStopJSONBody) MergeAnswerStopJSONBody0(v AnswerStopJSONBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAnswerStopJSONBody1 returns the union data inside the AnswerStopJSONBody as a AnswerStopJSONBody1
+func (t AnswerStopJSONBody) AsAnswerStopJSONBody1() (AnswerStopJSONBody1, error) {
+	var body AnswerStopJSONBody1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAnswerStopJSONBody1 overwrites any union data inside the AnswerStopJSONBody as the provided AnswerStopJSONBody1
+func (t *AnswerStopJSONBody) FromAnswerStopJSONBody1(v AnswerStopJSONBody1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAnswerStopJSONBody1 performs a merge with any union data inside the AnswerStopJSONBody, using the provided AnswerStopJSONBody1
+func (t *AnswerStopJSONBody) MergeAnswerStopJSONBody1(v AnswerStopJSONBody1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AnswerStopJSONBody) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AnswerStopJSONBody) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsGetSessionChat200JSONResponseBodyMentionGate0 returns the union data inside the GetSessionChat200JSONResponseBody_MentionGate as a GetSessionChat200JSONResponseBodyMentionGate0
 func (t GetSessionChat200JSONResponseBody_MentionGate) AsGetSessionChat200JSONResponseBodyMentionGate0() (GetSessionChat200JSONResponseBodyMentionGate0, error) {
 	var body GetSessionChat200JSONResponseBodyMentionGate0
@@ -2800,6 +2978,192 @@ func (t *ConfigureMentionGateJSONBody_MentionGate) UnmarshalJSON(b []byte) error
 	return err
 }
 
+// AsGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0 returns the union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply as a GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) AsGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0() (GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0, error) {
+	var body GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0 overwrites any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply as the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) FromGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0(v GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0 performs a merge with any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply, using the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0(v GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1 returns the union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply as a GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) AsGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1() (GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1, error) {
+	var body GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1 overwrites any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply as the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) FromGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1(v GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1 performs a merge with any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply, using the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1(v GetNeedsYouPanel200JSONResponseBodyStopsAsk0Reply1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0 returns the union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply as a GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) AsGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0() (GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0, error) {
+	var body GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0 overwrites any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply as the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) FromGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0(v GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0 performs a merge with any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply, using the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0(v GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1 returns the union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply as a GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) AsGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1() (GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1, error) {
+	var body GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1 overwrites any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply as the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) FromGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1(v GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1 performs a merge with any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply, using the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1(v GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsGetNeedsYouPanel200JSONResponseBodyStopsAsk0 returns the union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask as a GetNeedsYouPanel200JSONResponseBodyStopsAsk0
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask) AsGetNeedsYouPanel200JSONResponseBodyStopsAsk0() (GetNeedsYouPanel200JSONResponseBodyStopsAsk0, error) {
+	var body GetNeedsYouPanel200JSONResponseBodyStopsAsk0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetNeedsYouPanel200JSONResponseBodyStopsAsk0 overwrites any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask as the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk0
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask) FromGetNeedsYouPanel200JSONResponseBodyStopsAsk0(v GetNeedsYouPanel200JSONResponseBodyStopsAsk0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk0 performs a merge with any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask, using the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk0
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask) MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk0(v GetNeedsYouPanel200JSONResponseBodyStopsAsk0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetNeedsYouPanel200JSONResponseBodyStopsAsk1 returns the union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask as a GetNeedsYouPanel200JSONResponseBodyStopsAsk1
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask) AsGetNeedsYouPanel200JSONResponseBodyStopsAsk1() (GetNeedsYouPanel200JSONResponseBodyStopsAsk1, error) {
+	var body GetNeedsYouPanel200JSONResponseBodyStopsAsk1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetNeedsYouPanel200JSONResponseBodyStopsAsk1 overwrites any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask as the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk1
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask) FromGetNeedsYouPanel200JSONResponseBodyStopsAsk1(v GetNeedsYouPanel200JSONResponseBodyStopsAsk1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk1 performs a merge with any union data inside the GetNeedsYouPanel200JSONResponseBody_Stops_Ask, using the provided GetNeedsYouPanel200JSONResponseBodyStopsAsk1
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask) MergeGetNeedsYouPanel200JSONResponseBodyStopsAsk1(v GetNeedsYouPanel200JSONResponseBodyStopsAsk1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetNeedsYouPanel200JSONResponseBody_Stops_Ask) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetNeedsYouPanel200JSONResponseBody_Stops_Ask) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsGetThreadSettings200JSONResponseBodyMentionGate0 returns the union data inside the GetThreadSettings200JSONResponseBody_MentionGate as a GetThreadSettings200JSONResponseBodyMentionGate0
 func (t GetThreadSettings200JSONResponseBody_MentionGate) AsGetThreadSettings200JSONResponseBodyMentionGate0() (GetThreadSettings200JSONResponseBodyMentionGate0, error) {
 	var body GetThreadSettings200JSONResponseBodyMentionGate0
@@ -2979,6 +3343,11 @@ type ClientInterface interface {
 
 	// ClaimSignInCode request
 	ClaimSignInCode(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AnswerStopWithBody request with any body
+	AnswerStopWithBody(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AnswerStop(ctx context.Context, stopId string, body AnswerStopJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ResolveStopWithBody request with any body
 	ResolveStopWithBody(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3382,6 +3751,30 @@ func (c *Client) SignInLoopback(ctx context.Context, params *SignInLoopbackParam
 
 func (c *Client) ClaimSignInCode(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewClaimSignInCodeRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AnswerStopWithBody(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnswerStopRequestWithBody(c.Server, stopId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AnswerStop(ctx context.Context, stopId string, body AnswerStopJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAnswerStopRequest(c.Server, stopId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4861,6 +5254,53 @@ func NewClaimSignInCodeRequest(server string) (*http.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewAnswerStopRequest calls the generic AnswerStop builder with application/json body
+func NewAnswerStopRequest(server string, stopId string, body AnswerStopJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAnswerStopRequestWithBody(server, stopId, "application/json", bodyReader)
+}
+
+// NewAnswerStopRequestWithBody generates requests for AnswerStop with any type of body
+func NewAnswerStopRequestWithBody(server string, stopId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "stopId", stopId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/stops/%s/answer", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -7233,6 +7673,11 @@ type ClientWithResponsesInterface interface {
 	// ClaimSignInCodeWithResponse request
 	ClaimSignInCodeWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ClaimSignInCodeResponse, error)
 
+	// AnswerStopWithBodyWithResponse request with any body
+	AnswerStopWithBodyWithResponse(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AnswerStopResponse, error)
+
+	AnswerStopWithResponse(ctx context.Context, stopId string, body AnswerStopJSONRequestBody, reqEditors ...RequestEditorFn) (*AnswerStopResponse, error)
+
 	// ResolveStopWithBodyWithResponse request with any body
 	ResolveStopWithBodyWithResponse(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ResolveStopResponse, error)
 
@@ -7924,6 +8369,36 @@ func (r ClaimSignInCodeResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ClaimSignInCodeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AnswerStopResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *interface{}
+}
+
+// Status returns HTTPResponse.Status
+func (r AnswerStopResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AnswerStopResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AnswerStopResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -8918,14 +9393,15 @@ type GetNeedsYouPanelResponse struct {
 	HTTPResponse *http.Response
 	JSON200      *struct {
 		Stops []struct {
-			AvailableResolutions []StopResolution    `json:"availableResolutions"`
-			Detail               string              `json:"detail"`
-			IssueId              *openapi_types.UUID `json:"issueId,omitempty"`
-			IssueKey             *string             `json:"issueKey,omitempty"`
-			Kind                 StopKind            `json:"kind"`
-			RaisedAt             string              `json:"raisedAt"`
-			StopId               openapi_types.UUID  `json:"stopId"`
-			Title                string              `json:"title"`
+			Ask                  *GetNeedsYouPanel200JSONResponseBody_Stops_Ask `json:"ask,omitempty"`
+			AvailableResolutions []StopResolution                               `json:"availableResolutions"`
+			Detail               string                                         `json:"detail"`
+			IssueId              *openapi_types.UUID                            `json:"issueId,omitempty"`
+			IssueKey             *string                                        `json:"issueKey,omitempty"`
+			Kind                 StopKind                                       `json:"kind"`
+			RaisedAt             string                                         `json:"raisedAt"`
+			StopId               openapi_types.UUID                             `json:"stopId"`
+			Title                string                                         `json:"title"`
 		} `json:"stops"`
 	}
 }
@@ -10092,6 +10568,23 @@ func (c *ClientWithResponses) ClaimSignInCodeWithResponse(ctx context.Context, r
 	return ParseClaimSignInCodeResponse(rsp)
 }
 
+// AnswerStopWithBodyWithResponse request with arbitrary body returning *AnswerStopResponse
+func (c *ClientWithResponses) AnswerStopWithBodyWithResponse(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AnswerStopResponse, error) {
+	rsp, err := c.AnswerStopWithBody(ctx, stopId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnswerStopResponse(rsp)
+}
+
+func (c *ClientWithResponses) AnswerStopWithResponse(ctx context.Context, stopId string, body AnswerStopJSONRequestBody, reqEditors ...RequestEditorFn) (*AnswerStopResponse, error) {
+	rsp, err := c.AnswerStop(ctx, stopId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAnswerStopResponse(rsp)
+}
+
 // ResolveStopWithBodyWithResponse request with arbitrary body returning *ResolveStopResponse
 func (c *ClientWithResponses) ResolveStopWithBodyWithResponse(ctx context.Context, stopId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ResolveStopResponse, error) {
 	rsp, err := c.ResolveStopWithBody(ctx, stopId, contentType, body, reqEditors...)
@@ -11228,6 +11721,32 @@ func ParseClaimSignInCodeResponse(rsp *http.Response) (*ClaimSignInCodeResponse,
 	return response, nil
 }
 
+// ParseAnswerStopResponse parses an HTTP response from a AnswerStopWithResponse call
+func ParseAnswerStopResponse(rsp *http.Response) (*AnswerStopResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AnswerStopResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest interface{}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseResolveStopResponse parses an HTTP response from a ResolveStopWithResponse call
 func ParseResolveStopResponse(rsp *http.Response) (*ResolveStopResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -12098,14 +12617,15 @@ func ParseGetNeedsYouPanelResponse(rsp *http.Response) (*GetNeedsYouPanelRespons
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest struct {
 			Stops []struct {
-				AvailableResolutions []StopResolution    `json:"availableResolutions"`
-				Detail               string              `json:"detail"`
-				IssueId              *openapi_types.UUID `json:"issueId,omitempty"`
-				IssueKey             *string             `json:"issueKey,omitempty"`
-				Kind                 StopKind            `json:"kind"`
-				RaisedAt             string              `json:"raisedAt"`
-				StopId               openapi_types.UUID  `json:"stopId"`
-				Title                string              `json:"title"`
+				Ask                  *GetNeedsYouPanel200JSONResponseBody_Stops_Ask `json:"ask,omitempty"`
+				AvailableResolutions []StopResolution                               `json:"availableResolutions"`
+				Detail               string                                         `json:"detail"`
+				IssueId              *openapi_types.UUID                            `json:"issueId,omitempty"`
+				IssueKey             *string                                        `json:"issueKey,omitempty"`
+				Kind                 StopKind                                       `json:"kind"`
+				RaisedAt             string                                         `json:"raisedAt"`
+				StopId               openapi_types.UUID                             `json:"stopId"`
+				Title                string                                         `json:"title"`
 			} `json:"stops"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {

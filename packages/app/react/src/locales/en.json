@@ -673,6 +673,14 @@
 		"agentModel": "Model",
 		"agentModelRestartHint": "Switching the model restarts the conversation on the agent: it comes back without the context it had, from the next message on.",
 		"agentStopped": "Agent stopped and is waiting",
+		"ask": {
+			"blocked": "🔒 Stopped until someone answers.",
+			"deadline": "Without an answer by {{time}}, it goes with the ⭐.",
+			"other": "Other",
+			"otherPlaceholder": "Write another answer…",
+			"recommended": "Recommended",
+			"send": "Send"
+		},
 		"allIssues": "All issues",
 		"archive": "Archive",
 		"pauseIssue": "Pause",

@@ -673,6 +673,14 @@
 		"agentModel": "Modelo",
 		"agentModelRestartHint": "Trocar o modelo recomeça a conversa no agente: ele volta sem o contexto que tinha, a partir da próxima mensagem.",
 		"agentStopped": "O agente parou e está aguardando",
+		"ask": {
+			"blocked": "🔒 Parada até alguém responder.",
+			"deadline": "Sem resposta até {{time}}, segue com a ⭐.",
+			"other": "Outro",
+			"otherPlaceholder": "Escreva outra resposta…",
+			"recommended": "Recomendada",
+			"send": "Enviar"
+		},
 		"allIssues": "Todas as tarefas",
 		"archive": "Arquivar",
 		"pauseIssue": "Pausar",

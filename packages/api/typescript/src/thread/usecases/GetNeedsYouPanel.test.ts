@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
+import { AskAnswerKind, StopResolution } from '@codm/contracts-typescript/wire/enums'
 import { TestBed, givenIssue, givenStop, givenThread } from '@test/support'
 import { MOCK_CLOUD_OWNER_ID } from '@shared/services/CloudSession/MockCloudSession'
+import { StopAsk } from '../objects/StopAsk'
 import { GetNeedsYouPanel } from './GetNeedsYouPanel'
 
 /**
@@ -48,5 +50,37 @@ describe('GetNeedsYouPanel — a thread-level stop is not dropped by the join (B
 		expect(panel.stops).toHaveLength(1)
 		expect(panel.stops[0]?.issueId).toBe(issue.id.value)
 		expect(panel.stops[0]?.issueKey).toBe('ISS-42')
+	})
+
+	it('0.13.6 — a task QUESTION carries its view: options, ⭐ recommended, number; a stop that asks nothing carries none', async () => {
+		const thread = await givenThread(testBed, { ownerId: MOCK_CLOUD_OWNER_ID })
+		const issue = await givenIssue(testBed, { ownerId: MOCK_CLOUD_OWNER_ID, threadId: thread.id.value, key: 'video-na-landing-19' })
+		await givenStop(testBed, {
+			threadId: thread.id.value,
+			issueId: issue.id.value,
+			ask: StopAsk.withOptions({ question: 'Publico agora?', labels: ['Publicar agora', 'Esperar'], recommended: 'A' }),
+		})
+		await givenStop(testBed, { threadId: thread.id.value, issueId: issue.id.value })
+
+		const panel = await testBed.resolve(GetNeedsYouPanel).execute({ ownerId: MOCK_CLOUD_OWNER_ID, threadId: thread.id.value })
+
+		const asked = panel.stops.find(stop => stop.ask)
+		expect(asked?.ask).toEqual(
+			expect.objectContaining({
+				question: 'Publico agora?',
+				reply: {
+					kind: AskAnswerKind.OPTION,
+					options: [
+						{ id: 'A', label: 'Publicar agora' },
+						{ id: 'B', label: 'Esperar' },
+					],
+				},
+				defaultOptionId: 'A',
+				number: 1,
+			}),
+		)
+		// Only a bare button's resolution — answering goes through its own door.
+		expect(asked?.availableResolutions).toEqual([StopResolution.TAKE_OVER])
+		expect(panel.stops.filter(stop => !stop.ask)).toHaveLength(1)
 	})
 })

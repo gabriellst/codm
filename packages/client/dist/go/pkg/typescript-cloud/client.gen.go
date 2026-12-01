@@ -34,7 +34,9 @@ const (
 	ARTIFACTNOTPREVIEWABLE          ApiErrors = "ARTIFACT_NOT_PREVIEWABLE"
 	ARTIFACTNOTSERVABLE             ApiErrors = "ARTIFACT_NOT_SERVABLE"
 	ARTIFACTTOOLARGE                ApiErrors = "ARTIFACT_TOO_LARGE"
+	ASKANSWERREQUIRED               ApiErrors = "ASK_ANSWER_REQUIRED"
 	ASKDEFAULTREQUIRED              ApiErrors = "ASK_DEFAULT_REQUIRED"
+	ASKNOTDUE                       ApiErrors = "ASK_NOT_DUE"
 	ASKOPTIONSDUPLICATED            ApiErrors = "ASK_OPTIONS_DUPLICATED"
 	ASKOPTIONUNKNOWN                ApiErrors = "ASK_OPTION_UNKNOWN"
 	CANNOTCONVERTINPUT              ApiErrors = "CANNOT_CONVERT_INPUT"
@@ -178,7 +180,11 @@ func (e ApiErrors) Valid() bool {
 		return true
 	case ARTIFACTTOOLARGE:
 		return true
+	case ASKANSWERREQUIRED:
+		return true
 	case ASKDEFAULTREQUIRED:
+		return true
+	case ASKNOTDUE:
 		return true
 	case ASKOPTIONSDUPLICATED:
 		return true
