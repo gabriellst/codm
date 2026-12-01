@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
-import { LibSqlDatabaseDriver } from '@codm/core-typescript'
+import { LibSqlDatabaseDriver, OutboxDispatcher } from '@codm/core-typescript'
 import {
 	AskAnswerKind,
 	ContactKind,
@@ -30,6 +30,8 @@ import { PanelMemberKey } from '../services/PanelMemberKey'
 import { THREAD_MESSAGES } from '../i18n/messages'
 import { PanelActionEcho } from '../enums'
 import { PublishPanelRoster } from './PublishPanelRoster'
+import { ResumeIssueOnStopResolved } from '../handlers/ResumeIssueOnStopResolved'
+import { StopAsk } from '../objects/StopAsk'
 
 // Neutral fixtures: made-up addresses that only LOOK like WhatsApp ids, so a leak is detectable.
 const GROUP_JID = '120300000000000001@g.us'
@@ -250,21 +252,87 @@ describe('ExecutePanelAction — through the roster pull', () => {
 		expect((await echoes(threadId)).map(entry => entry.text)).toEqual(['Ana aprovou APP-1 pelo painel'])
 	})
 
-	it('ANSWER_ASK (0.13.6, slice A1) is a NAMED refusal reported once — never a throw the cloud would re-deliver', async () => {
+	it('ANSWER_ASK (0.13.6, slice A2) — roster pull → AnswerStop as the member (by id) → question answered → task resumed', async () => {
+		testBed.spy.register(testBed.resolve(ResumeIssueOnStopResolved))
 		const { threadId, issueId, memberOf } = await givenGroup()
-		const id = handOut(threadId, memberOf(ANA_JID), {
+		const question = 'Publico o ajuste do cupom agora ou espero o fim do dia?'
+		const stop = await givenStop(testBed, {
+			threadId,
+			issueId,
+			ask: StopAsk.withOptions({ question, labels: ['Publicar agora', 'Esperar o fim do dia'], recommended: 'A' }),
+		})
+		// Beto may act but may NOT release — on this line nobody needs to: whoever may talk to the agent answers.
+		const id = handOut(threadId, memberOf(BETO_JID), {
 			kind: PanelActionKind.ANSWER_ASK,
 			issueId,
-			stopId: '019e4d24-6524-7041-9e1c-8108180cde31',
+			stopId: stop.stopId,
+			answer: { kind: AskAnswerKind.OPTION, optionId: 'B' },
+		})
+
+		await run()
+
+		const answered = await testBed.resolve(ThreadRepository).findStop(stop.stopId)
+		expect(answered?.resolution).toBe(StopResolution.ANSWER)
+		expect(answered?.answer).toEqual({ kind: AskAnswerKind.OPTION, optionId: 'B' })
+		// The roster id the opaque member resolves to — the address, never the name.
+		expect(answered?.answeredBy).toBe(BETO_JID)
+		expect(await testBed.resolve(PanelActionLedger).find(id)).toEqual(expect.objectContaining({ outcome: PanelActionOutcome.DONE }))
+		expect((await echoes(threadId)).map(entry => entry.text).at(-1)).toBe('Beto respondeu APP-1 pelo painel')
+
+		await testBed.resolve(OutboxDispatcher).flush()
+		const resume = await testBed.resolve(MailboxRepository).claimNext('test', 60_000, [MailboxTargetKind.ISSUE])
+		expect(resume?.targetId).toBe(issueId)
+		expect((resume?.payload as { text?: string } | undefined)?.text).toBe(
+			// The roster JSON keeps Beto under his bare address, so the resume names nobody rather than a phone number.
+			`Resposta à pergunta "${question}": B) Esperar o fim do dia\nContinue esta tarefa com essa resposta.`,
+		)
+
+		// The outcome reaches the cloud on the next pull, and the answered question is no longer on the roster.
+		await run()
+		expect(lastOutcomes()).toEqual([{ actionId: id, status: PanelActionOutcome.DONE }])
+		expect(await testBed.resolve(ThreadRepository).openStops(threadId)).toHaveLength(0)
+	})
+
+	it('ANSWER_ASK refusals by name — a muted member, a question already answered, a stop of another task', async () => {
+		const { threadId, issueId, memberOf } = await givenGroup()
+		const other = await givenIssue(testBed, { threadId, key: 'APP-2', title: 'Outra' })
+		const ask = StopAsk.withOptions({ question: 'Agora?', labels: ['Sim', 'Não'], recommended: 'A' })
+		const stop = await givenStop(testBed, { threadId, issueId, ask })
+		const muted = handOut(threadId, memberOf(MUTED_JID), {
+			kind: PanelActionKind.ANSWER_ASK,
+			issueId,
+			stopId: stop.stopId,
 			answer: { kind: AskAnswerKind.TEXT, text: 'outra coisa' },
 		})
+		const wrongIssue = handOut(threadId, memberOf(ANA_JID), {
+			kind: PanelActionKind.ANSWER_ASK,
+			issueId: other.id.value,
+			stopId: stop.stopId,
+			answer: { kind: AskAnswerKind.OPTION, optionId: 'A' },
+		})
+		const first = handOut(threadId, memberOf(ANA_JID), {
+			kind: PanelActionKind.ANSWER_ASK,
+			issueId,
+			stopId: stop.stopId,
+			answer: { kind: AskAnswerKind.OPTION, optionId: 'A' },
+		})
+		const late = handOut(threadId, memberOf(BETO_JID), {
+			kind: PanelActionKind.ANSWER_ASK,
+			issueId,
+			stopId: stop.stopId,
+			answer: { kind: AskAnswerKind.OPTION, optionId: 'B' },
+		})
+
 		await run()
-		expect(await testBed.resolve(PanelActionLedger).find(id)).toEqual(
-			expect.objectContaining({ outcome: PanelActionOutcome.REFUSED, code: 'RESOLUTION_NOT_APPLICABLE' }),
+
+		const ledger = testBed.resolve(PanelActionLedger)
+		expect(await ledger.find(muted)).toEqual(
+			expect.objectContaining({ outcome: PanelActionOutcome.REFUSED, code: 'PARTICIPANT_CANNOT_ACT' }),
 		)
-		await run()
-		expect(lastOutcomes()).toEqual([{ actionId: id, status: PanelActionOutcome.REFUSED, code: 'RESOLUTION_NOT_APPLICABLE' }])
-		expect(await echoes(threadId)).toHaveLength(0)
+		expect(await ledger.find(wrongIssue)).toEqual(expect.objectContaining({ outcome: PanelActionOutcome.REFUSED, code: 'STOP_NOT_FOUND' }))
+		expect(await ledger.find(first)).toEqual(expect.objectContaining({ outcome: PanelActionOutcome.DONE }))
+		expect(await ledger.find(late)).toEqual(expect.objectContaining({ outcome: PanelActionOutcome.REFUSED, code: 'STOP_ALREADY_RESOLVED' }))
+		expect((await testBed.resolve(ThreadRepository).findStop(stop.stopId))?.answer).toEqual({ kind: AskAnswerKind.OPTION, optionId: 'A' })
 	})
 
 	it("the account's own number answers as the operator; a muted member and one who left are refused", async () => {

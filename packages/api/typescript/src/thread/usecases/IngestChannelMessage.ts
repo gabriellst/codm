@@ -1,5 +1,5 @@
 import { injectable } from 'tsyringe-neo'
-import { Handler, z, BaseError } from '@codm/core-typescript'
+import { Handler, z, BaseError, CommandQueue, tryCatchAsync } from '@codm/core-typescript'
 import type { Transaction } from '@codm/core-typescript'
 import {
 	ClassificationMethod,
@@ -7,9 +7,12 @@ import {
 	IssueStatus,
 	MailboxItemKind,
 	MailboxTargetKind,
+	MessageAuthor,
 	MessageType,
 	TranscriptKind,
 } from '@codm/contracts-typescript/wire/enums'
+import { CloudSession } from '@shared/services/CloudSession'
+import { resolveThreadLanguage, type CatalogLanguage } from '@shared/i18n/messages'
 import { MailboxRepository } from '@agent/repositories/MailboxRepository'
 import { InboundTriage, TRIAGE_HOLDER } from '@agent/services/InboundTriage'
 import { IssueRepository } from '@issue/repositories/IssueRepository'
@@ -23,8 +26,14 @@ import { MessageIngestedEvent } from '../events/MessageIngestedEvent'
 import { CUE_ACKNOWLEDGED, CUE_PAUSED, CUE_RESUMED } from '../utils/ChannelCues'
 import { parseControlCommand } from '../utils/controlCommand'
 import { IssueControlCommand } from '../enums'
-import type { Thread } from '../entities/Thread'
+import type { Thread, TranscriptEntry } from '../entities/Thread'
 import type { ApplicationErrors } from '../errors'
+import { THREAD_MESSAGES } from '../i18n/messages'
+import { admitsAnswer } from '../objects/StopAsk'
+import { openAsksOf, readQuotedReply, readUnquotedReply, type AskReply } from '../utils/askReply'
+import { answerLineOf } from '../utils/askView'
+import { AnswerStop } from './AnswerStop'
+import type { DeliverChannelMessage } from './DeliverChannelMessage'
 
 export const IngestChannelMessageInputSchema = z.object({
 	threadId: z.uuid(),
@@ -116,6 +125,9 @@ export class IngestChannelMessage extends Handler<typeof IngestChannelMessageInp
 		private readonly issues: IssueRepository,
 		private readonly pauseIssue: PauseIssue,
 		private readonly resumeIssue: ResumeIssue,
+		private readonly answerStop: AnswerStop,
+		private readonly session: CloudSession,
+		private readonly commands: CommandQueue,
 	) {
 		super()
 	}
@@ -130,6 +142,9 @@ export class IngestChannelMessage extends Handler<typeof IngestChannelMessageInp
 		// apagada conversation would put words in a chat the console answers THREAD_NOT_FOUND for.
 		const thread = await this.threads.findById(input.threadId)
 		if (!thread || thread.deletedAt) throw new BaseError<ApplicationErrors>('THREAD_NOT_FOUND', `no thread ${input.threadId}`)
+		// The language of the one line the answer path writes itself (the "✅ Anotado"), resolved BEFORE the
+		// transaction (the cloud session may do I/O) and ONLY when the conversation has an open ask to answer.
+		const answering = await this.answerLanguage(thread)
 
 		return this.withTransaction(tx, async tx => {
 			// THE CITATION, RESOLVED FIRST (B4, decision D-B). This lookup already existed — it is how
@@ -144,6 +159,15 @@ export class IngestChannelMessage extends Handler<typeof IngestChannelMessageInp
 			// those is addressing it — the mention gate stands down for that case (see `Thread.canInvoke`).
 			// A quote that resolves to anyone else's message, or does not resolve at all, is not one.
 			const repliesToAgent = quoted?.kind === TranscriptKind.SYSTEM
+
+			// AN ANSWER TO A TASK'S QUESTION (0.13.6 slice A2) — decided FIRST: before the control words ("continue"
+			// quoting a question is an answer, not a RESUME) and before the issue-quote routing (a quote of a
+			// question is more specific than a quote of its task). Anything short of a clean answer returns
+			// `undefined` and the message takes the paths below, unchanged — ordinary chat is never swallowed.
+			if (answering) {
+				const answered = await this.answer(thread, input, { quoted, language: answering.language }, tx)
+				if (answered) return answered
+			}
 
 			// A CONTROL WORD WITH A TARGET (fase 2, item 2 — "pare APP-12", "continue" quoting an issue) is
 			// handled here, BEFORE the invocation gate: it must work while the conversation is paused, and it
@@ -320,6 +344,117 @@ export class IngestChannelMessage extends Handler<typeof IngestChannelMessageInp
 
 			return { entryId: entry.entryId, invocable, triage }
 		})
+	}
+
+	/**
+	 * The language of the answer path's confirmation — `undefined` when the conversation has no open ask, which is
+	 * also how every ordinary message skips the answer path for the price of one indexed read. A session that
+	 * cannot answer falls back to the default language: a lookup must never lose a message whose inbound
+	 * ledger row is already claimed.
+	 */
+	private async answerLanguage(thread: Thread): Promise<{ language: CatalogLanguage } | undefined> {
+		if (openAsksOf(await this.threads.openStops(thread.id.value)).length === 0) return undefined
+		if (thread.language) return { language: resolveThreadLanguage(thread.language, undefined) }
+		const identity = await tryCatchAsync(() => this.session.identity())
+		return { language: resolveThreadLanguage(undefined, identity.success ? identity.data?.user.language : undefined) }
+	}
+
+	/**
+	 * THE ANSWER RULES (rule 5 of the spec), in order:
+	 *  1. a QUOTE of the message that put an open ask to the group (`askEntryId`) — under `Thread.mayAct` alone,
+	 *     WITHOUT the mention gate or the freshness window: the quote ties it to one open ask, so a quoted reply
+	 *     answers even with no `@` and even ingested late. A quote of anything else is not an answer here;
+	 *  2. NOT quoting: the strict `1A` / `1: texto`, only when ONE task has open asks — under the whole
+	 *     `canInvoke` (mention gate and freshness): in a gated group an unaddressed "1A" between two people is
+	 *     theirs, not the agent's.
+	 *
+	 * NEVER THROWS for an unclean answer: the inbound ledger is claimed before the ingest, so a throw here would
+	 * lose the message. Everything `AnswerStop` could refuse (an answered stop, an option not offered, a muted
+	 * person) is checked first — every read is inside the ingest's write transaction, so an ask read open here
+	 * is still open when `AnswerStop` runs — and an unclean reading falls through to the ordinary path.
+	 *
+	 * What it leaves: the person's line linked to the task, the answer (`AnswerStop` → the stop resolved with
+	 * `ANSWER`, the task resumed with it), and ONE short confirmation in the group, replying to their message.
+	 * The answer is CLAIMED here — it never also becomes an orchestrator turn or a steer.
+	 */
+	private async answer(
+		thread: Thread,
+		input: this['input'],
+		ctx: { quoted?: TranscriptEntry; language: CatalogLanguage },
+		tx: Transaction,
+	): Promise<this['output'] | undefined> {
+		const sender = input.senderExternalId
+		const open = await this.threads.openStops(thread.id.value, tx)
+		const text = thread.textWithoutMention(input.text)
+		let reply: AskReply | undefined
+		if (ctx.quoted) {
+			const quotedAsk = openAsksOf(open).find(stop => stop.askEntryId === ctx.quoted?.entryId)
+			if (!quotedAsk || !thread.mayAct(sender)) return undefined
+			reply = readQuotedReply(text, quotedAsk, open)
+		} else {
+			const addressed = thread.canInvoke({ senderExternalId: sender, text: input.text, sentAt: input.receivedAt, now: new Date() })
+			if (!addressed) return undefined
+			reply = readUnquotedReply(text, open)
+		}
+		if (!reply || !admitsAnswer(reply.stop.ask, reply.answer)) return undefined
+		const issueId = reply.stop.issueId
+		const issue = issueId ? await this.issues.findById(issueId, tx) : undefined
+		if (!issue) return undefined
+
+		const entry = thread.recordEntry({
+			kind: TranscriptKind.CONTACT,
+			text: input.text,
+			senderExternalId: sender,
+			quotedEntry: ctx.quoted ? { entryId: ctx.quoted.entryId, threadId: ctx.quoted.threadId } : undefined,
+			issueId: issue.id.value,
+			classification: ctx.quoted?.issueId ? ClassificationMethod.REPLY_QUOTE : undefined,
+			messageType: input.messageType,
+			mediaPath: input.mediaPath,
+			at: input.receivedAt,
+		})
+		await this.threads.save(thread, tx)
+
+		await this.answerStop.execute(
+			{ ownerId: thread.ownerId, stopId: reply.stop.stopId, answer: reply.answer, answeredBy: sender, threadId: thread.id.value },
+			tx,
+		)
+
+		// Re-read inside the transaction: `AnswerStop` saved its own instance of this same thread.
+		const current = (await this.threads.findById(thread.id.value, tx)) ?? thread
+		const confirmation = current.recordEntry({
+			kind: TranscriptKind.SYSTEM,
+			text: THREAD_MESSAGES.askAnswered(ctx.language, { key: issue.key, answer: answerLineOf(reply.stop.ask, reply.answer) }),
+			issueId: issue.id.value,
+			quotedEntry: { entryId: entry.entryId, threadId: entry.threadId },
+		})
+		await this.threads.save(current, tx)
+		await this.commands.enqueueCommand<DeliverChannelMessage>(
+			'deliver_channel_message',
+			{
+				ownerId: current.ownerId,
+				channelId: current.channelId,
+				contactExternalId: current.contactRef.externalId,
+				text: confirmation.text,
+				author: MessageAuthor.SYSTEM,
+				// A reply to the person's own message, so the group sees which answer was taken.
+				quotedMessageId: input.platformMessageId,
+				replyEntryId: confirmation.entryId,
+				replyThreadId: current.id.value,
+				reactionsEnabled: current.reactionsEnabled,
+			},
+			{ jobId: confirmation.entryId },
+			tx,
+		)
+
+		await this.domainEventRepository.save(
+			new MessageIngestedEvent({
+				entityId: thread.id.value,
+				ownerId: thread.ownerId,
+				payload: { threadId: thread.id.value, entryId: entry.entryId, senderExternalId: sender, invocable: false },
+			}),
+			tx,
+		)
+		return { entryId: entry.entryId, invocable: false, triage: false }
 	}
 
 	/**

@@ -29,6 +29,7 @@ import { THREAD_MESSAGES } from '../i18n/messages'
 import { OFFERED_ON_PANEL } from '../utils/StopResolutions'
 import type { ApplicationErrors, DomainErrors } from '../errors'
 import { ResolveStop } from './ResolveStop'
+import { AnswerStop } from './AnswerStop'
 import type { DeliverChannelMessage } from './DeliverChannelMessage'
 
 export const ExecutePanelActionInputSchema = z.object({
@@ -92,6 +93,9 @@ interface Act {
  *    shows it with its sent/delivered/read instants.
  *  - ANSWER_STOP → `ResolveStop` under the member's posture — only for a member who may release NOW
  *    (`Thread.postureOf` is BYPASS), only an open stop of THIS issue, only an answer the panel offers.
+ *  - ANSWER_ASK (0.13.6, slice A2) → `AnswerStop` as the member's roster id (never by name) — an issue's
+ *    decision or question answered with an option or free text ("Outro"). Anyone who may act answers
+ *    (`Thread.mayAct`, checked by `AnswerStop`); there is no release gate on this line. First answer wins.
  *
  * PAUSE / RESUME / STEER also need the member to be someone who may act (`Thread.mayAct`): a muted
  * participant stays muted on the panel too.
@@ -123,6 +127,7 @@ export class ExecutePanelAction extends Handler<typeof ExecutePanelActionInputSc
 		private readonly resumeIssue: ResumeIssue,
 		private readonly reopenIssue: ReopenIssue,
 		private readonly resolveStop: ResolveStop,
+		private readonly answerStop: AnswerStop,
 	) {
 		super()
 	}
@@ -139,9 +144,7 @@ export class ExecutePanelAction extends Handler<typeof ExecutePanelActionInputSc
 			case PanelActionKind.ANSWER_STOP:
 				return this.answer(act, action, tx)
 			case PanelActionKind.ANSWER_ASK:
-				// 0.13.6, slice A1: the contract carries ANSWER_ASK, answering it is slice A2. Until then it is a
-				// NAMED refusal — recorded as REFUSED and reported once — never a throw the cloud would re-deliver.
-				throw new BaseError<DomainErrors>('RESOLUTION_NOT_APPLICABLE', 'answering an ask from the panel is not available yet')
+				return this.answerAsk(act, action, tx)
 			default: {
 				const unhandled: never = action
 				return unhandled
@@ -278,6 +281,30 @@ export class ExecutePanelAction extends Handler<typeof ExecutePanelActionInputSc
 			tx,
 		)
 		return ANSWER_ECHO[action.resolution]
+	}
+
+	/**
+	 * ANSWER_ASK — the panel's door into `AnswerStop`, the one door that carries an answer: the same "who may
+	 * answer" (anyone who may act — PARTICIPANT_CANNOT_ACT otherwise), the same "first answer wins"
+	 * (STOP_ALREADY_RESOLVED), the same resume. Confined to this conversation by `AnswerStop` and — checked here —
+	 * to THIS issue's stop.
+	 */
+	private async answerAsk(act: Act, action: ActionOf<PanelActionKind.ANSWER_ASK>, tx: Transaction): Promise<PanelActionEcho> {
+		const stop = await this.threads.findStop(action.stopId, tx)
+		if (!stop || stop.threadId !== act.thread.id.value || stop.issueId !== action.issueId) {
+			throw new BaseError<ApplicationErrors>('STOP_NOT_FOUND', `no stop ${action.stopId} on this issue`)
+		}
+		await this.answerStop.execute(
+			{
+				ownerId: act.thread.ownerId,
+				stopId: action.stopId,
+				answer: action.answer,
+				answeredBy: act.member.participantId,
+				threadId: act.thread.id.value,
+			},
+			tx,
+		)
+		return PanelActionEcho.ANSWERED
 	}
 
 	private mustAct(act: Act): void {

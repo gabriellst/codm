@@ -159,6 +159,32 @@ function askMessage(
 	return blocks.join('\n\n')
 }
 
+/** Até onde o lembrete cita a pergunta — o resto vira `…` (a mensagem citada tem a pergunta inteira). */
+const QUESTION_EXCERPT_MAX = 80
+
+/** Uma pergunta como o lembrete a cita — curta, numa linha só. */
+function shortQuestion(question: string): string {
+	const line = question.replace(/\s+/gu, ' ').trim()
+	return line.length <= QUESTION_EXCERPT_MAX ? line : `${line.slice(0, QUESTION_EXCERPT_MAX - 1).trimEnd()}…`
+}
+
+/** A resposta anotada (0.13.6, fatia A2): `answer` já vem como o grupo lê — `A) Publicar agora` ou o texto. */
+interface AskAnsweredParams {
+	key: string
+	answer: string
+}
+
+/** O prazo que passou sem resposta — `deadlineMinutes` ausente quando a entrega da pergunta não ficou registrada. */
+interface AskDefaultAppliedParams {
+	deadlineMinutes?: number
+	answer: string
+}
+
+interface AskReminderParams {
+	key: string
+	question: string
+}
+
 interface ProviderPausedParams {
 	until: Date
 	now: Date
@@ -202,6 +228,16 @@ const PT_MESSAGES = {
 			reply: answers => `Responda citando esta mensagem: ${answers} — ou escreva outra resposta.`,
 			replyFree: 'Responda citando esta mensagem.',
 		}),
+	/** A resposta lida no grupo (citando a pergunta, ou `1A`) — a confirmação curta de que foi anotada. */
+	askAnswered: (p: AskAnsweredParams) => `✅ Anotado para ${p.key}: ${p.answer} — seguindo.`,
+	/** O prazo de uma pergunta com recomendada passou: a tarefa segue com a recomendada (responde à pergunta). */
+	askDefaultApplied: (p: AskDefaultAppliedParams) =>
+		p.deadlineMinutes === undefined
+			? `⏱️ Sem resposta no prazo, sigo com ${p.answer}.`
+			: `⏱️ Sem resposta em ${duration(p.deadlineMinutes)}, sigo com ${p.answer}.`,
+	/** O lembrete de uma pergunta sem recomendada (🔒), a cada 4 h enquanto ninguém responde. */
+	askReminder: (p: AskReminderParams) =>
+		`🔒 ${p.key} continua parada esperando resposta: "${shortQuestion(p.question)}" — responda citando a mensagem da pergunta.`,
 }
 
 export const THREAD_MESSAGES = defineMessages<typeof PT_MESSAGES>({
@@ -221,5 +257,12 @@ export const THREAD_MESSAGES = defineMessages<typeof PT_MESSAGES>({
 				reply: answers => `Reply quoting this message: ${answers} — or write another answer.`,
 				replyFree: 'Reply quoting this message.',
 			}),
+		askAnswered: p => `✅ Noted for ${p.key}: ${p.answer} — moving on.`,
+		askDefaultApplied: p =>
+			p.deadlineMinutes === undefined
+				? `⏱️ No answer in time, going with ${p.answer}.`
+				: `⏱️ No answer in ${duration(p.deadlineMinutes)}, going with ${p.answer}.`,
+		askReminder: p =>
+			`🔒 ${p.key} is still stopped waiting for an answer: "${shortQuestion(p.question)}" — reply quoting the question message.`,
 	},
 })
