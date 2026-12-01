@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "version": "1.0.0",
-    "title": "template-backend"
+    "title": "codm-backend"
   },
   "paths": {
     "/health": {
@@ -9799,6 +9799,7 @@
           "AGENT_ENTRY_FORBIDS_SENDER",
           "AGENT_RUN_SCOPE_MISMATCH",
           "AGENT_RUN_TOKEN_INVALID",
+          "AGENT_STOP_KIND_NOT_DECLARABLE",
           "AGENT_TOOLS_UNSUPPORTED",
           "AGENT_TRANSPORT_STOP_NOT_DECLARABLE",
           "ARTIFACT_FILE_MISSING",
@@ -10348,6 +10349,7 @@
     "AGENT_ENTRY_FORBIDS_SENDER",
     "AGENT_RUN_SCOPE_MISMATCH",
     "AGENT_RUN_TOKEN_INVALID",
+    "AGENT_STOP_KIND_NOT_DECLARABLE",
     "AGENT_TOOLS_UNSUPPORTED",
     "AGENT_TRANSPORT_STOP_NOT_DECLARABLE",
     "ARTIFACT_FILE_MISSING",

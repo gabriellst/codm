@@ -9,6 +9,26 @@ import { FactSource } from '../enums'
 import { isTransportStopKind } from '../enums/TransportStopKind'
 import type { AgentDomainErrors } from '../errors'
 
+/**
+ * The kinds this door REFUSES that are not transport stops (0.13.6, main's `AGENT_STOP_KIND_NOT_DECLARABLE`).
+ * Total over `StopKind`, so a kind added to the contract decides here whether a model may declare it. An ask
+ * (DECISION_REQUESTED / QUESTION_ASKED) carries options only `AskOperator` declares — raised bare here it
+ * would be accepted, then refused by the thread behind the outbox (`Thread.raiseStop`: an ask kind needs its
+ * ask) and dead-lettered with the tool already answered. STALLED is the reconciler's inference, never a
+ * declaration. The transport kinds keep their own refusal above (`isTransportStopKind`).
+ */
+const NOT_DECLARABLE_HERE: Readonly<Record<StopKind, boolean>> = {
+	[StopKind.DECISION_REQUESTED]: true,
+	[StopKind.QUESTION_ASKED]: true,
+	[StopKind.STALLED]: true,
+	[StopKind.HUMAN_REQUESTED]: false,
+	[StopKind.APPROVAL_NEEDED]: false,
+	[StopKind.BLOCKED_BY_CLASSIFICATION]: false,
+	[StopKind.SERVER_ERROR]: false,
+	[StopKind.AUTH_REQUIRED]: false,
+	[StopKind.PERMISSION_DENIED]: false,
+}
+
 export const DeclareStopInputSchema = z.object({
 	ownerId: z.uuid(),
 	issueId: z.uuid(),
@@ -60,6 +80,12 @@ export class DeclareStop extends Handler<typeof DeclareStopInputSchema, typeof D
 			throw new BaseError<AgentDomainErrors>(
 				'AGENT_TRANSPORT_STOP_NOT_DECLARABLE',
 				`${input.kind} is a transport stop — it is observed by the runner, never declared`,
+			)
+		}
+		if (NOT_DECLARABLE_HERE[input.kind]) {
+			throw new BaseError<AgentDomainErrors>(
+				'AGENT_STOP_KIND_NOT_DECLARABLE',
+				`${input.kind} is not declared through RaiseStop — a question with options goes through AskOperator`,
 			)
 		}
 

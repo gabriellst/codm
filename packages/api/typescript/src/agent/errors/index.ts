@@ -15,6 +15,10 @@ export type AgentDomainErrors =
 	// the runner on the process and the stream — a declared one would be an observation about a
 	// subsystem the model cannot see, and would make the FactSource column lie.
 	| 'AGENT_TRANSPORT_STOP_NOT_DECLARABLE'
+	// Fase 3 (main), ported in 0.13.6: a kind the `RaiseStop` door cannot declare that is not a transport
+	// stop either — `STALLED` is the reconciler's inference, and an ask (decision or question) carries the
+	// options only `AskOperator` declares.
+	| 'AGENT_STOP_KIND_NOT_DECLARABLE'
 export type DomainErrors = BaseDomainErrors | AgentDomainErrors
 
 // Application Errors — orchestration failures of the runtime: too many concurrent observers, a
@@ -54,6 +58,7 @@ registerErrorCodes({
 	// aqui: é o lease por alvo do mailbox.
 	SESSION_ALREADY_STREAMING: HttpStatusCode.CONFLICT,
 	AGENT_TRANSPORT_STOP_NOT_DECLARABLE: HttpStatusCode.UNPROCESSABLE_ENTITY,
+	AGENT_STOP_KIND_NOT_DECLARABLE: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	// Application.
 	TOO_MANY_TERMINAL_STREAMS: HttpStatusCode.TOO_MANY_REQUESTS,
 	PROVIDER_NOT_DETECTED: HttpStatusCode.UNPROCESSABLE_ENTITY,
