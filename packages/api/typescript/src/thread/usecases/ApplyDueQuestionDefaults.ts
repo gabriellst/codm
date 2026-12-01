@@ -28,6 +28,16 @@ export const ApplyDueQuestionDefaultsOutputSchema = z.object({
 /** How often the sweep runs — the deadline is counted in minutes (15 min..48 h), so a minute late is the worst case. */
 export const APPLY_DUE_QUESTION_DEFAULTS_INTERVAL_MS = 60 * 1000
 
+/**
+ * How long the channel must have been listening before a default is applied: after a reconnect — or a daemon
+ * restart, which every update does twice — the gateway replays the backlog, and an answer people sent IN TIME
+ * must win over "sigo com A" (main's grace, 2 min).
+ */
+export const APPLY_DEFAULT_GRACE_AFTER_RECONNECT_MS = 2 * 60 * 1000
+
+/** When this daemon started — a restart is a reconnect even when the gateway's row still says CONNECTED. */
+const DAEMON_STARTED_AT = new Date()
+
 /** Why a due question is not applied on this tick — it stays due and the next tick asks again. */
 type Wait = 'HELD' | 'NOT_LISTENING' | 'GONE' | 'ANSWERED'
 
@@ -43,9 +53,10 @@ type Wait = 'HELD' | 'NOT_LISTENING' | 'GONE' | 'ANSWERED'
  *
  * ### What waits
  *  - a task HELD (paused, or its group paused — `IssueHold`): the default is not an excuse to move held work;
- *  - a channel not connected: the answer may be in the backlog the reconnect is about to replay, and the notice
- *    could not reach the group anyway (main also waits a 2-minute grace after a reconnect — this line's
- *    `ChannelConnectivity` has no "connected since", so it waits for the connection only);
+ *  - a channel not connected, or connected for less than `APPLY_DEFAULT_GRACE_AFTER_RECONNECT_MS`: the answer may
+ *    be in the backlog the reconnect is replaying, and the notice could not reach the group anyway. "Listening
+ *    since" is the later of the gateway's CONNECTED write (`ChannelConnectivity.connectedSince`) and this
+ *    daemon's start;
  *  - a question someone answered first — the stop is re-read in the write transaction, and the conditional
  *    UPDATE is the backstop (`STOP_ALREADY_RESOLVED` ⇒ lost the race, nothing of this attempt lands).
  *
@@ -107,7 +118,10 @@ export class ApplyDueQuestionDefaults extends Handler<
 		// Only a task still OPEN goes on — the seam the resume reads, so the notice never promises a resume nobody runs.
 		const issue = (await this.openIssues.openIssues(due.threadId)).find(open => open.issueId === due.issueId)
 		if (!thread || thread.deletedAt || !issue) return 'GONE'
-		if (!(await this.connectivity.isConnected(thread.channelId))) return 'NOT_LISTENING'
+		const connectedSince = await this.connectivity.connectedSince(thread.channelId)
+		if (!connectedSince) return 'NOT_LISTENING'
+		const listeningSince = Math.max(connectedSince.getTime(), DAEMON_STARTED_AT.getTime())
+		if (now.getTime() - listeningSince < APPLY_DEFAULT_GRACE_AFTER_RECONNECT_MS) return 'NOT_LISTENING'
 
 		// Outside the transaction (the cloud session may do I/O), and never a reason not to apply: a session that
 		// cannot answer leaves the default language.

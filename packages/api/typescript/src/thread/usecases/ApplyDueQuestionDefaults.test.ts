@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
-import { scheduledCommands } from '@codm/contracts/db'
+import { channels, scheduledCommands } from '@codm/contracts/db'
+import { eq } from 'drizzle-orm'
 import { CommandQueue, LibSqlCommandQueue, LibSqlDatabaseDriver, MockLoggingService, OutboxDispatcher } from '@codm/core-typescript'
 import {
 	AskAnswerKind,
@@ -20,7 +21,7 @@ import { ResumeIssueOnStopResolved } from '../handlers/ResumeIssueOnStopResolved
 import { StopAsk } from '../objects/StopAsk'
 import type { Stop, Thread } from '../entities/Thread'
 import { AnswerStop } from './AnswerStop'
-import { ApplyDueQuestionDefaults } from './ApplyDueQuestionDefaults'
+import { APPLY_DEFAULT_GRACE_AFTER_RECONNECT_MS, ApplyDueQuestionDefaults } from './ApplyDueQuestionDefaults'
 import { DeliverChannelMessage } from './DeliverChannelMessage'
 import { BLOCKED_REMINDER_EVERY_MS, RemindBlockedDecisions } from './RemindBlockedDecisions'
 
@@ -130,6 +131,21 @@ describe('the clocks of an unanswered question', () => {
 			// A second sweep (the next minute, a restart) applies nothing and says nothing.
 			expect((await sweep(new Date(dueAt.getTime() + 61_000))).appliedStopIds).toEqual([])
 			expect(await sent()).toHaveLength(1)
+		})
+
+		it('FALSEADOR — a channel that JUST reconnected waits the grace: the backlog may hold an answer sent in time', async () => {
+			const { thread, stop } = await scene('A')
+			const { dueAt } = await deliver(thread, stop, 120)
+			if (!dueAt) throw new Error('the delivery started no clock')
+			// The gateway wrote CONNECTED one minute after the deadline (a restart, a reconnect).
+			const reconnectedAt = new Date(dueAt.getTime() + 60_000)
+			await driver.db.update(channels).set({ updatedAt: reconnectedAt }).where(eq(channels.id, thread.channelId))
+
+			expect((await sweep(new Date(reconnectedAt.getTime() + APPLY_DEFAULT_GRACE_AFTER_RECONNECT_MS - 1000))).appliedStopIds).toEqual([])
+			expect(await sent()).toEqual([])
+			expect((await sweep(new Date(reconnectedAt.getTime() + APPLY_DEFAULT_GRACE_AFTER_RECONNECT_MS + 1000))).appliedStopIds).toEqual([
+				stop.stopId,
+			])
 		})
 
 		it('the notice says the deadline the group was promised — 1 h 30 min', async () => {

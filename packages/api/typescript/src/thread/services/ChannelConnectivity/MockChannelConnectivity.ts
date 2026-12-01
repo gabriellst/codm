@@ -12,4 +12,9 @@ export class MockChannelConnectivity extends ChannelConnectivity {
 	async anyConnected(_ownerId: string): Promise<boolean> {
 		return true
 	}
+
+	/** Connected forever — a mock channel never just came back. */
+	async connectedSince(_channelId: string): Promise<Date | undefined> {
+		return new Date(0)
+	}
 }
