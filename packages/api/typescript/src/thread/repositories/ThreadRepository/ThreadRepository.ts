@@ -80,4 +80,20 @@ export abstract class ThreadRepository extends Repository<Thread> {
 	 * redelivery never pushes a deadline. Returns the ids of the stops whose clock started.
 	 */
 	abstract markAskDelivered(entryId: string, deliveredAt: Date, deadlineMinutes: number, tx?: Transaction): Promise<string[]>
+	/**
+	 * The questions whose deadline passed and nobody answered (slice A2) — open `QUESTION_ASKED` stops with
+	 * `dueAt <= now`, oldest deadline first. The sweep of `ApplyDueQuestionDefaults`; `stops_due_at_idx` serves it.
+	 */
+	abstract findDueAsks(now: Date, tx?: Transaction): Promise<Stop[]>
+	/**
+	 * Every open `DECISION_REQUESTED` stop, across conversations (slice A2) — the 🔒 blocked asks the reminder
+	 * sweep (`RemindBlockedDecisions`) looks at. Oldest raise first.
+	 */
+	abstract openDecisions(tx?: Transaction): Promise<Stop[]>
+	/**
+	 * When this system last wrote a SYSTEM line CITING `quotedEntryId` in this conversation, at or after `since` —
+	 * the reminder of a blocked ask cites the message that asked it, so this is "when was it last reminded"
+	 * without a column of its own. Bounded by `since` (the ask's raise) so it rides `transcript_entries_thread_at_idx`.
+	 */
+	abstract lastSystemEntryCiting(threadId: string, quotedEntryId: string, since: Date, tx?: Transaction): Promise<Date | undefined>
 }

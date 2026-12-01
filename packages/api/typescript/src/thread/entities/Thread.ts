@@ -3,6 +3,7 @@ import type Z from 'zod'
 import {
 	ProviderKind,
 	AgentModelId,
+	AskAnswerKind,
 	ContactKind,
 	ThreadStatus,
 	BufferSize,
@@ -21,8 +22,8 @@ import {
 import { effectiveModel, offersModel } from '@catalog'
 import type { DomainErrors } from '../errors'
 import { OPERATOR_PARTICIPANT_ID } from '../objects/TranscriptSpeaker'
-import { StopAnswerSchema, StopAskSchema } from '@shared/objects'
-import { ASKED_AS, type StopAsk } from '../objects/StopAsk'
+import { StopAnswerSchema, StopAskSchema, type AskAnswer, type StopAnswer } from '@shared/objects'
+import { admitsAnswer, ASKED_AS, type StopAsk } from '../objects/StopAsk'
 import { mentionsTag, stripMentionTag, MentionGateSchema, CustomPromptSchema } from '../schemas'
 import { isResolutionApplicable, RESUMES_WITH_RESOLVER_POSTURE } from '../utils/StopResolutions'
 import { ThreadStopResolvedEvent } from '../events/ThreadStopResolvedEvent'
@@ -163,11 +164,18 @@ export const StopSchema = z.object({
 	answeredBy: z.string().optional(),
 })
 
-/** The UPDATE half of a resolution: `save` stamps these two columns on an already-persisted stop. */
+/**
+ * The UPDATE half of a resolution: `save` stamps these columns on an already-persisted stop — and only while it
+ * is still open (slice A2: of two resolvers that both loaded it open, the second one learns it lost).
+ */
 export const StopResolutionPatchSchema = z.object({
 	stopId: z.uuid(),
 	resolution: z.enum(StopResolution),
 	resolvedAt: z.date(),
+	/** The answer the resolution records — a person's, or the default the deadline applied (`ANSWER_RECORDED_BY`). */
+	answer: StopAnswerSchema.optional(),
+	/** Who answered — only beside a person's answer, never beside a default. */
+	answeredBy: z.string().optional(),
 })
 
 export const ThreadSchema = z.object({
@@ -286,6 +294,43 @@ export type StopRaise = { stopId?: string; issueId?: string; title: string; deta
 	| { kind: StopKind }
 	| { ask: StopAsk; seq?: number; askEntryId?: string }
 )
+
+/** What a resolution may carry besides its name — the answer, who gave it, and the instant it is judged at. */
+export interface StopAnswerGiven {
+	answer?: AskAnswer
+	answeredBy?: string
+	now?: Date
+}
+
+/**
+ * WHAT EACH RESOLUTION RECORDS on the stop (fase 3, ported in 0.13.6 slice A2) — total over `StopResolution`, so
+ * a resolution added to the contract fails compilation here until somebody decides whether it carries an
+ * answer. Each entry also owns the refusals that belong to it.
+ */
+const ANSWER_RECORDED_BY: Record<StopResolution, (stop: Stop, given: StopAnswerGiven, now: Date) => StopAnswer | undefined> = {
+	[StopResolution.RETRY]: () => undefined,
+	[StopResolution.REVIEW_AND_SEND]: () => undefined,
+	[StopResolution.APPROVE]: () => undefined,
+	[StopResolution.DENY]: () => undefined,
+	[StopResolution.TAKE_OVER]: () => undefined,
+	[StopResolution.ANSWER]: (stop, given) => {
+		if (!stop.ask) throw new BaseError<DomainErrors>('RESOLUTION_NOT_APPLICABLE', `stop ${stop.stopId} carries no ask to answer`)
+		if (!given.answer) throw new BaseError<DomainErrors>('ASK_ANSWER_REQUIRED', `answering stop ${stop.stopId} needs the answer`)
+		if (!admitsAnswer(stop.ask, given.answer)) {
+			throw new BaseError<DomainErrors>('ASK_OPTION_UNKNOWN', `stop ${stop.stopId} offers no such option`)
+		}
+		return given.answer
+	},
+	[StopResolution.DEFAULT_APPLIED]: (stop, _given, now) => {
+		if (!stop.ask?.default) throw new BaseError<DomainErrors>('RESOLUTION_NOT_APPLICABLE', `stop ${stop.stopId} has no default to apply`)
+		if (!stop.dueAt || now.getTime() < stop.dueAt.getTime()) {
+			throw new BaseError<DomainErrors>('ASK_NOT_DUE', `stop ${stop.stopId} is not due yet`)
+		}
+		return { kind: AskAnswerKind.DEFAULT, default: stop.ask.default }
+	},
+	// The supervisor's retry (fase 5, not on this line) — nothing to record.
+	[StopResolution.AUTO_RETRY]: () => undefined,
+}
 
 /**
  * The UPDATE half of a late routing (fase 2, triagem paralela): an entry recorded unrouted, linked to the
@@ -887,8 +932,16 @@ export class Thread extends AggregateRoot<typeof ThreadSchema> {
 	 * `resolverPosture` is WHO resolved — a run's minted posture, or the `operator` participant's grant for
 	 * the console — and the fact carries the posture the resume will run under, already reduced by
 	 * `RESUMES_WITH_RESOLVER_POSTURE`.
+	 *
+	 * ### Answering an ask (fase 3, ported in 0.13.6 slice A2)
+	 * What a resolution RECORDS on the stop is the total table `ANSWER_RECORDED_BY`: `ANSWER` records the
+	 * person's answer (`ASK_ANSWER_REQUIRED` without one, `ASK_OPTION_UNKNOWN` naming an option the ask does not
+	 * offer — "Outro", a TEXT answer, is always admissible); `DEFAULT_APPLIED` records the ask's own default, and
+	 * only once `now ≥ dueAt` (`ASK_NOT_DUE` before, or while the question was never delivered); every other
+	 * resolution records nothing. The `resolved_at IS NULL` guard of `ThreadRepository.save` is what makes the
+	 * FIRST of two concurrent resolutions win — the check below only sees the stop as the caller loaded it.
 	 */
-	resolveStop(stop: Stop, resolution: StopResolution, resolverPosture: PermissionPosture): void {
+	resolveStop(stop: Stop, resolution: StopResolution, resolverPosture: PermissionPosture, given: StopAnswerGiven = {}): void {
 		if (stop.threadId !== this.id.value) {
 			throw new BaseError<DomainErrors>('STOP_NOT_IN_THREAD', `stop ${stop.stopId} belongs to thread ${stop.threadId}`)
 		}
@@ -899,7 +952,16 @@ export class Thread extends AggregateRoot<typeof ThreadSchema> {
 			throw new BaseError<DomainErrors>('RESOLUTION_NOT_APPLICABLE', `${resolution} does not apply to a ${stop.kind} stop`)
 		}
 
-		this.pendingStopResolutions.push({ stopId: stop.stopId, resolution, resolvedAt: new Date() })
+		const now = given.now ?? new Date()
+		const answer = ANSWER_RECORDED_BY[resolution](stop, given, now)
+		this.pendingStopResolutions.push({
+			stopId: stop.stopId,
+			resolution,
+			resolvedAt: now,
+			answer,
+			// Who answered is recorded only beside an answer that is a person's — never on a default.
+			answeredBy: answer === undefined || answer.kind === AskAnswerKind.DEFAULT ? undefined : given.answeredBy,
+		})
 		this.addDomainEvent(
 			new ThreadStopResolvedEvent({
 				entityId: this.id.value,

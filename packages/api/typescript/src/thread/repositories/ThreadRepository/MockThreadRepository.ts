@@ -1,5 +1,7 @@
 import { injectable } from 'tsyringe-neo'
-import { StopKind } from '@codm/contracts-typescript/wire/enums'
+import { BaseError } from '@codm/core-typescript'
+import { StopKind, TranscriptKind } from '@codm/contracts-typescript/wire/enums'
+import type { DomainErrors } from '../../errors'
 import { askDueAt } from '../../objects/StopAsk'
 import { Thread, type Stop, type TranscriptEntry } from '../../entities/Thread'
 import { ThreadRepository } from './ThreadRepository'
@@ -45,8 +47,14 @@ export class MockThreadRepository extends ThreadRepository {
 		for (const patch of stopResolutions) {
 			const row = this.stopRows.find(s => s.stopId === patch.stopId)
 			if (row) {
+				// The same backstop as the LibSql `resolved_at IS NULL` guard: the second resolver loses.
+				if (row.resolvedAt) {
+					throw new BaseError<DomainErrors>('STOP_ALREADY_RESOLVED', `stop ${patch.stopId} was resolved by someone else first`)
+				}
 				row.resolution = patch.resolution
 				row.resolvedAt = patch.resolvedAt
+				row.answer = patch.answer
+				row.answeredBy = patch.answeredBy
 			}
 		}
 		for (const link of entryLinks) {
@@ -91,6 +99,29 @@ export class MockThreadRepository extends ThreadRepository {
 
 	async nextAskSeq(issueId: string): Promise<number> {
 		return Math.max(0, ...this.stopRows.filter(s => s.issueId === issueId).map(s => s.seq ?? 0)) + 1
+	}
+
+	async findDueAsks(now: Date): Promise<Stop[]> {
+		return this.stopRows
+			.filter(s => s.kind === StopKind.QUESTION_ASKED && !s.resolvedAt && s.dueAt !== undefined && s.dueAt.getTime() <= now.getTime())
+			.sort((a, b) => (a.dueAt?.getTime() ?? 0) - (b.dueAt?.getTime() ?? 0))
+	}
+
+	async openDecisions(): Promise<Stop[]> {
+		return this.stopRows
+			.filter(s => s.kind === StopKind.DECISION_REQUESTED && !s.resolvedAt)
+			.sort((a, b) => a.raisedAt.getTime() - b.raisedAt.getTime())
+	}
+
+	async lastSystemEntryCiting(threadId: string, quotedEntryId: string, since: Date): Promise<Date | undefined> {
+		const citing = this.entries.filter(
+			e =>
+				e.threadId === threadId &&
+				e.kind === TranscriptKind.SYSTEM &&
+				e.quotedEntryId === quotedEntryId &&
+				e.at.getTime() >= since.getTime(),
+		)
+		return citing.reduce<Date | undefined>((latest, e) => (!latest || e.at > latest ? e.at : latest), undefined)
 	}
 
 	async markAskDelivered(entryId: string, deliveredAt: Date, deadlineMinutes: number): Promise<string[]> {

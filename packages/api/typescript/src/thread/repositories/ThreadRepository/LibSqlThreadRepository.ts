@@ -1,10 +1,18 @@
 import { injectable } from 'tsyringe-neo'
-import { and, asc, desc, eq, isNull, max } from 'drizzle-orm'
-import { LibSqlDatabaseDriver, tryCatchAsync, LibSqlTransaction } from '@codm/core-typescript'
+import { and, asc, desc, eq, gte, isNull, lte, max } from 'drizzle-orm'
+import { BaseError, LibSqlDatabaseDriver, tryCatchAsync, LibSqlTransaction } from '@codm/core-typescript'
 import { threads, transcriptEntries, stops } from '@codm/contracts/db'
-import { StopKind, type ProviderKind, type ContactKind, type ThreadStatus, type BufferSize } from '@codm/contracts-typescript/wire/enums'
+import {
+	StopKind,
+	TranscriptKind,
+	type ProviderKind,
+	type ContactKind,
+	type ThreadStatus,
+	type BufferSize,
+} from '@codm/contracts-typescript/wire/enums'
 import { StopAnswerSchema, StopAskSchema } from '@shared/objects'
 import { askDueAt } from '../../objects/StopAsk'
+import type { DomainErrors } from '../../errors'
 import { Thread, ThreadSchema, type MentionGate, type Participant, type Stop, type TranscriptEntry } from '../../entities/Thread'
 import { ThreadRepository } from './ThreadRepository'
 
@@ -122,8 +130,26 @@ export class LibSqlThreadRepository extends ThreadRepository {
 			// The resolution is an UPDATE of a row that already committed — the caller loaded it with
 			// `findStop`, so it exists. One statement per resolution: a single resolve per request is the
 			// only shape the product has, and a CASE-based bulk update would be machinery for nobody.
+			//
+			// CONDITIONAL (slice A2, as on main): only a stop still OPEN is stamped. Two resolvers that both loaded
+			// the stop open — a quoted reply and the panel, an answer and the deadline job — both pass the
+			// aggregate's own `resolvedAt` check; this is where the second one learns it lost. Zero rows ⇒
+			// STOP_ALREADY_RESOLVED, which rolls the caller's whole transaction back, so nothing the loser
+			// recorded beside it (an entry, a confirmation) survives.
 			for (const patch of stopResolutions) {
-				await dbc.update(stops).set({ resolution: patch.resolution, resolvedAt: patch.resolvedAt }).where(eq(stops.id, patch.stopId))
+				const stamped = await dbc
+					.update(stops)
+					.set({
+						resolution: patch.resolution,
+						resolvedAt: patch.resolvedAt,
+						answer: patch.answer ?? null,
+						answeredBy: patch.answeredBy ?? null,
+					})
+					.where(and(eq(stops.id, patch.stopId), isNull(stops.resolvedAt)))
+					.returning({ id: stops.id })
+				if (stamped.length === 0) {
+					throw new BaseError<DomainErrors>('STOP_ALREADY_RESOLVED', `stop ${patch.stopId} was resolved by someone else first`)
+				}
 			}
 			// A late routing (`Thread.linkEntryToIssue`) — the entry committed earlier, unrouted. `issue_id IS NULL`
 			// re-asserted in the UPDATE, so a link can never overwrite one decided at ingest.
@@ -219,6 +245,44 @@ export class LibSqlThreadRepository extends ThreadRepository {
 			.where(and(eq(stops.kind, StopKind.QUESTION_ASKED), isNull(stops.resolvedAt), isNull(stops.dueAt), eq(stops.askEntryId, entryId)))
 			.returning({ id: stops.id })
 		return marked.map(row => row.id)
+	}
+
+	async findDueAsks(now: Date, tx?: LibSqlTransaction): Promise<Stop[]> {
+		const dbc = tx ?? this.driver.db
+		const rows = await dbc
+			.select()
+			.from(stops)
+			.where(and(eq(stops.kind, StopKind.QUESTION_ASKED), isNull(stops.resolvedAt), lte(stops.dueAt, now)))
+			.orderBy(asc(stops.dueAt))
+		return rows.map(row => this.toStop(row))
+	}
+
+	async openDecisions(tx?: LibSqlTransaction): Promise<Stop[]> {
+		const dbc = tx ?? this.driver.db
+		const rows = await dbc
+			.select()
+			.from(stops)
+			.where(and(eq(stops.kind, StopKind.DECISION_REQUESTED), isNull(stops.resolvedAt)))
+			.orderBy(asc(stops.raisedAt))
+		return rows.map(row => this.toStop(row))
+	}
+
+	async lastSystemEntryCiting(threadId: string, quotedEntryId: string, since: Date, tx?: LibSqlTransaction): Promise<Date | undefined> {
+		const dbc = tx ?? this.driver.db
+		const [row] = await dbc
+			.select({ at: transcriptEntries.at })
+			.from(transcriptEntries)
+			.where(
+				and(
+					eq(transcriptEntries.threadId, threadId),
+					gte(transcriptEntries.at, since),
+					eq(transcriptEntries.kind, TranscriptKind.SYSTEM),
+					eq(transcriptEntries.quotedEntryId, quotedEntryId),
+				),
+			)
+			.orderBy(desc(transcriptEntries.at))
+			.limit(1)
+		return row?.at
 	}
 
 	// ── Mapping ───────────────────────────────────────────────────────────────────────────────────

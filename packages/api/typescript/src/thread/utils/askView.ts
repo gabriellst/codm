@@ -1,5 +1,5 @@
 import { AskAnswerKind, StopKind } from '@codm/contracts-typescript/wire/enums'
-import type { StopAsk } from '@shared/objects'
+import type { StopAnswer, StopAsk } from '@shared/objects'
 import type { AskReply, AskView } from '@shared/schemas'
 import { askCode, labelOfAnswer } from '@shared/utils/askCode'
 import type { Stop } from '../entities/Thread'
@@ -53,4 +53,14 @@ export function askViewOf(stop: AskedStop, issueKey: string): AskView | undefine
 	const asked = ASKED_AS[stop.kind]
 	if (!asked || !stop.ask) return undefined
 	return VIEW_OF[asked]({ ...stop, ask: stop.ask }, askCode(issueKey, stop.seq))
+}
+
+/**
+ * An answer as the group and the agent read it (0.13.6 slice A2) — `A) Publicar agora` for an option, exactly
+ * as the question listed it; the person's own words for "Outro"; the recommended option for a default applied.
+ */
+export function answerLineOf(ask: StopAsk | undefined, answer: StopAnswer): string {
+	const chosen = answer.kind === AskAnswerKind.DEFAULT ? answer.default : answer
+	const label = labelOfAnswer(ask, answer)
+	return chosen.kind === AskAnswerKind.OPTION ? `${chosen.optionId}) ${label}` : label
 }

@@ -1,11 +1,82 @@
 import { injectable } from 'tsyringe-neo'
 import { EventHandler } from '@codm/core-typescript'
 import { MailboxItemKind, MailboxTargetKind, StopResolution } from '@codm/contracts-typescript/wire/enums'
+import type { StopAnswer, StopAsk } from '@shared/objects'
+import { answerLineOf } from '../utils/askView'
 import { MailboxRepository } from '@agent/repositories/MailboxRepository'
 import { ThreadRepository } from '../repositories/ThreadRepository'
 import { OpenIssuesReader } from '../services/OpenIssuesReader'
-import type { Stop } from '../entities/Thread'
+import { OPERATOR_PARTICIPANT_ID, type Stop, type Thread } from '../entities/Thread'
 import { ThreadStopResolvedEvent } from '../events/ThreadStopResolvedEvent'
+
+/**
+ * Whether a resolution's resume is queued EVEN WHEN the issue already has work pending (fase 3 of main, ported
+ * in 0.13.6 slice A2). Total over `StopResolution`. An answer to an ask — a person's, or the recommended option
+ * the deadline applied — carries the one thing the session is waiting for: swallowed because another message
+ * was in the queue, the issue would go on without it. The dedup key is the stop, so it is still queued once.
+ * The older resolutions keep riding a turn already coming (`hasPending`).
+ */
+const RESUMES_EVEN_WITH_PENDING: Readonly<Record<StopResolution, boolean>> = {
+	[StopResolution.RETRY]: false,
+	[StopResolution.REVIEW_AND_SEND]: false,
+	[StopResolution.APPROVE]: false,
+	[StopResolution.DENY]: false,
+	[StopResolution.TAKE_OVER]: false,
+	[StopResolution.ANSWER]: true,
+	[StopResolution.DEFAULT_APPLIED]: true,
+	[StopResolution.AUTO_RETRY]: false,
+}
+
+/** What the resumed turn is told — the stop, how it was resolved, and the roster name of who answered. */
+interface ResumeContext {
+	stop: Stop
+	resolution: StopResolution
+	answeredBy?: string
+}
+
+/** The question the stop put, as the agent wrote it. */
+function questionOf(stop: Stop): string {
+	return stop.ask?.question.trim() || stop.detail.trim() || stop.title.trim()
+}
+
+/** An answer as the agent reads it — `A) Publicar agora` for an option (as the group saw it), the text otherwise. */
+function answerLine(ask: StopAsk | undefined, answer: StopAnswer | undefined): string {
+	return answer ? answerLineOf(ask, answer) : '(nenhuma resposta registrada)'
+}
+
+/** The resolutions that existed before the asks: which question was answered, and which answer was chosen. */
+const resolvedText = ({ stop, resolution }: ResumeContext): string => {
+	const question = stop.detail.trim() || stop.title.trim()
+	return [
+		`The operator resolved the stop that halted you — they answered ${resolution}.`,
+		...(question ? [`What you had asked: ${question}`] : []),
+		'Continue this issue from where you stopped.',
+	].join('\n')
+}
+
+/** What the resumed turn is told, by resolution — total over `StopResolution`. */
+const RESUME_TEXT: Readonly<Record<StopResolution, (context: ResumeContext) => string>> = {
+	[StopResolution.RETRY]: resolvedText,
+	[StopResolution.REVIEW_AND_SEND]: resolvedText,
+	[StopResolution.APPROVE]: resolvedText,
+	[StopResolution.DENY]: resolvedText,
+	[StopResolution.TAKE_OVER]: resolvedText,
+	// A person answered the ask: the question and the answer itself — an option as the group read it, or their
+	// own words ("Outro") — and who gave it.
+	[StopResolution.ANSWER]: ({ stop, answeredBy }) =>
+		[
+			`Resposta à pergunta "${questionOf(stop)}": ${answerLine(stop.ask, stop.answer)}${answeredBy ? ` (respondido por ${answeredBy})` : ''}`,
+			'Continue esta tarefa com essa resposta.',
+		].join('\n'),
+	// Nobody answered by the deadline: the issue goes on with the option it recommended.
+	[StopResolution.DEFAULT_APPLIED]: ({ stop }) =>
+		[
+			`Ninguém respondeu à pergunta "${questionOf(stop)}" no prazo — siga com a recomendada: ${answerLine(stop.ask, stop.answer)}`,
+			'Continue esta tarefa de onde parou.',
+		].join('\n'),
+	// The supervisor's retry is not on this line; never resolved here.
+	[StopResolution.AUTO_RETRY]: resolvedText,
+}
 
 /**
  * "Resolvi" has to mean "the agent went back to work" (spec 2026-07-31, decision 2).
@@ -64,7 +135,11 @@ export class ResumeIssueOnStopResolved extends EventHandler<typeof ThreadStopRes
 		// coming for this target" and the dispatcher already serializes per target — so when the
 		// orchestrator has already steered this issue (decision 1's path, carrying the operator's own
 		// words) the console's resolution rides that turn instead of scheduling a second one.
-		if (await this.mailbox.hasPending(MailboxTargetKind.ISSUE, issueId)) return
+		// An ANSWER to an ask is the exception (`RESUMES_EVEN_WITH_PENDING`): it carries what the session waits for.
+		if (!RESUMES_EVEN_WITH_PENDING[resolution] && (await this.mailbox.hasPending(MailboxTargetKind.ISSUE, issueId))) return
+
+		const thread = stop.answeredBy ? await this.threads.findById(threadId) : undefined
+		const text = RESUME_TEXT[resolution]({ stop, resolution, answeredBy: answererName(thread, stop.answeredBy) })
 
 		await this.mailbox.enqueue({
 			ownerId: stop.ownerId,
@@ -74,7 +149,7 @@ export class ResumeIssueOnStopResolved extends EventHandler<typeof ThreadStopRes
 			// The posture the FACT carries (Decision 7): the resolver's, reduced by the resolution — an APPROVE
 			// from someone who may elevate resumes in BYPASS, a DENY always in AUTO.
 			posture,
-			payload: { issueId, threadId, key: issue.key, title: issue.title, text: this.resumeText(stop, resolution) },
+			payload: { issueId, threadId, key: issue.key, title: issue.title, text },
 			// THE KEY IS THE STOP, and the choice is the same one `IngestChannelMessage` makes when it
 			// keys on the ENTRY: the dedup key is the unique CAUSE of the work, never the target of it.
 			// A stop is resolved once, so the at-least-once outbox redelivering this fact re-inserts,
@@ -84,24 +159,13 @@ export class ResumeIssueOnStopResolved extends EventHandler<typeof ThreadStopRes
 			dedupKey: `resume:${stopId}`,
 		})
 	}
+}
 
-	/**
-	 * The prompt the resumed turn is handed.
-	 *
-	 * ### The operator's own words are not available on this path, and pretending otherwise would lie
-	 * `ResolveStop` takes `{ ownerId, stopId, resolution }` — the resolution is a closed enum
-	 * (`StopResolution`) and carries no prose; the only free text on a Stop is `title`/`detail`, which
-	 * is what the AGENT wrote when it stopped. So what this can honestly say is: which question was
-	 * answered, and which of the applicable answers was chosen. The operator's actual sentence reaches
-	 * the issue by the OTHER path — the orchestrator steering with the conversation's own text
-	 * (decision 1) — which is why that path exists rather than being folded into this one.
-	 */
-	private resumeText(stop: Stop, resolution: StopResolution): string {
-		const question = stop.detail.trim() || stop.title.trim()
-		return [
-			`The operator resolved the stop that halted you — they answered ${resolution}.`,
-			...(question ? [`What you had asked: ${question}`] : []),
-			'Continue this issue from where you stopped.',
-		].join('\n')
-	}
+/**
+ * The roster name of who answered — never a raw address: `undefined` when the roster has no name, or when the
+ * name it keeps IS the address (the group snapshot stores a member with no contact-book name under its own id).
+ */
+function answererName(thread: Thread | undefined, participantId: string | undefined): string | undefined {
+	const name = participantId ? thread?.rosterNameOf(participantId) : undefined
+	return name === participantId && participantId !== OPERATOR_PARTICIPANT_ID ? undefined : name
 }

@@ -19,6 +19,9 @@ export type ThreadDomainErrors =
 	| 'ASK_OPTION_UNKNOWN'
 	| 'ASK_OPTIONS_DUPLICATED'
 	| 'ASK_DEFAULT_REQUIRED'
+	// Answering it (slice A2): an ANSWER that carries no answer, and a default applied before its deadline.
+	| 'ASK_ANSWER_REQUIRED'
+	| 'ASK_NOT_DUE'
 	// Soft delete (thread-deletion spec, decision 8) — `Thread.delete()` refuses a second deletion.
 	| 'THREAD_ALREADY_DELETED'
 	// The operator's custom prompt is capped: it rides in EVERY turn this conversation answers, so an
@@ -110,6 +113,8 @@ registerErrorCodes({
 	ASK_OPTION_UNKNOWN: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	ASK_OPTIONS_DUPLICATED: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	ASK_DEFAULT_REQUIRED: HttpStatusCode.UNPROCESSABLE_ENTITY,
+	ASK_ANSWER_REQUIRED: HttpStatusCode.UNPROCESSABLE_ENTITY,
+	ASK_NOT_DUE: HttpStatusCode.UNPROCESSABLE_ENTITY,
 	// CONFLICT, not 422: the request is well-formed and was legal a moment ago — the row simply moved on.
 	// Same status THREAD_ALREADY_ATTACHED carries, for the same "you are acting on a stale screen" cause.
 	THREAD_ALREADY_DELETED: HttpStatusCode.CONFLICT,
