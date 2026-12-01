@@ -87,12 +87,12 @@ export class AskOperator extends Handler<typeof AskOperatorInputSchema, typeof A
 						stopId,
 						issueId: input.issueId,
 						threadId: input.threadId,
-						kind: asked?.kind ?? StopKind.HUMAN_REQUESTED,
+						kind: asked.kind,
 						detail: input.question,
 						source: FactSource.DECLARED,
-						ask: asked?.toAsk(),
+						ask: asked.toAsk(),
 						// A deadline only means something on a question: a decision waits for a person.
-						deadlineMinutes: asked?.kind === StopKind.QUESTION_ASKED ? input.deadlineMinutes : undefined,
+						deadlineMinutes: asked.kind === StopKind.QUESTION_ASKED ? input.deadlineMinutes : undefined,
 					},
 				}),
 				tx,
@@ -108,9 +108,12 @@ export class AskOperator extends Handler<typeof AskOperatorInputSchema, typeof A
 	 * and dead-lettered after the tool had already answered `delivered: true`.
 	 *
 	 * The question is CUT to an ask's length (`ASK_QUESTION_MAX`) — the full words stay in the stop's `detail`.
+	 *
+	 * EVERY question is an ask (dono, 30/11: "a parte das perguntas não aparecem"): one asked without options is
+	 * a 🔒 decision answered only by "Outro" — it shows in the panel's "Esperando resposta", is answered by a
+	 * quoted reply and is reminded every 4 h, like any question with no recommended option.
 	 */
-	private askOf(input: this['input']): StopAsk | undefined {
-		if (input.options === undefined && input.recommended === undefined) return undefined
+	private askOf(input: this['input']): StopAsk {
 		const question = input.question.length > ASK_QUESTION_MAX ? `${input.question.slice(0, ASK_QUESTION_MAX - 1)}…` : input.question
 		return StopAsk.withOptions({ question, labels: input.options ?? [], recommended: input.recommended })
 	}

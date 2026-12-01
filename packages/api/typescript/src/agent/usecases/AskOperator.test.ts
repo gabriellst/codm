@@ -65,7 +65,7 @@ describe('AskOperator — fire-and-forget, exactly one stop fact (AC-6.10)', () 
 	 * ledger AND the outbox — not a single `find` — so a hypothetical double-publish (e.g. one call
 	 * that both raises a stop AND records a duplicate) cannot hide behind "a row exists".
 	 */
-	it('produces EXACTLY ONE AgentRunStopRaisedEvent, kind HUMAN_REQUESTED, detail === question, counted on events + outbox', async () => {
+	it('produces EXACTLY ONE AgentRunStopRaisedEvent, kind DECISION_REQUESTED, detail === question, counted on events + outbox', async () => {
 		const useCase = testBed.resolve(AskOperator)
 		const eventRepo = testBed.resolve(DomainEventRepository)
 		const before = await testBed.probe().snapshot(COUNTED)
@@ -76,7 +76,7 @@ describe('AskOperator — fire-and-forget, exactly one stop fact (AC-6.10)', () 
 		const stops = await eventRepo.findByType(AgentRunStopRaisedEvent)
 		expect(stops).toHaveLength(1)
 		expect(stops[0]?.payload.stopId).toBe(out.stopId)
-		expect(stops[0]?.payload.kind).toBe(StopKind.HUMAN_REQUESTED)
+		expect(stops[0]?.payload.kind).toBe(StopKind.DECISION_REQUESTED)
 		expect(stops[0]?.payload.detail).toBe(question)
 		expect(stops[0]?.payload.source).toBe(FactSource.DECLARED)
 
@@ -146,12 +146,14 @@ describe('AskOperator — options, the recommended one and the deadline (0.13.6)
 		expect(fact.deadlineMinutes).toBeUndefined()
 	})
 
-	it('without options it is the question of before — HUMAN_REQUESTED, no ask', async () => {
+	it('without options it is still an ask — a 🔒 decision answered by "Outro", so the panel shows it (dono, 30/11)', async () => {
 		await testBed.resolve(AskOperator).execute({ ownerId, issueId, threadId, question })
 
 		const fact = await onlyFact()
-		expect(fact.kind).toBe(StopKind.HUMAN_REQUESTED)
-		expect(fact.ask).toBeUndefined()
+		expect(fact.kind).toBe(StopKind.DECISION_REQUESTED)
+		expect(fact.ask?.question).toBe(question)
+		expect(fact.ask?.options).toEqual([])
+		expect(fact.ask?.default).toBeUndefined()
 		expect(fact.deadlineMinutes).toBeUndefined()
 	})
 
