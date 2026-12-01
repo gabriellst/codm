@@ -5,6 +5,7 @@ import { ConsumedMessageRepository, type ConsumeInput } from './ConsumedMessageR
 export class MockConsumedMessageRepository extends ConsumedMessageRepository {
 	private seen = new Set<string>()
 	private links = new Map<string, { threadId: string; entryId: string }>()
+	private claimedAt = new Map<string, Date>()
 
 	private key(channelId: string, platformMessageId: string): string {
 		return `${channelId}:${platformMessageId}`
@@ -14,6 +15,7 @@ export class MockConsumedMessageRepository extends ConsumedMessageRepository {
 		const k = this.key(input.channelId, input.platformMessageId)
 		if (this.seen.has(k)) return false
 		this.seen.add(k)
+		this.claimedAt.set(k, new Date())
 		return true
 	}
 
@@ -28,6 +30,13 @@ export class MockConsumedMessageRepository extends ConsumedMessageRepository {
 	async findPlatformId(entryId: string): Promise<string | undefined> {
 		for (const [key, link] of this.links) {
 			if (link.entryId === entryId) return key.slice(key.indexOf(':') + 1)
+		}
+		return undefined
+	}
+
+	async deliveredAt(entryId: string): Promise<Date | undefined> {
+		for (const [key, link] of this.links) {
+			if (link.entryId === entryId) return this.claimedAt.get(key)
 		}
 		return undefined
 	}

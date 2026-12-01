@@ -53,4 +53,12 @@ export abstract class ConsumedMessageRepository {
 	 * never reached the channel (a whisper, an audit line) or predates the ledger link.
 	 */
 	abstract findPlatformId(entryId: string, tx?: Transaction): Promise<string | undefined>
+
+	/**
+	 * WHEN the entry reached the channel — the instant its outbound row was claimed, i.e. when the gateway
+	 * accepted the send (0.13.6 slice A2). A question's deadline is counted from this same instant
+	 * (`markAskDelivered`), so `dueAt − deliveredAt` is the deadline the group was promised. `undefined` when the
+	 * entry never reached the channel.
+	 */
+	abstract deliveredAt(entryId: string, tx?: Transaction): Promise<Date | undefined>
 }

@@ -71,6 +71,16 @@ export class LibSqlConsumedMessageRepository extends ConsumedMessageRepository {
 		return rows[0]?.platformMessageId
 	}
 
+	async deliveredAt(entryId: string, tx?: LibSqlTransaction): Promise<Date | undefined> {
+		const dbc = tx ?? this.driver.db
+		const rows = await dbc
+			.select({ consumedAt: consumedMessages.consumedAt })
+			.from(consumedMessages)
+			.where(eq(consumedMessages.entryId, entryId))
+			.limit(1)
+		return rows[0]?.consumedAt
+	}
+
 	async has(channelId: string, platformMessageId: string, tx?: LibSqlTransaction): Promise<boolean> {
 		const dbc = tx ?? this.driver.db
 		const rows = await dbc
