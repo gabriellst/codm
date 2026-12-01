@@ -2715,6 +2715,7 @@ type ConfigureModelJSONBody struct {
 type GetNeedsYouPanel200JSONResponseBodyStopsAsk0 struct {
 	Code            string                                                `json:"code"`
 	Kind            string                                                `json:"kind"`
+	Number          *int                                                  `json:"number,omitempty"`
 	Question        string                                                `json:"question"`
 	ReleaseRequired bool                                                  `json:"releaseRequired"`
 	Reply           GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply `json:"reply"`
@@ -2738,12 +2739,14 @@ type GetNeedsYouPanel200JSONResponseBody_Stops_Ask_0_Reply struct {
 
 // GetNeedsYouPanel200JSONResponseBodyStopsAsk1 defines parameters for GetNeedsYouPanel.
 type GetNeedsYouPanel200JSONResponseBodyStopsAsk1 struct {
-	Code         string                                                `json:"code"`
-	DefaultLabel string                                                `json:"defaultLabel"`
-	DueAt        *string                                               `json:"dueAt,omitempty"`
-	Kind         string                                                `json:"kind"`
-	Question     string                                                `json:"question"`
-	Reply        GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply `json:"reply"`
+	Code            string                                                `json:"code"`
+	DefaultLabel    string                                                `json:"defaultLabel"`
+	DefaultOptionId *string                                               `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                               `json:"dueAt,omitempty"`
+	Kind            string                                                `json:"kind"`
+	Number          *int                                                  `json:"number,omitempty"`
+	Question        string                                                `json:"question"`
+	Reply           GetNeedsYouPanel200JSONResponseBody_Stops_Ask_1_Reply `json:"reply"`
 }
 
 // GetNeedsYouPanel200JSONResponseBodyStopsAsk1Reply0 defines parameters for GetNeedsYouPanel.

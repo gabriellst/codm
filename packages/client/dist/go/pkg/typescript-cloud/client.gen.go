@@ -1453,6 +1453,7 @@ type RequestPanelActionJSONBody4 struct {
 type GetPanelBoard200JSONResponseBodyIssuesOpenAsks0 struct {
 	Code            string                                                   `json:"code"`
 	Kind            string                                                   `json:"kind"`
+	Number          *int                                                     `json:"number,omitempty"`
 	Question        string                                                   `json:"question"`
 	ReleaseRequired bool                                                     `json:"releaseRequired"`
 	Reply           GetPanelBoard200JSONResponseBody_Issues_OpenAsks_0_Reply `json:"reply"`
@@ -1476,12 +1477,14 @@ type GetPanelBoard200JSONResponseBody_Issues_OpenAsks_0_Reply struct {
 
 // GetPanelBoard200JSONResponseBodyIssuesOpenAsks1 defines parameters for GetPanelBoard.
 type GetPanelBoard200JSONResponseBodyIssuesOpenAsks1 struct {
-	Code         string                                                   `json:"code"`
-	DefaultLabel string                                                   `json:"defaultLabel"`
-	DueAt        *string                                                  `json:"dueAt,omitempty"`
-	Kind         string                                                   `json:"kind"`
-	Question     string                                                   `json:"question"`
-	Reply        GetPanelBoard200JSONResponseBody_Issues_OpenAsks_1_Reply `json:"reply"`
+	Code            string                                                   `json:"code"`
+	DefaultLabel    string                                                   `json:"defaultLabel"`
+	DefaultOptionId *string                                                  `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                                  `json:"dueAt,omitempty"`
+	Kind            string                                                   `json:"kind"`
+	Number          *int                                                     `json:"number,omitempty"`
+	Question        string                                                   `json:"question"`
+	Reply           GetPanelBoard200JSONResponseBody_Issues_OpenAsks_1_Reply `json:"reply"`
 }
 
 // GetPanelBoard200JSONResponseBodyIssuesOpenAsks1Reply0 defines parameters for GetPanelBoard.
@@ -1514,6 +1517,7 @@ type RequestPanelCodeJSONBody struct {
 type GetPanelIssue200JSONResponseBodyOpenStopsAsk0 struct {
 	Code            string                                                 `json:"code"`
 	Kind            string                                                 `json:"kind"`
+	Number          *int                                                   `json:"number,omitempty"`
 	Question        string                                                 `json:"question"`
 	ReleaseRequired bool                                                   `json:"releaseRequired"`
 	Reply           GetPanelIssue200JSONResponseBody_OpenStops_Ask_0_Reply `json:"reply"`
@@ -1537,12 +1541,14 @@ type GetPanelIssue200JSONResponseBody_OpenStops_Ask_0_Reply struct {
 
 // GetPanelIssue200JSONResponseBodyOpenStopsAsk1 defines parameters for GetPanelIssue.
 type GetPanelIssue200JSONResponseBodyOpenStopsAsk1 struct {
-	Code         string                                                 `json:"code"`
-	DefaultLabel string                                                 `json:"defaultLabel"`
-	DueAt        *string                                                `json:"dueAt,omitempty"`
-	Kind         string                                                 `json:"kind"`
-	Question     string                                                 `json:"question"`
-	Reply        GetPanelIssue200JSONResponseBody_OpenStops_Ask_1_Reply `json:"reply"`
+	Code            string                                                 `json:"code"`
+	DefaultLabel    string                                                 `json:"defaultLabel"`
+	DefaultOptionId *string                                                `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                                `json:"dueAt,omitempty"`
+	Kind            string                                                 `json:"kind"`
+	Number          *int                                                   `json:"number,omitempty"`
+	Question        string                                                 `json:"question"`
+	Reply           GetPanelIssue200JSONResponseBody_OpenStops_Ask_1_Reply `json:"reply"`
 }
 
 // GetPanelIssue200JSONResponseBodyOpenStopsAsk1Reply0 defines parameters for GetPanelIssue.
@@ -1780,6 +1786,7 @@ type SyncPanelRosterJSONBody struct {
 type SyncPanelRosterJSONBodyGroupsOpenStopsAsk0 struct {
 	Code            string                                               `json:"code"`
 	Kind            string                                               `json:"kind"`
+	Number          *int                                                 `json:"number,omitempty"`
 	Question        string                                               `json:"question"`
 	ReleaseRequired bool                                                 `json:"releaseRequired"`
 	Reply           SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply `json:"reply"`
@@ -1803,12 +1810,14 @@ type SyncPanelRosterJSONBody_Groups_OpenStops_Ask_0_Reply struct {
 
 // SyncPanelRosterJSONBodyGroupsOpenStopsAsk1 defines parameters for SyncPanelRoster.
 type SyncPanelRosterJSONBodyGroupsOpenStopsAsk1 struct {
-	Code         string                                               `json:"code"`
-	DefaultLabel string                                               `json:"defaultLabel"`
-	DueAt        *string                                              `json:"dueAt,omitempty"`
-	Kind         string                                               `json:"kind"`
-	Question     string                                               `json:"question"`
-	Reply        SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply `json:"reply"`
+	Code            string                                               `json:"code"`
+	DefaultLabel    string                                               `json:"defaultLabel"`
+	DefaultOptionId *string                                              `json:"defaultOptionId,omitempty"`
+	DueAt           *string                                              `json:"dueAt,omitempty"`
+	Kind            string                                               `json:"kind"`
+	Number          *int                                                 `json:"number,omitempty"`
+	Question        string                                               `json:"question"`
+	Reply           SyncPanelRosterJSONBody_Groups_OpenStops_Ask_1_Reply `json:"reply"`
 }
 
 // SyncPanelRosterJSONBodyGroupsOpenStopsAsk1Reply0 defines parameters for SyncPanelRoster.

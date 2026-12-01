@@ -1128,6 +1128,24 @@
 				"unavailable": "Link unavailable"
 			}
 		},
+		"asks": {
+			"title": "Waiting for an answer ({{count}})",
+			"hint": "answer here or in the group by quoting the message",
+			"list": "Open questions",
+			"number": "{{n}} ·",
+			"kind": {
+				"question": "❓ Question",
+				"blocked": "🔒 Blocked — no recommendation"
+			},
+			"option": "{{letter}}) {{label}}",
+			"recommended": "⭐ recommended",
+			"other": "Other: write your answer…",
+			"goesOnAt": "No answer by {{time}}, I go on with {{choice}}",
+			"goesOnAfterDelivery": "No answer in time, I go on with {{choice}} — the clock starts when the question reaches the group",
+			"choiceOption": "{{letter}} (⭐)",
+			"choiceText": "“{{label}}”",
+			"blocked": "Stopped until someone answers · reminder in the group every 4 h"
+		},
 		"action": {
 			"sending": "Sending…",
 			"sent": "Request sent — codm does it within 15 seconds.",

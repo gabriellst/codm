@@ -8,6 +8,7 @@ import {
 	listPanelGroupsQueryOptions,
 	listPanelMembersQueryOptions,
 	type GetPanelIdentityQueryResponse,
+	type GetPanelIssueQueryResponse,
 	type ListPanelGroupsQueryResponse,
 } from '@codm/client-typescript/typescript-cloud'
 import { mockQuery } from '@/storybook'
@@ -20,6 +21,7 @@ import {
 	PANEL_GROUPS,
 	PANEL_GROUPS_ONE,
 	PANEL_ISSUE_APP12,
+	PANEL_ISSUE_APP12_ASKS,
 	PANEL_ME_NOBODY,
 	PANEL_ME_RELEASER,
 	PANEL_MEMBERS,
@@ -61,9 +63,13 @@ const withPanel: Decorator = (Story, context) => {
 	)
 }
 
-const handlers = (me: GetPanelIdentityQueryResponse, groups: ListPanelGroupsQueryResponse = PANEL_GROUPS_ONE) => [
+const handlers = (
+	me: GetPanelIdentityQueryResponse,
+	groups: ListPanelGroupsQueryResponse = PANEL_GROUPS_ONE,
+	issue: GetPanelIssueQueryResponse = PANEL_ISSUE_APP12,
+) => [
 	mockQuery(getPanelBoardQueryOptions(PANEL_TOKEN), PANEL_BOARD),
-	mockQuery(getPanelIssueQueryOptions(PANEL_TOKEN, ISSUE_APP12), PANEL_ISSUE_APP12),
+	mockQuery(getPanelIssueQueryOptions(PANEL_TOKEN, ISSUE_APP12), issue),
 	mockQuery(getPanelIdentityQueryOptions(PANEL_TOKEN), me),
 	mockQuery(listPanelMembersQueryOptions(PANEL_TOKEN), PANEL_MEMBERS),
 	mockQuery(listPanelGroupsQueryOptions(PANEL_TOKEN), groups),
@@ -99,14 +105,41 @@ export const BoardPhone: Story = {
 	globals: { viewport: { value: 'mobile2', isRotated: false } },
 }
 
-/** N5 — one task on a wide screen: the task list, the conversation with the open decision, artifacts and details. */
+/** N5 + N11 — one task on a wide screen: the task list, ONE open decision pinned on top ("Esperando resposta (1)", no
+ *  number, locked copy for who may release, "Outro" under the options), the conversation, artifacts and details. */
 export const TaskWide: Story = {
 	parameters: { panel: { hash: 'APP-12' } satisfies PanelParameters },
 }
 
-/** N2 — the task on a phone: header, Conversa / Artefatos tabs, the decision card, the steer field. */
+/** N2 + N11 — the task on a phone: header, Conversa / Artefatos tabs, the pinned decision card, the steer field. */
 export const TaskPhone: Story = {
 	parameters: { panel: { hash: 'APP-12' } satisfies PanelParameters },
+	globals: { viewport: { value: 'mobile2', isRotated: false } },
+}
+
+/** N11 — two open questions: numbered 1 and 2, ⭐ on the recommended option with its deadline, the second 🔒 blocked. */
+export const TaskWideTwoAsks: Story = {
+	parameters: {
+		panel: { hash: 'APP-12' } satisfies PanelParameters,
+		msw: { handlers: handlers(PANEL_ME_RELEASER, PANEL_GROUPS_ONE, PANEL_ISSUE_APP12_ASKS) },
+	},
+}
+
+/** N11 on a phone (390 px): the two questions stack under the task header, rows full width, "Outro" under each. */
+export const TaskPhoneTwoAsks: Story = {
+	parameters: {
+		panel: { hash: 'APP-12' } satisfies PanelParameters,
+		msw: { handlers: handlers(PANEL_ME_RELEASER, PANEL_GROUPS_ONE, PANEL_ISSUE_APP12_ASKS) },
+	},
+	globals: { viewport: { value: 'mobile2', isRotated: false } },
+}
+
+/** N11 for a visitor who has not identified: the questions read-only, "Identificar-me" at the foot. */
+export const TaskTwoAsksNobody: Story = {
+	parameters: {
+		panel: { hash: 'APP-12' } satisfies PanelParameters,
+		msw: { handlers: handlers(PANEL_ME_NOBODY, PANEL_GROUPS_ONE, PANEL_ISSUE_APP12_ASKS) },
+	},
 	globals: { viewport: { value: 'mobile2', isRotated: false } },
 }
 

@@ -1128,6 +1128,24 @@
 				"unavailable": "Link indisponível"
 			}
 		},
+		"asks": {
+			"title": "Esperando resposta ({{count}})",
+			"hint": "responda aqui ou no grupo citando a mensagem",
+			"list": "Perguntas abertas",
+			"number": "{{n}} ·",
+			"kind": {
+				"question": "❓ Pergunta",
+				"blocked": "🔒 Bloqueada — sem recomendada"
+			},
+			"option": "{{letter}}) {{label}}",
+			"recommended": "⭐ recomendada",
+			"other": "Outro: escreva sua resposta…",
+			"goesOnAt": "Sem resposta até {{time}}, sigo com {{choice}}",
+			"goesOnAfterDelivery": "Sem resposta no prazo, sigo com {{choice}} — o prazo conta de quando a pergunta chega ao grupo",
+			"choiceOption": "{{letter}} (⭐)",
+			"choiceText": "“{{label}}”",
+			"blocked": "Parada até alguém responder · lembrete no grupo a cada 4 h"
+		},
 		"action": {
 			"sending": "Enviando…",
 			"sent": "Pedido enviado — o codm faz em até 15 segundos.",

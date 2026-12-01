@@ -44,6 +44,7 @@ const OPEN_STOP = {
 
 const DECISION = '019e4d24-6524-7041-9e1c-8108180cde51'
 const QUESTION = '019e4d24-6524-7041-9e1c-8108180cde52'
+const RECOMMENDED_STOP = '019e4d24-6524-7041-9e1c-8108180cde53'
 /** Fase 3 — the asks as the daemon reports them (`askViewOf`): a decision that publishes, a free-text question. */
 const DECISION_ASK: PanelOpenStop = {
 	stopId: DECISION,
@@ -241,6 +242,53 @@ describe('panel — acting as an identified member', () => {
 		// The board card carries the issue's open asks (the same views), in that order — a plain stop is not an ask.
 		const card = (await testBed.resolve(GetPanelBoard).execute({ token })).issues.find(row => row.issueId === ISSUE)
 		expect(card?.openAsks).toEqual([DECISION_ASK.ask, QUESTION_ASK.ask].filter(ask => ask !== undefined))
+	})
+
+	it('perguntas com recomendada — a roster with `number` / `defaultOptionId` round-trips, an older one still validates, and "Outro" is offered on an ask with options', async () => {
+		const { token, beto } = await identifiedGroup()
+		const RECOMMENDED: PanelOpenStop = {
+			stopId: RECOMMENDED_STOP,
+			issueId: ISSUE,
+			kind: StopKind.QUESTION_ASKED,
+			resolutions: [],
+			ask: {
+				kind: StopKind.QUESTION_ASKED,
+				code: 'APP-1 · D3',
+				number: 3,
+				question: 'Publico agora ou no fim do dia?',
+				reply: {
+					kind: AskAnswerKind.OPTION,
+					options: [
+						{ id: 'A', label: 'Publicar agora' },
+						{ id: 'B', label: 'Esperar o fim do dia' },
+					],
+				},
+				defaultLabel: 'Publicar agora',
+				defaultOptionId: 'A',
+				dueAt: '2026-11-30T12:00:00.000Z',
+			},
+		}
+		const NUMBERED_DECISION: PanelOpenStop = { ...DECISION_ASK, ask: DECISION_ASK.ask && { ...DECISION_ASK.ask, number: 1 } }
+		// DECISION_ASK / QUESTION_ASK carry neither field — the roster an older daemon pushes; both shapes in one push.
+		await testBed.resolve(SyncPanelRoster).execute({
+			ownerId: OWNER,
+			groups: [{ threadId: GROUP, members: [ANA, BETO], openStops: [NUMBERED_DECISION, QUESTION_ASK, RECOMMENDED] }],
+		})
+
+		// The page and the board card read them back as the daemon sent them — the new fields intact, the old asks unchanged.
+		const { openStops } = await testBed.resolve(GetPanelIssue).execute({ token, issueId: ISSUE })
+		expect(openStops.map(stop => stop.ask)).toEqual([NUMBERED_DECISION.ask, QUESTION_ASK.ask, RECOMMENDED.ask])
+		const card = (await testBed.resolve(GetPanelBoard).execute({ token })).issues.find(row => row.issueId === ISSUE)
+		expect(card?.openAsks).toEqual([NUMBERED_DECISION.ask, QUESTION_ASK.ask, RECOMMENDED.ask].filter(ask => ask !== undefined))
+
+		// "Outro": free text on a question that lists options is an offered answer.
+		const { actionId } = await act(token, beto, {
+			kind: PanelActionKind.ANSWER_ASK,
+			issueId: ISSUE,
+			stopId: RECOMMENDED_STOP,
+			answer: { kind: AskAnswerKind.TEXT, text: 'Publicar só amanhã cedo' },
+		})
+		expect((await pull()).actions.map(action => action.actionId)).toEqual([actionId])
 	})
 
 	it('the outcome round-trips: the daemon reports, the page reads DONE / REFUSED with the code — first report wins', async () => {
