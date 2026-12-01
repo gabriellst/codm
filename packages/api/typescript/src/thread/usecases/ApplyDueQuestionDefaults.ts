@@ -3,12 +3,12 @@ import { BaseError, CommandQueue, Handler, LoggingService, tryCatchAsync, z } fr
 import { AskAnswerKind, MessageAuthor, PermissionPosture, StopResolution, TranscriptKind } from '@codm/contracts-typescript/wire/enums'
 import { CloudSession } from '@shared/services/CloudSession'
 import { resolveThreadLanguage } from '@shared/i18n/messages'
-import { IssueRepository } from '@issue/repositories/IssueRepository'
 import { IssueHold } from '@issue/services/IssueHold'
 import type { Stop } from '../entities/Thread'
 import { ThreadRepository } from '../repositories/ThreadRepository'
 import { ConsumedMessageRepository } from '../repositories/ConsumedMessageRepository'
 import { ChannelConnectivity } from '../services/ChannelConnectivity'
+import { OpenIssuesReader } from '../services/OpenIssuesReader'
 import { THREAD_MESSAGES } from '../i18n/messages'
 import { answerLineOf } from '../utils/askView'
 import type { DomainErrors } from '../errors'
@@ -69,7 +69,7 @@ export class ApplyDueQuestionDefaults extends Handler<
 
 	constructor(
 		private readonly threads: ThreadRepository,
-		private readonly issues: IssueRepository,
+		private readonly openIssues: OpenIssuesReader,
 		private readonly hold: IssueHold,
 		private readonly connectivity: ChannelConnectivity,
 		private readonly consumed: ConsumedMessageRepository,
@@ -104,7 +104,8 @@ export class ApplyDueQuestionDefaults extends Handler<
 	private async apply(due: Stop, now: Date): Promise<'APPLIED' | Wait> {
 		if (!due.issueId || (await this.hold.isHeld(due.issueId))) return 'HELD'
 		const thread = await this.threads.findById(due.threadId)
-		const issue = await this.issues.findById(due.issueId)
+		// Only a task still OPEN goes on — the seam the resume reads, so the notice never promises a resume nobody runs.
+		const issue = (await this.openIssues.openIssues(due.threadId)).find(open => open.issueId === due.issueId)
 		if (!thread || thread.deletedAt || !issue) return 'GONE'
 		if (!(await this.connectivity.isConnected(thread.channelId))) return 'NOT_LISTENING'
 
@@ -132,7 +133,7 @@ export class ApplyDueQuestionDefaults extends Handler<
 					deadlineMinutes: deadlineMinutes && deadlineMinutes > 0 ? deadlineMinutes : undefined,
 					answer: fallback ? answerLineOf(stop.ask, { kind: AskAnswerKind.DEFAULT, default: fallback }) : '',
 				}),
-				issueId: issue.id.value,
+				issueId: issue.issueId,
 				quotedEntry: stop.askEntryId ? { entryId: stop.askEntryId, threadId: current.id.value } : undefined,
 				at: now,
 			})

@@ -3,11 +3,11 @@ import { CommandQueue, Handler, LoggingService, tryCatchAsync, z } from '@codm/c
 import { MessageAuthor, TranscriptKind } from '@codm/contracts-typescript/wire/enums'
 import { CloudSession } from '@shared/services/CloudSession'
 import { resolveThreadLanguage } from '@shared/i18n/messages'
-import { IssueRepository } from '@issue/repositories/IssueRepository'
 import type { Stop } from '../entities/Thread'
 import { ThreadRepository } from '../repositories/ThreadRepository'
 import { ConsumedMessageRepository } from '../repositories/ConsumedMessageRepository'
 import { ChannelConnectivity } from '../services/ChannelConnectivity'
+import { OpenIssuesReader } from '../services/OpenIssuesReader'
 import { THREAD_MESSAGES } from '../i18n/messages'
 import type { DeliverChannelMessage } from './DeliverChannelMessage'
 
@@ -42,7 +42,7 @@ export const REMIND_BLOCKED_DECISIONS_INTERVAL_MS = 5 * 60 * 1000
  *
  * ### What waits
  * A channel not connected (the reminder could not reach the group — it goes out on the first tick after), a task
- * no longer open, a conversation deleted. An answered decision is no longer open, so it is never reminded.
+ * no longer open (completed or archived — `OpenIssuesReader`, the seam the resume reads), a conversation deleted. An answered decision is no longer open, so it is never reminded.
  */
 @injectable()
 export class RemindBlockedDecisions extends Handler<typeof RemindBlockedDecisionsInputSchema, typeof RemindBlockedDecisionsOutputSchema> {
@@ -55,7 +55,7 @@ export class RemindBlockedDecisions extends Handler<typeof RemindBlockedDecision
 
 	constructor(
 		private readonly threads: ThreadRepository,
-		private readonly issues: IssueRepository,
+		private readonly openIssues: OpenIssuesReader,
 		private readonly connectivity: ChannelConnectivity,
 		private readonly consumed: ConsumedMessageRepository,
 		private readonly session: CloudSession,
@@ -84,8 +84,10 @@ export class RemindBlockedDecisions extends Handler<typeof RemindBlockedDecision
 		if (now.getTime() - (last ?? due.raisedAt).getTime() < BLOCKED_REMINDER_EVERY_MS) return false
 
 		const thread = await this.threads.findById(due.threadId)
-		const issue = await this.issues.findById(due.issueId)
-		if (!thread || thread.deletedAt || !issue || issue.archived) return false
+		// The task must still be OPEN (not completed, not archived) — the same seam the resume reads, so a decision
+		// left open on a finished task is never reminded.
+		const issue = (await this.openIssues.openIssues(due.threadId)).find(open => open.issueId === due.issueId)
+		if (!thread || thread.deletedAt || !issue) return false
 		if (!(await this.connectivity.isConnected(thread.channelId))) return false
 
 		const identity = thread.language ? undefined : await tryCatchAsync(() => this.session.identity())
@@ -103,7 +105,7 @@ export class RemindBlockedDecisions extends Handler<typeof RemindBlockedDecision
 			const reminder = current.recordEntry({
 				kind: TranscriptKind.SYSTEM,
 				text: THREAD_MESSAGES.askReminder(language, { key: issue.key, question }),
-				issueId: issue.id.value,
+				issueId: issue.issueId,
 				// THE LINK to the ask — what `lastSystemEntryCiting` reads back as "reminded at".
 				quotedEntry: { entryId: askEntryId, threadId: current.id.value },
 				at: now,

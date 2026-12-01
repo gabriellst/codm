@@ -1,5 +1,5 @@
 import { injectable } from 'tsyringe-neo'
-import { and, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import { LibSqlDatabaseDriver, LibSqlTransaction } from '@codm/core-typescript'
 import { consumedMessages } from '@codm/contracts/db'
 import { ConsumedMessageRepository, type ConsumeInput } from './ConsumedMessageRepository'
@@ -77,6 +77,8 @@ export class LibSqlConsumedMessageRepository extends ConsumedMessageRepository {
 			.select({ consumedAt: consumedMessages.consumedAt })
 			.from(consumedMessages)
 			.where(eq(consumedMessages.entryId, entryId))
+			// A redelivered question has one row per send — the FIRST is the one whose acceptance set `dueAt`.
+			.orderBy(asc(consumedMessages.consumedAt))
 			.limit(1)
 		return rows[0]?.consumedAt
 	}

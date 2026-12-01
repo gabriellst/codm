@@ -5,6 +5,7 @@ import { CommandQueue, LibSqlCommandQueue, LibSqlDatabaseDriver, MockLoggingServ
 import {
 	AskAnswerKind,
 	ChannelStatus,
+	IssueStatus,
 	Language,
 	MailboxTargetKind,
 	MessageAuthor,
@@ -67,12 +68,12 @@ describe('the clocks of an unanswered question', () => {
 			.filter(row => row.name === 'deliver_channel_message')
 			.map(row => row.input as { text: string; quotedMessageId?: string })
 
-	async function scene(recommended: string | null, status: ChannelStatus = ChannelStatus.CONNECTED) {
+	async function scene(recommended: string | null, status: ChannelStatus = ChannelStatus.CONNECTED, issueStatus?: IssueStatus) {
 		const { channelId } = await givenChannel(testBed, { ownerId: MOCK_CLOUD_OWNER_ID, status })
 		const thread = await givenThread(testBed, { ownerId: MOCK_CLOUD_OWNER_ID, channelId })
 		thread.configureLanguage(Language.PT_BR)
 		await testBed.resolve(ThreadRepository).save(thread)
-		const issue = await givenIssue(testBed, { threadId: thread.id.value, key: 'video-na-landing-19' })
+		const issue = await givenIssue(testBed, { threadId: thread.id.value, key: 'video-na-landing-19', status: issueStatus })
 		const stop = await givenStop(testBed, {
 			threadId: thread.id.value,
 			issueId: issue.id.value,
@@ -157,6 +158,15 @@ describe('the clocks of an unanswered question', () => {
 			expect(await sent()).toHaveLength(0)
 		})
 
+		it('a task already finished — the deadline applies nothing and says nothing', async () => {
+			const { thread, stop } = await scene('A', ChannelStatus.CONNECTED, IssueStatus.COMPLETED)
+			const { dueAt } = await deliver(thread, stop, 120)
+			if (!dueAt) throw new Error('the delivery started no clock')
+
+			expect((await sweep(new Date(dueAt.getTime() + 1000))).appliedStopIds).toEqual([])
+			expect(await sent()).toHaveLength(0)
+		})
+
 		it('a question never delivered never falls due; a channel down waits', async () => {
 			const undelivered = await scene('A')
 			expect((await sweep(new Date(Date.now() + 100 * HOUR))).appliedStopIds).toEqual([])
@@ -208,6 +218,14 @@ describe('the clocks of an unanswered question', () => {
 			expect((await remind(new Date(raised + 8 * HOUR))).remindedStopIds).toEqual([])
 			expect((await remind(new Date(raised + 12 * HOUR))).remindedStopIds).toEqual([])
 			expect(await sent()).toHaveLength(1)
+		})
+
+		it('a task already finished is never reminded — the 🔒 would never end', async () => {
+			const { thread, stop } = await scene(null, ChannelStatus.CONNECTED, IssueStatus.COMPLETED)
+			await deliver(thread, stop)
+
+			expect((await remind(new Date(stop.raisedAt.getTime() + 4 * HOUR))).remindedStopIds).toEqual([])
+			expect(await sent()).toHaveLength(0)
 		})
 
 		it('a question WITH a recommended option is never reminded — its deadline speaks for it', async () => {

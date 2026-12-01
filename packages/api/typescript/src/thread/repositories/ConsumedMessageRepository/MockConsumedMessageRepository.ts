@@ -35,10 +35,11 @@ export class MockConsumedMessageRepository extends ConsumedMessageRepository {
 	}
 
 	async deliveredAt(entryId: string): Promise<Date | undefined> {
-		for (const [key, link] of this.links) {
-			if (link.entryId === entryId) return this.claimedAt.get(key)
-		}
-		return undefined
+		const claimed = [...this.links]
+			.filter(([, link]) => link.entryId === entryId)
+			.map(([key]) => this.claimedAt.get(key))
+			.filter((at): at is Date => at !== undefined)
+		return claimed.reduce<Date | undefined>((first, at) => (!first || at < first ? at : first), undefined)
 	}
 
 	async has(channelId: string, platformMessageId: string): Promise<boolean> {

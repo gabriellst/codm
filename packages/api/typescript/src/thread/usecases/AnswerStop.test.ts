@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
-import { OutboxDispatcher, type HttpControllerRequest } from '@codm/core-typescript'
+import { Id, OutboxDispatcher, type HttpControllerRequest } from '@codm/core-typescript'
 import {
 	AskAnswerKind,
 	MailboxItemKind,
@@ -164,7 +164,7 @@ describe('AnswerStop — answering a task question', () => {
 		})
 		await expect(
 			testBed.resolve(AnswerStop).execute({
-				ownerId: '00000000-0000-4000-8000-0000000000ee',
+				ownerId: Id.value(),
 				stopId: stop.stopId,
 				answer: { kind: AskAnswerKind.OPTION, optionId: 'A' },
 				answeredBy: ANA,
@@ -176,7 +176,7 @@ describe('AnswerStop — answering a task question', () => {
 				stopId: stop.stopId,
 				answer: { kind: AskAnswerKind.OPTION, optionId: 'A' },
 				answeredBy: ANA,
-				threadId: '00000000-0000-4000-8000-0000000000dd',
+				threadId: Id.value(),
 			}),
 		).rejects.toMatchObject({ name: 'STOP_NOT_FOUND' })
 
