@@ -1,11 +1,6 @@
 import { z } from '@codm/core-typescript'
 import { DayOfWeek, LoopScheduleKind } from '@codm/contracts-typescript/wire/enums'
 
-/**
- * A thread loop as the cloud panel shows it (N9 — `.specs/2026-12-04-loops-no-painel-design.md`). FROZEN and
- * IDENTICAL on main and on the 0.13 line: the daemon sends it with the roster (`PUT /panel/roster`), the cloud
- * keeps it in `panel_groups.loops` and hands it to the board (`GET /panel/g/:token/board`).
- */
 export const PANEL_LOOPS_MAX = 50
 export const PanelLoopScheduleSchema = z.discriminatedUnion('kind', [
 	z.object({

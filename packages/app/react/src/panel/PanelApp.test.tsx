@@ -216,6 +216,20 @@ describe('PanelApp — the cloud panel', () => {
 			'Conferir pedidos travados no checkout',
 			'Relatório de vendas da semana',
 		])
+		// Each card says its cadence with the next run (fixtures: every day at 13:00, next today; every 2 h, next today 15:20).
+		expect(cards[0]?.textContent).toContain(
+			i18n.t('panel.loops.next', {
+				cadence: i18n.t('panel.loops.everyDay', { time: '13:00' }),
+				when: i18n.t('panel.loops.today', { time: '13:00' }),
+			}),
+		)
+		expect(cards[1]?.textContent).toContain(
+			i18n.t('panel.loops.next', {
+				cadence: i18n.t('panel.loops.everyHours', { hours: 2 }),
+				when: i18n.t('panel.loops.today', { time: '15:20' }),
+			}),
+		)
+		expect(cards[0]?.textContent).toContain(i18n.t('panel.loops.last', { when: i18n.t('panel.loops.yesterday', { time: '13:00' }) }))
 		expect(cards[2]?.textContent).toContain(i18n.t('panel.loops.pausedHint'))
 		expect(cards[0]?.textContent).not.toContain(i18n.t('panel.loops.pausedHint'))
 		// The board keeps its columns under the strip.
