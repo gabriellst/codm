@@ -22,3 +22,4 @@ export {
 } from './PanelActionSchema'
 // Uma pergunta aberta da issue (fase 3; 0.13.6 com `number`/`defaultOptionId`) como quem responde a vê — no console e no painel.
 export { AskReplySchema, AskViewSchema, type AskReply, type AskView } from './AskViewSchema'
+export { PANEL_LOOPS_MAX, PanelLoopScheduleSchema, PanelLoopSchema, type PanelLoop, type PanelLoopSchedule } from './PanelLoopSchema'

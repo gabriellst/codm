@@ -13,10 +13,12 @@ import { GroupMemberReader } from '../services/GroupMemberReader'
 import { PanelMemberKey } from '../services/PanelMemberKey'
 import { PanelRosterRelay, type PanelCodeDelivery, type PanelRosterMember } from '../services/PanelRosterRelay'
 import { PanelActionLedger } from '../repositories/PanelActionLedger'
+import { LoopRepository } from '../repositories/LoopRepository'
+import { panelLoopOf } from '../utils/panelLoop'
 import { THREAD_MESSAGES } from '../i18n/messages'
 import { panelResolutionsForKind } from '../utils/StopResolutions'
 import { askViewOf } from '../utils/askView'
-import type { PanelActionDelivery, PanelOpenStop } from '@shared/schemas'
+import type { PanelActionDelivery, PanelLoop, PanelOpenStop } from '@shared/schemas'
 import { ExecutePanelAction } from './ExecutePanelAction'
 
 export const PublishPanelRosterInputSchema = z.object({})
@@ -96,6 +98,7 @@ export class PublishPanelRoster extends Handler<typeof PublishPanelRosterInputSc
 		private readonly logging: LoggingService,
 		private readonly ledger: PanelActionLedger,
 		private readonly executeAction: ExecutePanelAction,
+		private readonly loops: LoopRepository,
 	) {
 		super()
 	}
@@ -108,11 +111,17 @@ export class PublishPanelRoster extends Handler<typeof PublishPanelRosterInputSc
 			.where(isNull(threads.deletedAt))
 
 		const local = new Map<string, LocalMember>()
-		const groups: { threadId: string; members: PanelRosterMember[]; openStops: PanelOpenStop[] }[] = []
+		const groups: { threadId: string; members: PanelRosterMember[]; openStops: PanelOpenStop[]; loops: PanelLoop[] }[] = []
 		for (const { threadId } of boarded) {
 			const thread = await this.threads.findById(threadId)
 			if (!thread) continue
-			groups.push({ threadId, members: await this.rosterOf(thread, local), openStops: await this.openStopsOf(thread) })
+			groups.push({
+				threadId,
+				members: await this.rosterOf(thread, local),
+				openStops: await this.openStopsOf(thread),
+				// N9 — the group's loops for the panel's "Loops ativos" strip; the prompt itself stays here.
+				loops: (await this.loops.listByThread(threadId)).map(panelLoopOf),
+			})
 		}
 
 		const unreported = await this.ledger.unreported(OUTCOMES_PER_PULL)

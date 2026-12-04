@@ -1,4 +1,4 @@
-import type { PanelActionDelivery, PanelActionOutcome, PanelOpenStop } from '@shared/schemas'
+import type { PanelActionDelivery, PanelActionOutcome, PanelLoop, PanelOpenStop } from '@shared/schemas'
 
 /** One person as the cloud panel may know them — opaque id, display name, the "pode liberar" grant. */
 export interface PanelRosterMember {
@@ -10,7 +10,8 @@ export interface PanelRosterMember {
 }
 
 export interface PanelRosterBatch {
-	groups: { threadId: string; members: PanelRosterMember[]; openStops: PanelOpenStop[] }[]
+	/** `loops` (N9): the group's loops for the panel's "Loops ativos" strip — always sent, `[]` when it has none. */
+	groups: { threadId: string; members: PanelRosterMember[]; openStops: PanelOpenStop[]; loops: PanelLoop[] }[]
 	/** Outcomes of panel actions executed since the last successful pull (fase 2, item 6b). */
 	outcomes: PanelActionOutcome[]
 }

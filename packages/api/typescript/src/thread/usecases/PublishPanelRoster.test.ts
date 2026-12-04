@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
-import { AskAnswerKind, ContactKind, StopKind } from '@codm/contracts-typescript/wire/enums'
-import { PanelOpenStopSchema } from '@shared/schemas'
+import { AskAnswerKind, ContactKind, DayOfWeek, LoopScheduleKind, StopKind } from '@codm/contracts-typescript/wire/enums'
+import { PanelLoopSchema, PanelOpenStopSchema } from '@shared/schemas'
 import { ThreadRepository } from '../repositories/ThreadRepository'
 import { StopAsk } from '../objects/StopAsk'
+import { Loop } from '../entities/Loop'
+import { LoopRepository } from '../repositories/LoopRepository'
 import { TestBed, givenChannel, givenIssue, givenRemote, givenRemoteMembership, givenThread } from '@test/support'
 import { MOCK_CLOUD_OWNER_ID } from '@shared/services/CloudSession/MockCloudSession'
 import { ChannelSender, type MockChannelSender } from '../services/ChannelSender'
@@ -98,6 +100,7 @@ describe('PublishPanelRoster', () => {
 					{ memberId: key.memberIdOf(threadId, BETO_JID), personId: key.personIdOf(BETO_JID), name: 'Beto', canRelease: false },
 				]),
 				openStops: [],
+				loops: [],
 			},
 		])
 		expect(batch?.groups[0]?.members).toHaveLength(3)
@@ -223,5 +226,52 @@ describe('PublishPanelRoster', () => {
 		})
 		// Every roster the daemon sends is one the cloud accepts.
 		for (const stop of openStops) expect(PanelOpenStopSchema.safeParse(stop).success).toBe(true)
+	})
+
+	it('N9 — sends the group loops: title from the first line of the prompt, the schedule, enabled, next run — never the prompt', async () => {
+		const { threadId } = await givenGroup()
+		const loops = testBed.resolve(LoopRepository)
+		const longFirstLine = `Envio diário de push para os usuários do BK Dash com o resumo das métricas ${'x'.repeat(40)}`
+		const daily = await loops.save(
+			Loop.create({
+				ownerId: MOCK_CLOUD_OWNER_ID,
+				threadId,
+				prompt: `\n  ${longFirstLine}\nDetalhes internos que não podem sair da máquina.`,
+				schedule: { kind: LoopScheduleKind.DAILY, timeOfDay: '13:00', weekdays: Object.values(DayOfWeek), timezone: 'America/Fortaleza' },
+				now: new Date(),
+			}),
+		)
+		const paused = Loop.create({
+			ownerId: MOCK_CLOUD_OWNER_ID,
+			threadId,
+			prompt: 'Checagem de estoque',
+			schedule: { kind: LoopScheduleKind.INTERVAL, everyMinutes: 120 },
+			now: new Date(),
+		})
+		paused.setEnabled(false, new Date())
+		await loops.save(paused)
+
+		await run()
+		const sent = relay().batches.at(-1)?.groups[0]?.loops ?? []
+		expect(sent).toHaveLength(2)
+		for (const loop of sent) expect(PanelLoopSchema.safeParse(loop).success).toBe(true)
+		const sentDaily = sent.find(loop => loop.loopId === daily.id.value)
+		expect(sentDaily?.title).toHaveLength(80)
+		expect(sentDaily?.title.endsWith('…')).toBe(true)
+		expect(sentDaily?.title.startsWith('Envio diário de push')).toBe(true)
+		expect(sentDaily?.schedule).toEqual({
+			kind: LoopScheduleKind.DAILY,
+			timeOfDay: '13:00',
+			weekdays: Object.values(DayOfWeek),
+			timezone: 'America/Fortaleza',
+		})
+		expect(sentDaily?.enabled).toBe(true)
+		expect(sentDaily?.nextRunAt).toBeDefined()
+		expect(sent.find(loop => loop.loopId === paused.id.value)).toMatchObject({
+			title: 'Checagem de estoque',
+			schedule: { kind: LoopScheduleKind.INTERVAL, everyMinutes: 120 },
+			enabled: false,
+		})
+		expect(JSON.stringify(relay().batches)).not.toContain('Detalhes internos')
 	})
 })
