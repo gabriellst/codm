@@ -1,0 +1,1 @@
+ALTER TABLE "panel"."panel_groups" ADD COLUMN "loops" jsonb DEFAULT '[]'::jsonb NOT NULL;

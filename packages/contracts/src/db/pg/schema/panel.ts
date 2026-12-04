@@ -74,6 +74,14 @@ export const panelGroups = panelSchema.table(
 		 * what the panel offers — the cloud never re-derives which answers a stop admits.
 		 */
 		openStops: jsonb('open_stops').$type<PanelOpenStop[]>().notNull().default([]),
+		/**
+		 * The group's loops as the daemon last reported them with the roster (N9,
+		 * `.specs/2026-12-04-loops-no-painel-design.md`): `[{ loopId, title, schedule, enabled, nextRunAt?,
+		 * lastFiredAt? }]`. Another VALUE of the group — replaced whole when a roster carries `loops`, KEPT when
+		 * it carries none (a daemon before N9). JSON whose shape the TS core owns (`PanelLoopSchema`), parsed on
+		 * read: a row that no longer parses is dropped, never the board. The prompt itself never reaches the cloud.
+		 */
+		loops: jsonb('loops').$type<unknown[]>().notNull().default([]),
 	},
 	t => [uniqueIndex('panel_groups_token_unq').on(t.token), index('panel_groups_owner_idx').on(t.ownerId)],
 )
