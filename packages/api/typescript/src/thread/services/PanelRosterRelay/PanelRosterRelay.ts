@@ -1,4 +1,5 @@
-import type { PanelActionDelivery, PanelActionOutcome, PanelLoop, PanelOpenStop } from '@shared/schemas'
+import type { PanelActionDelivery, PanelActionOutcome, PanelOpenStop } from '@shared/schemas'
+import type { PanelLoop } from '../../utils/panelLoop'
 
 /** One person as the cloud panel may know them — opaque id, display name, the "pode liberar" grant. */
 export interface PanelRosterMember {

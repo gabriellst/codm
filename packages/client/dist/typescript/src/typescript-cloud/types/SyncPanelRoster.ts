@@ -317,6 +317,26 @@ export type SyncPanelRosterMutationRequest = {
                 defaultOptionId?: string;
             });
         }[];
+        /**
+         * @description N9 — the group's loops for the panel's "Loops ativos" strip (hand-added on the 0.13 line, same shape as main's generated SDK).
+         * @type array | undefined
+        */
+        loops?: {
+            loopId: string;
+            title: string;
+            schedule: ({
+                kind: "DAILY";
+                timeOfDay: string;
+                weekdays: ("MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY")[];
+                timezone: string;
+            } | {
+                kind: "INTERVAL";
+                everyMinutes: number;
+            });
+            enabled: boolean;
+            nextRunAt?: string;
+            lastFiredAt?: string;
+        }[];
     }[];
     /**
      * @type array | undefined

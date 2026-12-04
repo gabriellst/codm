@@ -1,7 +1,12 @@
 import { LoopScheduleKind } from '@codm/contracts-typescript/wire/enums'
-import type { PanelLoop, PanelLoopSchedule } from '@shared/schemas'
+import type Z from 'zod'
+import type { PanelLoopSchema, PanelLoopScheduleSchema } from '@shared/schemas'
 import type { Loop } from '../entities/Loop'
 import type { LoopSchedule } from '../objects/LoopSchedule'
+
+/** A loop as the panel receives it — the type of the shared wire schema (kept out of that file so it stays byte-identical to the cloud's). */
+export type PanelLoop = Z.output<typeof PanelLoopSchema>
+export type PanelLoopSchedule = Z.output<typeof PanelLoopScheduleSchema>
 
 /** The longest title the panel shows (`PanelLoopSchema.title`). */
 export const PANEL_LOOP_TITLE_MAX = 80

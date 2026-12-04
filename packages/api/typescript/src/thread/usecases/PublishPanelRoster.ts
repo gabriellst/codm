@@ -14,11 +14,11 @@ import { PanelMemberKey } from '../services/PanelMemberKey'
 import { PanelRosterRelay, type PanelCodeDelivery, type PanelRosterMember } from '../services/PanelRosterRelay'
 import { PanelActionLedger } from '../repositories/PanelActionLedger'
 import { LoopRepository } from '../repositories/LoopRepository'
-import { panelLoopOf } from '../utils/panelLoop'
+import { panelLoopOf, type PanelLoop } from '../utils/panelLoop'
 import { THREAD_MESSAGES } from '../i18n/messages'
 import { panelResolutionsForKind } from '../utils/StopResolutions'
 import { askViewOf } from '../utils/askView'
-import type { PanelActionDelivery, PanelLoop, PanelOpenStop } from '@shared/schemas'
+import type { PanelActionDelivery, PanelOpenStop } from '@shared/schemas'
 import { ExecutePanelAction } from './ExecutePanelAction'
 
 export const PublishPanelRosterInputSchema = z.object({})

@@ -101,7 +101,23 @@ get "options"(){
 "number": z.optional(z.int().min(1).max(9007199254740991)),
 "defaultOptionId": z.optional(z.string())
     })]))
-    })).max(200))
+    })).max(200)),
+"loops": z.optional(z.array(z.object({
+    "loopId": z.uuid(),
+"title": z.string().min(1).max(80),
+"schedule": z.union([z.object({
+    "kind": z.enum(["DAILY"]),
+"timeOfDay": z.string().regex(/^\d{2}:\d{2}$/),
+"weekdays": z.array(z.enum(["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"])).min(1).max(7),
+"timezone": z.string().min(1).max(64)
+    }), z.object({
+    "kind": z.enum(["INTERVAL"]),
+"everyMinutes": z.int().min(1).max(10080)
+    })]),
+"enabled": z.boolean(),
+"nextRunAt": z.optional(z.iso.datetime()),
+"lastFiredAt": z.optional(z.iso.datetime())
+    })).max(50))
     })).max(200),
 "outcomes": z.optional(z.array(z.object({
     "actionId": z.uuid(),
