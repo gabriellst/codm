@@ -79,6 +79,7 @@ export const PANEL_BOARD: GetPanelBoardQueryResponse = {
 			],
 		},
 	],
+	loops: [],
 	issues: [
 		issue(16, 'Traduzir e-mails de carrinho abandonado', 'QUEUED'),
 		issue(17, 'Ajustar banner da Black Friday', 'QUEUED'),

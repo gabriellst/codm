@@ -565,6 +565,39 @@ func (e ClassificationMethod) Valid() bool {
 	}
 }
 
+// Defines values for DayOfWeek.
+const (
+	FRIDAY    DayOfWeek = "FRIDAY"
+	MONDAY    DayOfWeek = "MONDAY"
+	SATURDAY  DayOfWeek = "SATURDAY"
+	SUNDAY    DayOfWeek = "SUNDAY"
+	THURSDAY  DayOfWeek = "THURSDAY"
+	TUESDAY   DayOfWeek = "TUESDAY"
+	WEDNESDAY DayOfWeek = "WEDNESDAY"
+)
+
+// Valid indicates whether the value is a known member of the DayOfWeek enum.
+func (e DayOfWeek) Valid() bool {
+	switch e {
+	case FRIDAY:
+		return true
+	case MONDAY:
+		return true
+	case SATURDAY:
+		return true
+	case SUNDAY:
+		return true
+	case THURSDAY:
+		return true
+	case TUESDAY:
+		return true
+	case WEDNESDAY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for IrreversibleActionKind.
 const (
 	DEPLOY         IrreversibleActionKind = "DEPLOY"
@@ -784,6 +817,24 @@ func (e Language) Valid() bool {
 	case EnUS:
 		return true
 	case PtBR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LoopScheduleKind.
+const (
+	DAILY    LoopScheduleKind = "DAILY"
+	INTERVAL LoopScheduleKind = "INTERVAL"
+)
+
+// Valid indicates whether the value is a known member of the LoopScheduleKind enum.
+func (e LoopScheduleKind) Valid() bool {
+	switch e {
+	case DAILY:
+		return true
+	case INTERVAL:
 		return true
 	default:
 		return false
@@ -1299,6 +1350,9 @@ type BatchStatus string
 // ClassificationMethod defines model for ClassificationMethod.
 type ClassificationMethod string
 
+// DayOfWeek defines model for DayOfWeek.
+type DayOfWeek string
+
 // IrreversibleActionKind defines model for IrreversibleActionKind.
 type IrreversibleActionKind string
 
@@ -1319,6 +1373,9 @@ type IssueTimelineItemKind string
 
 // Language defines model for Language.
 type Language string
+
+// LoopScheduleKind defines model for LoopScheduleKind.
+type LoopScheduleKind string
 
 // NudgeSource defines model for NudgeSource.
 type NudgeSource string
@@ -1505,6 +1562,25 @@ type GetPanelBoard200JSONResponseBody_Issues_OpenAsks_1_Reply struct {
 
 // GetPanelBoard200JSONResponseBody_Issues_OpenAsks_Item defines parameters for GetPanelBoard.
 type GetPanelBoard200JSONResponseBody_Issues_OpenAsks_Item struct {
+	union json.RawMessage
+}
+
+// GetPanelBoard200JSONResponseBodyLoopsSchedule0 defines parameters for GetPanelBoard.
+type GetPanelBoard200JSONResponseBodyLoopsSchedule0 struct {
+	Kind      string      `json:"kind"`
+	TimeOfDay string      `json:"timeOfDay"`
+	Timezone  string      `json:"timezone"`
+	Weekdays  []DayOfWeek `json:"weekdays"`
+}
+
+// GetPanelBoard200JSONResponseBodyLoopsSchedule1 defines parameters for GetPanelBoard.
+type GetPanelBoard200JSONResponseBodyLoopsSchedule1 struct {
+	EveryMinutes int    `json:"everyMinutes"`
+	Kind         string `json:"kind"`
+}
+
+// GetPanelBoard200JSONResponseBody_Loops_Schedule defines parameters for GetPanelBoard.
+type GetPanelBoard200JSONResponseBody_Loops_Schedule struct {
 	union json.RawMessage
 }
 
@@ -1760,6 +1836,14 @@ type VerifyPanelCodeJSONBody struct {
 // SyncPanelRosterJSONBody defines parameters for SyncPanelRoster.
 type SyncPanelRosterJSONBody struct {
 	Groups []struct {
+		Loops *[]struct {
+			Enabled     bool                                          `json:"enabled"`
+			LastFiredAt *time.Time                                    `json:"lastFiredAt,omitempty"`
+			LoopId      openapi_types.UUID                            `json:"loopId"`
+			NextRunAt   *time.Time                                    `json:"nextRunAt,omitempty"`
+			Schedule    SyncPanelRosterJSONBody_Groups_Loops_Schedule `json:"schedule"`
+			Title       string                                        `json:"title"`
+		} `json:"loops,omitempty"`
 		Members []struct {
 			CanRelease bool    `json:"canRelease"`
 			MemberId   string  `json:"memberId"`
@@ -1780,6 +1864,25 @@ type SyncPanelRosterJSONBody struct {
 		Code     *string            `json:"code,omitempty"`
 		Status   PanelActionOutcome `json:"status"`
 	} `json:"outcomes,omitempty"`
+}
+
+// SyncPanelRosterJSONBodyGroupsLoopsSchedule0 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsLoopsSchedule0 struct {
+	Kind      string      `json:"kind"`
+	TimeOfDay string      `json:"timeOfDay"`
+	Timezone  string      `json:"timezone"`
+	Weekdays  []DayOfWeek `json:"weekdays"`
+}
+
+// SyncPanelRosterJSONBodyGroupsLoopsSchedule1 defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBodyGroupsLoopsSchedule1 struct {
+	EveryMinutes int    `json:"everyMinutes"`
+	Kind         string `json:"kind"`
+}
+
+// SyncPanelRosterJSONBody_Groups_Loops_Schedule defines parameters for SyncPanelRoster.
+type SyncPanelRosterJSONBody_Groups_Loops_Schedule struct {
+	union json.RawMessage
 }
 
 // SyncPanelRosterJSONBodyGroupsOpenStopsAsk0 defines parameters for SyncPanelRoster.
@@ -2684,6 +2787,68 @@ func (t *GetPanelBoard200JSONResponseBody_Issues_OpenAsks_Item) UnmarshalJSON(b 
 	return err
 }
 
+// AsGetPanelBoard200JSONResponseBodyLoopsSchedule0 returns the union data inside the GetPanelBoard200JSONResponseBody_Loops_Schedule as a GetPanelBoard200JSONResponseBodyLoopsSchedule0
+func (t GetPanelBoard200JSONResponseBody_Loops_Schedule) AsGetPanelBoard200JSONResponseBodyLoopsSchedule0() (GetPanelBoard200JSONResponseBodyLoopsSchedule0, error) {
+	var body GetPanelBoard200JSONResponseBodyLoopsSchedule0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelBoard200JSONResponseBodyLoopsSchedule0 overwrites any union data inside the GetPanelBoard200JSONResponseBody_Loops_Schedule as the provided GetPanelBoard200JSONResponseBodyLoopsSchedule0
+func (t *GetPanelBoard200JSONResponseBody_Loops_Schedule) FromGetPanelBoard200JSONResponseBodyLoopsSchedule0(v GetPanelBoard200JSONResponseBodyLoopsSchedule0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelBoard200JSONResponseBodyLoopsSchedule0 performs a merge with any union data inside the GetPanelBoard200JSONResponseBody_Loops_Schedule, using the provided GetPanelBoard200JSONResponseBodyLoopsSchedule0
+func (t *GetPanelBoard200JSONResponseBody_Loops_Schedule) MergeGetPanelBoard200JSONResponseBodyLoopsSchedule0(v GetPanelBoard200JSONResponseBodyLoopsSchedule0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsGetPanelBoard200JSONResponseBodyLoopsSchedule1 returns the union data inside the GetPanelBoard200JSONResponseBody_Loops_Schedule as a GetPanelBoard200JSONResponseBodyLoopsSchedule1
+func (t GetPanelBoard200JSONResponseBody_Loops_Schedule) AsGetPanelBoard200JSONResponseBodyLoopsSchedule1() (GetPanelBoard200JSONResponseBodyLoopsSchedule1, error) {
+	var body GetPanelBoard200JSONResponseBodyLoopsSchedule1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGetPanelBoard200JSONResponseBodyLoopsSchedule1 overwrites any union data inside the GetPanelBoard200JSONResponseBody_Loops_Schedule as the provided GetPanelBoard200JSONResponseBodyLoopsSchedule1
+func (t *GetPanelBoard200JSONResponseBody_Loops_Schedule) FromGetPanelBoard200JSONResponseBodyLoopsSchedule1(v GetPanelBoard200JSONResponseBodyLoopsSchedule1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeGetPanelBoard200JSONResponseBodyLoopsSchedule1 performs a merge with any union data inside the GetPanelBoard200JSONResponseBody_Loops_Schedule, using the provided GetPanelBoard200JSONResponseBodyLoopsSchedule1
+func (t *GetPanelBoard200JSONResponseBody_Loops_Schedule) MergeGetPanelBoard200JSONResponseBodyLoopsSchedule1(v GetPanelBoard200JSONResponseBodyLoopsSchedule1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GetPanelBoard200JSONResponseBody_Loops_Schedule) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GetPanelBoard200JSONResponseBody_Loops_Schedule) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsGetPanelIssue200JSONResponseBodyOpenStopsAsk0Reply0 returns the union data inside the GetPanelIssue200JSONResponseBody_OpenStops_Ask_0_Reply as a GetPanelIssue200JSONResponseBodyOpenStopsAsk0Reply0
 func (t GetPanelIssue200JSONResponseBody_OpenStops_Ask_0_Reply) AsGetPanelIssue200JSONResponseBodyOpenStopsAsk0Reply0() (GetPanelIssue200JSONResponseBodyOpenStopsAsk0Reply0, error) {
 	var body GetPanelIssue200JSONResponseBodyOpenStopsAsk0Reply0
@@ -3318,6 +3483,68 @@ func (t GetPanelIssue200JSONResponseBody_Timeline_Item) MarshalJSON() ([]byte, e
 }
 
 func (t *GetPanelIssue200JSONResponseBody_Timeline_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsLoopsSchedule0 returns the union data inside the SyncPanelRosterJSONBody_Groups_Loops_Schedule as a SyncPanelRosterJSONBodyGroupsLoopsSchedule0
+func (t SyncPanelRosterJSONBody_Groups_Loops_Schedule) AsSyncPanelRosterJSONBodyGroupsLoopsSchedule0() (SyncPanelRosterJSONBodyGroupsLoopsSchedule0, error) {
+	var body SyncPanelRosterJSONBodyGroupsLoopsSchedule0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsLoopsSchedule0 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_Loops_Schedule as the provided SyncPanelRosterJSONBodyGroupsLoopsSchedule0
+func (t *SyncPanelRosterJSONBody_Groups_Loops_Schedule) FromSyncPanelRosterJSONBodyGroupsLoopsSchedule0(v SyncPanelRosterJSONBodyGroupsLoopsSchedule0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsLoopsSchedule0 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_Loops_Schedule, using the provided SyncPanelRosterJSONBodyGroupsLoopsSchedule0
+func (t *SyncPanelRosterJSONBody_Groups_Loops_Schedule) MergeSyncPanelRosterJSONBodyGroupsLoopsSchedule0(v SyncPanelRosterJSONBodyGroupsLoopsSchedule0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSyncPanelRosterJSONBodyGroupsLoopsSchedule1 returns the union data inside the SyncPanelRosterJSONBody_Groups_Loops_Schedule as a SyncPanelRosterJSONBodyGroupsLoopsSchedule1
+func (t SyncPanelRosterJSONBody_Groups_Loops_Schedule) AsSyncPanelRosterJSONBodyGroupsLoopsSchedule1() (SyncPanelRosterJSONBodyGroupsLoopsSchedule1, error) {
+	var body SyncPanelRosterJSONBodyGroupsLoopsSchedule1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSyncPanelRosterJSONBodyGroupsLoopsSchedule1 overwrites any union data inside the SyncPanelRosterJSONBody_Groups_Loops_Schedule as the provided SyncPanelRosterJSONBodyGroupsLoopsSchedule1
+func (t *SyncPanelRosterJSONBody_Groups_Loops_Schedule) FromSyncPanelRosterJSONBodyGroupsLoopsSchedule1(v SyncPanelRosterJSONBodyGroupsLoopsSchedule1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSyncPanelRosterJSONBodyGroupsLoopsSchedule1 performs a merge with any union data inside the SyncPanelRosterJSONBody_Groups_Loops_Schedule, using the provided SyncPanelRosterJSONBodyGroupsLoopsSchedule1
+func (t *SyncPanelRosterJSONBody_Groups_Loops_Schedule) MergeSyncPanelRosterJSONBodyGroupsLoopsSchedule1(v SyncPanelRosterJSONBodyGroupsLoopsSchedule1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SyncPanelRosterJSONBody_Groups_Loops_Schedule) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SyncPanelRosterJSONBody_Groups_Loops_Schedule) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -6488,6 +6715,14 @@ type GetPanelBoardResponse struct {
 			UpdatedAt               string                                                  `json:"updatedAt"`
 			WaitingForProviderUntil *string                                                 `json:"waitingForProviderUntil,omitempty"`
 		} `json:"issues"`
+		Loops []struct {
+			Enabled     bool                                            `json:"enabled"`
+			LastFiredAt *time.Time                                      `json:"lastFiredAt,omitempty"`
+			LoopId      openapi_types.UUID                              `json:"loopId"`
+			NextRunAt   *time.Time                                      `json:"nextRunAt,omitempty"`
+			Schedule    GetPanelBoard200JSONResponseBody_Loops_Schedule `json:"schedule"`
+			Title       string                                          `json:"title"`
+		} `json:"loops"`
 	}
 }
 
@@ -7811,6 +8046,14 @@ func ParseGetPanelBoardResponse(rsp *http.Response) (*GetPanelBoardResponse, err
 				UpdatedAt               string                                                  `json:"updatedAt"`
 				WaitingForProviderUntil *string                                                 `json:"waitingForProviderUntil,omitempty"`
 			} `json:"issues"`
+			Loops []struct {
+				Enabled     bool                                            `json:"enabled"`
+				LastFiredAt *time.Time                                      `json:"lastFiredAt,omitempty"`
+				LoopId      openapi_types.UUID                              `json:"loopId"`
+				NextRunAt   *time.Time                                      `json:"nextRunAt,omitempty"`
+				Schedule    GetPanelBoard200JSONResponseBody_Loops_Schedule `json:"schedule"`
+				Title       string                                          `json:"title"`
+			} `json:"loops"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err

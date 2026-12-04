@@ -2345,7 +2345,8 @@ pub mod types {
     ///  "required": [
     ///    "batches",
     ///    "group",
-    ///    "issues"
+    ///    "issues",
+    ///    "loops"
     ///  ],
     ///  "properties": {
     ///    "batches": {
@@ -2593,6 +2594,104 @@ pub mod types {
     ///        },
     ///        "additionalProperties": false
     ///      }
+    ///    },
+    ///    "loops": {
+    ///      "type": "array",
+    ///      "items": {
+    ///        "type": "object",
+    ///        "required": [
+    ///          "enabled",
+    ///          "loopId",
+    ///          "schedule",
+    ///          "title"
+    ///        ],
+    ///        "properties": {
+    ///          "enabled": {
+    ///            "type": "boolean"
+    ///          },
+    ///          "lastFiredAt": {
+    ///            "type": "string",
+    ///            "format": "date-time",
+    ///            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///          },
+    ///          "loopId": {
+    ///            "type": "string",
+    ///            "format": "uuid",
+    ///            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    ///          },
+    ///          "nextRunAt": {
+    ///            "type": "string",
+    ///            "format": "date-time",
+    ///            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///          },
+    ///          "schedule": {
+    ///            "oneOf": [
+    ///              {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "kind",
+    ///                  "timeOfDay",
+    ///                  "timezone",
+    ///                  "weekdays"
+    ///                ],
+    ///                "properties": {
+    ///                  "kind": {
+    ///                    "type": "string",
+    ///                    "enum": [
+    ///                      "DAILY"
+    ///                    ]
+    ///                  },
+    ///                  "timeOfDay": {
+    ///                    "type": "string",
+    ///                    "pattern": "^\\d{2}:\\d{2}$"
+    ///                  },
+    ///                  "timezone": {
+    ///                    "type": "string",
+    ///                    "maxLength": 64,
+    ///                    "minLength": 1
+    ///                  },
+    ///                  "weekdays": {
+    ///                    "type": "array",
+    ///                    "items": {
+    ///                      "$ref": "#/components/schemas/DayOfWeek"
+    ///                    },
+    ///                    "maxItems": 7,
+    ///                    "minItems": 1
+    ///                  }
+    ///                },
+    ///                "additionalProperties": false
+    ///              },
+    ///              {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "everyMinutes",
+    ///                  "kind"
+    ///                ],
+    ///                "properties": {
+    ///                  "everyMinutes": {
+    ///                    "type": "integer",
+    ///                    "maximum": 10080.0,
+    ///                    "minimum": 1.0
+    ///                  },
+    ///                  "kind": {
+    ///                    "type": "string",
+    ///                    "enum": [
+    ///                      "INTERVAL"
+    ///                    ]
+    ///                  }
+    ///                },
+    ///                "additionalProperties": false
+    ///              }
+    ///            ]
+    ///          },
+    ///          "title": {
+    ///            "type": "string",
+    ///            "maxLength": 80,
+    ///            "minLength": 1
+    ///          }
+    ///        },
+    ///        "additionalProperties": false
+    ///      }
     ///    }
     ///  },
     ///  "additionalProperties": false
@@ -2613,6 +2712,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub health: ::std::option::Option<PanelHealth>,
         pub issues: ::std::vec::Vec<GetPanelBoardResponseIssuesItem>,
+        pub loops: ::std::vec::Vec<GetPanelBoardResponseLoopsItem>,
     }
     impl ::std::convert::From<&GetPanelBoardResponse> for GetPanelBoardResponse {
         fn from(value: &GetPanelBoardResponse) -> Self {
@@ -3190,6 +3290,484 @@ pub mod types {
     for GetPanelBoardResponseIssuesItemOpenAsksItemReply {
         fn from(value: ::std::vec::Vec<AskOption>) -> Self {
             Self::Option(value)
+        }
+    }
+    ///`GetPanelBoardResponseLoopsItem`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "enabled",
+    ///    "loopId",
+    ///    "schedule",
+    ///    "title"
+    ///  ],
+    ///  "properties": {
+    ///    "enabled": {
+    ///      "type": "boolean"
+    ///    },
+    ///    "lastFiredAt": {
+    ///      "type": "string",
+    ///      "format": "date-time",
+    ///      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///    },
+    ///    "loopId": {
+    ///      "type": "string",
+    ///      "format": "uuid",
+    ///      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    ///    },
+    ///    "nextRunAt": {
+    ///      "type": "string",
+    ///      "format": "date-time",
+    ///      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///    },
+    ///    "schedule": {
+    ///      "oneOf": [
+    ///        {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "kind",
+    ///            "timeOfDay",
+    ///            "timezone",
+    ///            "weekdays"
+    ///          ],
+    ///          "properties": {
+    ///            "kind": {
+    ///              "type": "string",
+    ///              "enum": [
+    ///                "DAILY"
+    ///              ]
+    ///            },
+    ///            "timeOfDay": {
+    ///              "type": "string",
+    ///              "pattern": "^\\d{2}:\\d{2}$"
+    ///            },
+    ///            "timezone": {
+    ///              "type": "string",
+    ///              "maxLength": 64,
+    ///              "minLength": 1
+    ///            },
+    ///            "weekdays": {
+    ///              "type": "array",
+    ///              "items": {
+    ///                "$ref": "#/components/schemas/DayOfWeek"
+    ///              },
+    ///              "maxItems": 7,
+    ///              "minItems": 1
+    ///            }
+    ///          },
+    ///          "additionalProperties": false
+    ///        },
+    ///        {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "everyMinutes",
+    ///            "kind"
+    ///          ],
+    ///          "properties": {
+    ///            "everyMinutes": {
+    ///              "type": "integer",
+    ///              "maximum": 10080.0,
+    ///              "minimum": 1.0
+    ///            },
+    ///            "kind": {
+    ///              "type": "string",
+    ///              "enum": [
+    ///                "INTERVAL"
+    ///              ]
+    ///            }
+    ///          },
+    ///          "additionalProperties": false
+    ///        }
+    ///      ]
+    ///    },
+    ///    "title": {
+    ///      "type": "string",
+    ///      "maxLength": 80,
+    ///      "minLength": 1
+    ///    }
+    ///  },
+    ///  "additionalProperties": false
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct GetPanelBoardResponseLoopsItem {
+        pub enabled: bool,
+        #[serde(
+            rename = "lastFiredAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub last_fired_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        #[serde(rename = "loopId")]
+        pub loop_id: ::uuid::Uuid,
+        #[serde(
+            rename = "nextRunAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub next_run_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        pub schedule: GetPanelBoardResponseLoopsItemSchedule,
+        pub title: GetPanelBoardResponseLoopsItemTitle,
+    }
+    impl ::std::convert::From<&GetPanelBoardResponseLoopsItem>
+    for GetPanelBoardResponseLoopsItem {
+        fn from(value: &GetPanelBoardResponseLoopsItem) -> Self {
+            value.clone()
+        }
+    }
+    ///`GetPanelBoardResponseLoopsItemSchedule`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "oneOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "kind",
+    ///        "timeOfDay",
+    ///        "timezone",
+    ///        "weekdays"
+    ///      ],
+    ///      "properties": {
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "DAILY"
+    ///          ]
+    ///        },
+    ///        "timeOfDay": {
+    ///          "type": "string",
+    ///          "pattern": "^\\d{2}:\\d{2}$"
+    ///        },
+    ///        "timezone": {
+    ///          "type": "string",
+    ///          "maxLength": 64,
+    ///          "minLength": 1
+    ///        },
+    ///        "weekdays": {
+    ///          "type": "array",
+    ///          "items": {
+    ///            "$ref": "#/components/schemas/DayOfWeek"
+    ///          },
+    ///          "maxItems": 7,
+    ///          "minItems": 1
+    ///        }
+    ///      },
+    ///      "additionalProperties": false
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "everyMinutes",
+    ///        "kind"
+    ///      ],
+    ///      "properties": {
+    ///        "everyMinutes": {
+    ///          "type": "integer",
+    ///          "maximum": 10080.0,
+    ///          "minimum": 1.0
+    ///        },
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "INTERVAL"
+    ///          ]
+    ///        }
+    ///      },
+    ///      "additionalProperties": false
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(tag = "kind", deny_unknown_fields)]
+    pub enum GetPanelBoardResponseLoopsItemSchedule {
+        #[serde(rename = "DAILY")]
+        Daily {
+            #[serde(rename = "timeOfDay")]
+            time_of_day: GetPanelBoardResponseLoopsItemScheduleTimeOfDay,
+            timezone: GetPanelBoardResponseLoopsItemScheduleTimezone,
+            weekdays: ::std::vec::Vec<::codm_contracts_rust::wire::enums::DayOfWeek>,
+        },
+        #[serde(rename = "INTERVAL")]
+        Interval {
+            #[serde(rename = "everyMinutes")]
+            every_minutes: ::std::num::NonZeroU64,
+        },
+    }
+    impl ::std::convert::From<&Self> for GetPanelBoardResponseLoopsItemSchedule {
+        fn from(value: &GetPanelBoardResponseLoopsItemSchedule) -> Self {
+            value.clone()
+        }
+    }
+    ///`GetPanelBoardResponseLoopsItemScheduleTimeOfDay`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^\\d{2}:\\d{2}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct GetPanelBoardResponseLoopsItemScheduleTimeOfDay(::std::string::String);
+    impl ::std::ops::Deref for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<GetPanelBoardResponseLoopsItemScheduleTimeOfDay>
+    for ::std::string::String {
+        fn from(value: GetPanelBoardResponseLoopsItemScheduleTimeOfDay) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&GetPanelBoardResponseLoopsItemScheduleTimeOfDay>
+    for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        fn from(value: &GetPanelBoardResponseLoopsItemScheduleTimeOfDay) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^\\d{2}:\\d{2}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^\\d{2}:\\d{2}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str>
+    for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de>
+    for GetPanelBoardResponseLoopsItemScheduleTimeOfDay {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`GetPanelBoardResponseLoopsItemScheduleTimezone`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 64,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct GetPanelBoardResponseLoopsItemScheduleTimezone(::std::string::String);
+    impl ::std::ops::Deref for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<GetPanelBoardResponseLoopsItemScheduleTimezone>
+    for ::std::string::String {
+        fn from(value: GetPanelBoardResponseLoopsItemScheduleTimezone) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&GetPanelBoardResponseLoopsItemScheduleTimezone>
+    for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        fn from(value: &GetPanelBoardResponseLoopsItemScheduleTimezone) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str>
+    for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de>
+    for GetPanelBoardResponseLoopsItemScheduleTimezone {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`GetPanelBoardResponseLoopsItemTitle`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 80,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct GetPanelBoardResponseLoopsItemTitle(::std::string::String);
+    impl ::std::ops::Deref for GetPanelBoardResponseLoopsItemTitle {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<GetPanelBoardResponseLoopsItemTitle>
+    for ::std::string::String {
+        fn from(value: GetPanelBoardResponseLoopsItemTitle) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&GetPanelBoardResponseLoopsItemTitle>
+    for GetPanelBoardResponseLoopsItemTitle {
+        fn from(value: &GetPanelBoardResponseLoopsItemTitle) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for GetPanelBoardResponseLoopsItemTitle {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 80usize {
+                return Err("longer than 80 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for GetPanelBoardResponseLoopsItemTitle {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for GetPanelBoardResponseLoopsItemTitle {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for GetPanelBoardResponseLoopsItemTitle {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for GetPanelBoardResponseLoopsItemTitle {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`GetPanelIdentityResponse`
@@ -10494,6 +11072,102 @@ pub mod types {
     ///          "threadId"
     ///        ],
     ///        "properties": {
+    ///          "loops": {
+    ///            "type": "array",
+    ///            "items": {
+    ///              "type": "object",
+    ///              "required": [
+    ///                "enabled",
+    ///                "loopId",
+    ///                "schedule",
+    ///                "title"
+    ///              ],
+    ///              "properties": {
+    ///                "enabled": {
+    ///                  "type": "boolean"
+    ///                },
+    ///                "lastFiredAt": {
+    ///                  "type": "string",
+    ///                  "format": "date-time",
+    ///                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///                },
+    ///                "loopId": {
+    ///                  "type": "string",
+    ///                  "format": "uuid",
+    ///                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    ///                },
+    ///                "nextRunAt": {
+    ///                  "type": "string",
+    ///                  "format": "date-time",
+    ///                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///                },
+    ///                "schedule": {
+    ///                  "oneOf": [
+    ///                    {
+    ///                      "type": "object",
+    ///                      "required": [
+    ///                        "kind",
+    ///                        "timeOfDay",
+    ///                        "timezone",
+    ///                        "weekdays"
+    ///                      ],
+    ///                      "properties": {
+    ///                        "kind": {
+    ///                          "type": "string",
+    ///                          "enum": [
+    ///                            "DAILY"
+    ///                          ]
+    ///                        },
+    ///                        "timeOfDay": {
+    ///                          "type": "string",
+    ///                          "pattern": "^\\d{2}:\\d{2}$"
+    ///                        },
+    ///                        "timezone": {
+    ///                          "type": "string",
+    ///                          "maxLength": 64,
+    ///                          "minLength": 1
+    ///                        },
+    ///                        "weekdays": {
+    ///                          "type": "array",
+    ///                          "items": {
+    ///                            "$ref": "#/components/schemas/DayOfWeek"
+    ///                          },
+    ///                          "maxItems": 7,
+    ///                          "minItems": 1
+    ///                        }
+    ///                      }
+    ///                    },
+    ///                    {
+    ///                      "type": "object",
+    ///                      "required": [
+    ///                        "everyMinutes",
+    ///                        "kind"
+    ///                      ],
+    ///                      "properties": {
+    ///                        "everyMinutes": {
+    ///                          "type": "integer",
+    ///                          "maximum": 10080.0,
+    ///                          "minimum": 1.0
+    ///                        },
+    ///                        "kind": {
+    ///                          "type": "string",
+    ///                          "enum": [
+    ///                            "INTERVAL"
+    ///                          ]
+    ///                        }
+    ///                      }
+    ///                    }
+    ///                  ]
+    ///                },
+    ///                "title": {
+    ///                  "type": "string",
+    ///                  "maxLength": 80,
+    ///                  "minLength": 1
+    ///                }
+    ///              }
+    ///            },
+    ///            "maxItems": 50
+    ///          },
     ///          "members": {
     ///            "type": "array",
     ///            "items": {
@@ -10780,6 +11454,102 @@ pub mod types {
     ///    "threadId"
     ///  ],
     ///  "properties": {
+    ///    "loops": {
+    ///      "type": "array",
+    ///      "items": {
+    ///        "type": "object",
+    ///        "required": [
+    ///          "enabled",
+    ///          "loopId",
+    ///          "schedule",
+    ///          "title"
+    ///        ],
+    ///        "properties": {
+    ///          "enabled": {
+    ///            "type": "boolean"
+    ///          },
+    ///          "lastFiredAt": {
+    ///            "type": "string",
+    ///            "format": "date-time",
+    ///            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///          },
+    ///          "loopId": {
+    ///            "type": "string",
+    ///            "format": "uuid",
+    ///            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    ///          },
+    ///          "nextRunAt": {
+    ///            "type": "string",
+    ///            "format": "date-time",
+    ///            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///          },
+    ///          "schedule": {
+    ///            "oneOf": [
+    ///              {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "kind",
+    ///                  "timeOfDay",
+    ///                  "timezone",
+    ///                  "weekdays"
+    ///                ],
+    ///                "properties": {
+    ///                  "kind": {
+    ///                    "type": "string",
+    ///                    "enum": [
+    ///                      "DAILY"
+    ///                    ]
+    ///                  },
+    ///                  "timeOfDay": {
+    ///                    "type": "string",
+    ///                    "pattern": "^\\d{2}:\\d{2}$"
+    ///                  },
+    ///                  "timezone": {
+    ///                    "type": "string",
+    ///                    "maxLength": 64,
+    ///                    "minLength": 1
+    ///                  },
+    ///                  "weekdays": {
+    ///                    "type": "array",
+    ///                    "items": {
+    ///                      "$ref": "#/components/schemas/DayOfWeek"
+    ///                    },
+    ///                    "maxItems": 7,
+    ///                    "minItems": 1
+    ///                  }
+    ///                }
+    ///              },
+    ///              {
+    ///                "type": "object",
+    ///                "required": [
+    ///                  "everyMinutes",
+    ///                  "kind"
+    ///                ],
+    ///                "properties": {
+    ///                  "everyMinutes": {
+    ///                    "type": "integer",
+    ///                    "maximum": 10080.0,
+    ///                    "minimum": 1.0
+    ///                  },
+    ///                  "kind": {
+    ///                    "type": "string",
+    ///                    "enum": [
+    ///                      "INTERVAL"
+    ///                    ]
+    ///                  }
+    ///                }
+    ///              }
+    ///            ]
+    ///          },
+    ///          "title": {
+    ///            "type": "string",
+    ///            "maxLength": 80,
+    ///            "minLength": 1
+    ///          }
+    ///        }
+    ///      },
+    ///      "maxItems": 50
+    ///    },
     ///    "members": {
     ///      "type": "array",
     ///      "items": {
@@ -11016,6 +11786,8 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct SyncPanelRosterBodyGroupsItem {
+        #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+        pub loops: ::std::vec::Vec<SyncPanelRosterBodyGroupsItemLoopsItem>,
         pub members: ::std::vec::Vec<SyncPanelRosterBodyGroupsItemMembersItem>,
         #[serde(
             rename = "openStops",
@@ -11030,6 +11802,485 @@ pub mod types {
     for SyncPanelRosterBodyGroupsItem {
         fn from(value: &SyncPanelRosterBodyGroupsItem) -> Self {
             value.clone()
+        }
+    }
+    ///`SyncPanelRosterBodyGroupsItemLoopsItem`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "enabled",
+    ///    "loopId",
+    ///    "schedule",
+    ///    "title"
+    ///  ],
+    ///  "properties": {
+    ///    "enabled": {
+    ///      "type": "boolean"
+    ///    },
+    ///    "lastFiredAt": {
+    ///      "type": "string",
+    ///      "format": "date-time",
+    ///      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///    },
+    ///    "loopId": {
+    ///      "type": "string",
+    ///      "format": "uuid",
+    ///      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+    ///    },
+    ///    "nextRunAt": {
+    ///      "type": "string",
+    ///      "format": "date-time",
+    ///      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z))$"
+    ///    },
+    ///    "schedule": {
+    ///      "oneOf": [
+    ///        {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "kind",
+    ///            "timeOfDay",
+    ///            "timezone",
+    ///            "weekdays"
+    ///          ],
+    ///          "properties": {
+    ///            "kind": {
+    ///              "type": "string",
+    ///              "enum": [
+    ///                "DAILY"
+    ///              ]
+    ///            },
+    ///            "timeOfDay": {
+    ///              "type": "string",
+    ///              "pattern": "^\\d{2}:\\d{2}$"
+    ///            },
+    ///            "timezone": {
+    ///              "type": "string",
+    ///              "maxLength": 64,
+    ///              "minLength": 1
+    ///            },
+    ///            "weekdays": {
+    ///              "type": "array",
+    ///              "items": {
+    ///                "$ref": "#/components/schemas/DayOfWeek"
+    ///              },
+    ///              "maxItems": 7,
+    ///              "minItems": 1
+    ///            }
+    ///          }
+    ///        },
+    ///        {
+    ///          "type": "object",
+    ///          "required": [
+    ///            "everyMinutes",
+    ///            "kind"
+    ///          ],
+    ///          "properties": {
+    ///            "everyMinutes": {
+    ///              "type": "integer",
+    ///              "maximum": 10080.0,
+    ///              "minimum": 1.0
+    ///            },
+    ///            "kind": {
+    ///              "type": "string",
+    ///              "enum": [
+    ///                "INTERVAL"
+    ///              ]
+    ///            }
+    ///          }
+    ///        }
+    ///      ]
+    ///    },
+    ///    "title": {
+    ///      "type": "string",
+    ///      "maxLength": 80,
+    ///      "minLength": 1
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct SyncPanelRosterBodyGroupsItemLoopsItem {
+        pub enabled: bool,
+        #[serde(
+            rename = "lastFiredAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub last_fired_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        #[serde(rename = "loopId")]
+        pub loop_id: ::uuid::Uuid,
+        #[serde(
+            rename = "nextRunAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub next_run_at: ::std::option::Option<
+            ::chrono::DateTime<::chrono::offset::Utc>,
+        >,
+        pub schedule: SyncPanelRosterBodyGroupsItemLoopsItemSchedule,
+        pub title: SyncPanelRosterBodyGroupsItemLoopsItemTitle,
+    }
+    impl ::std::convert::From<&SyncPanelRosterBodyGroupsItemLoopsItem>
+    for SyncPanelRosterBodyGroupsItemLoopsItem {
+        fn from(value: &SyncPanelRosterBodyGroupsItemLoopsItem) -> Self {
+            value.clone()
+        }
+    }
+    ///`SyncPanelRosterBodyGroupsItemLoopsItemSchedule`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "oneOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "kind",
+    ///        "timeOfDay",
+    ///        "timezone",
+    ///        "weekdays"
+    ///      ],
+    ///      "properties": {
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "DAILY"
+    ///          ]
+    ///        },
+    ///        "timeOfDay": {
+    ///          "type": "string",
+    ///          "pattern": "^\\d{2}:\\d{2}$"
+    ///        },
+    ///        "timezone": {
+    ///          "type": "string",
+    ///          "maxLength": 64,
+    ///          "minLength": 1
+    ///        },
+    ///        "weekdays": {
+    ///          "type": "array",
+    ///          "items": {
+    ///            "$ref": "#/components/schemas/DayOfWeek"
+    ///          },
+    ///          "maxItems": 7,
+    ///          "minItems": 1
+    ///        }
+    ///      }
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "everyMinutes",
+    ///        "kind"
+    ///      ],
+    ///      "properties": {
+    ///        "everyMinutes": {
+    ///          "type": "integer",
+    ///          "maximum": 10080.0,
+    ///          "minimum": 1.0
+    ///        },
+    ///        "kind": {
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "INTERVAL"
+    ///          ]
+    ///        }
+    ///      }
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(tag = "kind")]
+    pub enum SyncPanelRosterBodyGroupsItemLoopsItemSchedule {
+        #[serde(rename = "DAILY")]
+        Daily {
+            #[serde(rename = "timeOfDay")]
+            time_of_day: SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay,
+            timezone: SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone,
+            weekdays: ::std::vec::Vec<::codm_contracts_rust::wire::enums::DayOfWeek>,
+        },
+        #[serde(rename = "INTERVAL")]
+        Interval {
+            #[serde(rename = "everyMinutes")]
+            every_minutes: ::std::num::NonZeroU64,
+        },
+    }
+    impl ::std::convert::From<&Self> for SyncPanelRosterBodyGroupsItemLoopsItemSchedule {
+        fn from(value: &SyncPanelRosterBodyGroupsItemLoopsItemSchedule) -> Self {
+            value.clone()
+        }
+    }
+    ///`SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^\\d{2}:\\d{2}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay(
+        ::std::string::String,
+    );
+    impl ::std::ops::Deref for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay>
+    for ::std::string::String {
+        fn from(value: SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        fn from(
+            value: &SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay,
+        ) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(||
+            { ::regress::Regex::new("^\\d{2}:\\d{2}$").unwrap() });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^\\d{2}:\\d{2}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimeOfDay {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 64,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone(
+        ::std::string::String,
+    );
+    impl ::std::ops::Deref for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone>
+    for ::std::string::String {
+        fn from(value: SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        fn from(value: &SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 64usize {
+                return Err("longer than 64 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de>
+    for SyncPanelRosterBodyGroupsItemLoopsItemScheduleTimezone {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`SyncPanelRosterBodyGroupsItemLoopsItemTitle`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 80,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct SyncPanelRosterBodyGroupsItemLoopsItemTitle(::std::string::String);
+    impl ::std::ops::Deref for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<SyncPanelRosterBodyGroupsItemLoopsItemTitle>
+    for ::std::string::String {
+        fn from(value: SyncPanelRosterBodyGroupsItemLoopsItemTitle) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&SyncPanelRosterBodyGroupsItemLoopsItemTitle>
+    for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        fn from(value: &SyncPanelRosterBodyGroupsItemLoopsItemTitle) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        type Err = self::error::ConversionError;
+        fn from_str(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 80usize {
+                return Err("longer than 80 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &str,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+    for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+    for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for SyncPanelRosterBodyGroupsItemLoopsItemTitle {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`SyncPanelRosterBodyGroupsItemMembersItem`

@@ -5,6 +5,7 @@
 
 import { askOptionSchema } from "./askOptionSchema.ts";
 import { batchSchema } from "./batchSchema.ts";
+import { dayOfWeekSchema } from "./dayOfWeekSchema.ts";
 import { issueLifeStateSchema } from "./issueLifeStateSchema.ts";
 import { issueStatusSchema } from "./issueStatusSchema.ts";
 import { panelHealthSchema } from "./panelHealthSchema.ts";
@@ -28,6 +29,24 @@ get "health"(){
 get "batches"(){
                 return z.array(batchSchema)
               },
+"loops": z.array(z.object({
+    "loopId": z.uuid(),
+"title": z.string().min(1).max(80),
+"schedule": z.union([z.object({
+    "kind": z.enum(["DAILY"]),
+"timeOfDay": z.string().regex(/^\d{2}:\d{2}$/),
+get "weekdays"(){
+                return z.array(dayOfWeekSchema).min(1).max(7)
+              },
+"timezone": z.string().min(1).max(64)
+    }), z.object({
+    "kind": z.enum(["INTERVAL"]),
+"everyMinutes": z.int().min(1).max(10080)
+    })]),
+"enabled": z.boolean(),
+"nextRunAt": z.optional(z.iso.datetime()),
+"lastFiredAt": z.optional(z.iso.datetime())
+    })),
 "issues": z.array(z.object({
     "issueId": z.uuid(),
 "key": z.string(),

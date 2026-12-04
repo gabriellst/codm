@@ -5,6 +5,7 @@
 
 import type { AskAnswer } from "./AskAnswer.ts";
 import type { AskOption } from "./AskOption.ts";
+import type { DayOfWeek } from "./DayOfWeek.ts";
 import type { PanelActionOutcome } from "./PanelActionOutcome.ts";
 import type { StopKind } from "./StopKind.ts";
 import type { StopResolution } from "./StopResolution.ts";
@@ -173,6 +174,18 @@ export const AskKindEnum2 = {
 
 export type AskKindEnum2Key = (typeof AskKindEnum2)[keyof typeof AskKindEnum2];
 
+export const ScheduleKindEnum = {
+    DAILY: "DAILY"
+} as const;
+
+export type ScheduleKindEnumKey = (typeof ScheduleKindEnum)[keyof typeof ScheduleKindEnum];
+
+export const ScheduleKindEnum2 = {
+    INTERVAL: "INTERVAL"
+} as const;
+
+export type ScheduleKindEnum2Key = (typeof ScheduleKindEnum2)[keyof typeof ScheduleKindEnum2];
+
 export type SyncPanelRosterMutationRequest = {
     /**
      * @type array
@@ -316,6 +329,65 @@ export type SyncPanelRosterMutationRequest = {
                 */
                 dueAt?: string;
             });
+        }[];
+        /**
+         * @type array | undefined
+        */
+        loops?: {
+            /**
+             * @type string, uuid
+            */
+            loopId: string;
+            /**
+             * @minLength 1
+             * @maxLength 80
+             * @type string
+            */
+            title: string;
+            schedule: ({
+                /**
+                 * @type string
+                */
+                kind: ScheduleKindEnumKey;
+                /**
+                 * @pattern ^\d{2}:\d{2}$
+                 * @type string
+                */
+                timeOfDay: string;
+                /**
+                 * @type array
+                */
+                weekdays: DayOfWeek[];
+                /**
+                 * @minLength 1
+                 * @maxLength 64
+                 * @type string
+                */
+                timezone: string;
+            } | {
+                /**
+                 * @type string
+                */
+                kind: ScheduleKindEnum2Key;
+                /**
+                 * @minLength 1
+                 * @maxLength 10080
+                 * @type integer
+                */
+                everyMinutes: number;
+            });
+            /**
+             * @type boolean
+            */
+            enabled: boolean;
+            /**
+             * @type string | undefined, date-time
+            */
+            nextRunAt?: string;
+            /**
+             * @type string | undefined, date-time
+            */
+            lastFiredAt?: string;
         }[];
     }[];
     /**
