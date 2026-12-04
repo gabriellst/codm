@@ -7,6 +7,7 @@ import {
 	getPanelIssueQueryOptions,
 	listPanelGroupsQueryOptions,
 	listPanelMembersQueryOptions,
+	type GetPanelBoardQueryResponse,
 	type GetPanelIdentityQueryResponse,
 	type GetPanelIssueQueryResponse,
 	type ListPanelGroupsQueryResponse,
@@ -18,6 +19,7 @@ import { PanelApp } from './PanelApp'
 import {
 	ISSUE_APP12,
 	PANEL_BOARD,
+	PANEL_BOARD_LOOPS,
 	PANEL_GROUPS,
 	PANEL_GROUPS_ONE,
 	PANEL_ISSUE_APP12,
@@ -67,8 +69,9 @@ const handlers = (
 	me: GetPanelIdentityQueryResponse,
 	groups: ListPanelGroupsQueryResponse = PANEL_GROUPS_ONE,
 	issue: GetPanelIssueQueryResponse = PANEL_ISSUE_APP12,
+	board: GetPanelBoardQueryResponse = PANEL_BOARD,
 ) => [
-	mockQuery(getPanelBoardQueryOptions(PANEL_TOKEN), PANEL_BOARD),
+	mockQuery(getPanelBoardQueryOptions(PANEL_TOKEN), board),
 	mockQuery(getPanelIssueQueryOptions(PANEL_TOKEN, ISSUE_APP12), issue),
 	mockQuery(getPanelIdentityQueryOptions(PANEL_TOKEN), me),
 	mockQuery(listPanelMembersQueryOptions(PANEL_TOKEN), PANEL_MEMBERS),
@@ -102,6 +105,17 @@ export const BoardPhoneGroups: Story = {
 
 /** N7 — the same board on a phone (390 px): column tabs over a snap strip. */
 export const BoardPhone: Story = {
+	globals: { viewport: { value: 'mobile2', isRotated: false } },
+}
+
+/** N9 — the group's loops between the header and the columns: "Loops ativos (2) · 1 pausado", one card each, in a row. */
+export const BoardWideLoops: Story = {
+	parameters: { msw: { handlers: handlers(PANEL_ME_RELEASER, PANEL_GROUPS_ONE, PANEL_ISSUE_APP12, PANEL_BOARD_LOOPS) } },
+}
+
+/** N9 on a phone (390 px): the three loop cards stack in a short list above the column tabs. */
+export const BoardPhoneLoops: Story = {
+	parameters: { msw: { handlers: handlers(PANEL_ME_RELEASER, PANEL_GROUPS_ONE, PANEL_ISSUE_APP12, PANEL_BOARD_LOOPS) } },
 	globals: { viewport: { value: 'mobile2', isRotated: false } },
 }
 

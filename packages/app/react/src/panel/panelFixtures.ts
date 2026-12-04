@@ -79,6 +79,7 @@ export const PANEL_BOARD: GetPanelBoardQueryResponse = {
 			],
 		},
 	],
+	loops: [],
 	issues: [
 		issue(16, 'Traduzir e-mails de carrinho abandonado', 'QUEUED'),
 		issue(17, 'Ajustar banner da Black Friday', 'QUEUED'),
@@ -124,6 +125,51 @@ export const PANEL_BOARD: GetPanelBoardQueryResponse = {
 		issue(6, 'Corrigir link do rodapé', 'DONE'),
 	],
 }
+
+/** A local wall-clock moment `days` from today — the loops read today / yesterday whenever this runs. */
+const dayAt = (days: number, hhmm: string) => {
+	const [h, m] = hhmm.split(':').map(Number)
+	const now = new Date()
+	return new Date(now.getFullYear(), now.getMonth(), now.getDate() + days, h ?? 0, m ?? 0).toISOString()
+}
+
+/**
+ * N9 — the group's three loops, listed in the order the daemon stored them (NOT the strip's): a paused weekly
+ * report first, then the two active ones with the later next run first — so the strip's ordering is visible.
+ */
+export const PANEL_LOOPS: GetPanelBoardQueryResponse['loops'] = [
+	{
+		loopId: '7a1b2c3d-1a2b-4c3d-8e4f-0000000000c3',
+		title: 'Relatório de vendas da semana',
+		schedule: { kind: 'DAILY', timeOfDay: '09:00', weekdays: ['WEDNESDAY', 'MONDAY'], timezone: 'America/Sao_Paulo' },
+		enabled: false,
+		lastFiredAt: dayAt(-6, '09:00'),
+	},
+	{
+		loopId: '7a1b2c3d-1a2b-4c3d-8e4f-0000000000c2',
+		title: 'Conferir pedidos travados no checkout',
+		schedule: { kind: 'INTERVAL', everyMinutes: 120 },
+		enabled: true,
+		nextRunAt: dayAt(0, '15:20'),
+		lastFiredAt: dayAt(0, '13:20'),
+	},
+	{
+		loopId: '7a1b2c3d-1a2b-4c3d-8e4f-0000000000c1',
+		title: 'Resumo do dia no grupo',
+		schedule: {
+			kind: 'DAILY',
+			timeOfDay: '13:00',
+			weekdays: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'],
+			timezone: 'America/Sao_Paulo',
+		},
+		enabled: true,
+		nextRunAt: dayAt(0, '13:00'),
+		lastFiredAt: dayAt(-1, '13:00'),
+	},
+]
+
+/** The board of a group with loops (N9): the same board, the strip above the columns. */
+export const PANEL_BOARD_LOOPS: GetPanelBoardQueryResponse = { ...PANEL_BOARD, loops: PANEL_LOOPS }
 
 export const PANEL_ISSUE_APP12: GetPanelIssueQueryResponse = {
 	issue: {

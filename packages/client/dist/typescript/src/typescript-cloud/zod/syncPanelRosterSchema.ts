@@ -5,6 +5,7 @@
 
 import { askAnswerSchema } from "./askAnswerSchema.ts";
 import { askOptionSchema } from "./askOptionSchema.ts";
+import { dayOfWeekSchema } from "./dayOfWeekSchema.ts";
 import { panelActionOutcomeSchema } from "./panelActionOutcomeSchema.ts";
 import { stopKindSchema } from "./stopKindSchema.ts";
 import { stopResolutionSchema } from "./stopResolutionSchema.ts";
@@ -101,7 +102,25 @@ get "options"(){
 "defaultOptionId": z.optional(z.string()),
 "dueAt": z.optional(z.string())
     })]))
-    })).max(200))
+    })).max(200)),
+"loops": z.optional(z.array(z.object({
+    "loopId": z.uuid(),
+"title": z.string().min(1).max(80),
+"schedule": z.union([z.object({
+    "kind": z.enum(["DAILY"]),
+"timeOfDay": z.string().regex(/^\d{2}:\d{2}$/),
+get "weekdays"(){
+                return z.array(dayOfWeekSchema).min(1).max(7)
+              },
+"timezone": z.string().min(1).max(64)
+    }), z.object({
+    "kind": z.enum(["INTERVAL"]),
+"everyMinutes": z.int().min(1).max(10080)
+    })]),
+"enabled": z.boolean(),
+"nextRunAt": z.optional(z.iso.datetime()),
+"lastFiredAt": z.optional(z.iso.datetime())
+    })).max(50))
     })).max(200),
 "outcomes": z.optional(z.array(z.object({
     "actionId": z.uuid(),

@@ -25,3 +25,5 @@ export {
 	type PanelActionOutcome,
 	type PanelOpenStop,
 } from './PanelActionSchema'
+// Os loops de um grupo como o painel da nuvem os mostra (N9) — o mesmo arquivo na linha 0.13.
+export { PANEL_LOOPS_MAX, PanelLoopScheduleSchema, PanelLoopSchema } from './PanelLoopSchema'

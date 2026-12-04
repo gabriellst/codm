@@ -1160,6 +1160,34 @@
 			"noDestination": "no destination",
 			"empty": "This batch is no longer on the panel."
 		},
+		"loops": {
+			"title": "Active loops ({{count}})",
+			"paused_one": "· {{count}} paused",
+			"paused_other": "· {{count}} paused",
+			"active": "Active",
+			"pausedPill": "Paused",
+			"pausedHint": "Paused — resume it in the app or ask in the group",
+			"next": "{{cadence}} · next {{when}}",
+			"last": "Last: {{when}}",
+			"everyDay": "Every day at {{time}}",
+			"onDays": "{{days}} at {{time}}",
+			"everyMinutes": "Every {{minutes}} min",
+			"everyHours": "Every {{hours}} h",
+			"everyHoursMinutes": "Every {{hours}} h {{minutes}} min",
+			"today": "today {{time}}",
+			"tomorrow": "tomorrow {{time}}",
+			"yesterday": "yesterday {{time}}",
+			"onDate": "{{weekday}} {{date}} {{time}}",
+			"weekday": {
+				"MONDAY": "Mon",
+				"TUESDAY": "Tue",
+				"WEDNESDAY": "Wed",
+				"THURSDAY": "Thu",
+				"FRIDAY": "Fri",
+				"SATURDAY": "Sat",
+				"SUNDAY": "Sun"
+			}
+		},
 		"errors": {
 			"generic": "That did not work. Try again."
 		}

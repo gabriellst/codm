@@ -1,12 +1,13 @@
 import { injectable } from 'tsyringe-neo'
 import { and, desc, eq } from 'drizzle-orm'
-import { Handler, PgDatabaseDriver, z, BaseError } from '@codm/core-typescript'
+import { Handler, LoggingService, PgDatabaseDriver, z, BaseError } from '@codm/core-typescript'
 import { panelBatches, panelDaemons, panelIssues } from '@codm/contracts/db/pg'
 import { IssueLifeState, IssueStatus, IssueTimelineItemKind } from '@codm/contracts-typescript/wire/enums'
 import { BatchSchema, PanelHealthSchema } from '@shared/objects'
-import { AskViewSchema, type AskView } from '@shared/schemas'
+import { AskViewSchema, PanelLoopSchema, type AskView } from '@shared/schemas'
 import type { ApplicationErrors } from '../errors'
 import { parseOpenStops } from '../utils/openStops'
+import { parsePanelLoops } from '../utils/panelLoops'
 import { panelGroupByToken } from './panelGroupByToken'
 
 /** Only the kind of each stored timeline item — enough to count artifacts without re-validating the whole row. */
@@ -21,6 +22,11 @@ export const GetPanelBoardOutputSchema = z.object({
 	health: PanelHealthSchema.optional(),
 	/** The group's batches (fase 4, item 5), newest first — the page opens one at `#L-31`. */
 	batches: z.array(BatchSchema),
+	/**
+	 * The group's loops (N9) as the daemon last reported them with the roster — always present, `[]` when none
+	 * (or before a daemon reported any). Stored order; the page sorts them (active first, then by next run).
+	 */
+	loops: z.array(PanelLoopSchema),
 	issues: z.array(
 		z.object({
 			issueId: z.uuid(),
@@ -56,7 +62,10 @@ export class GetPanelBoard extends Handler<typeof GetPanelBoardInputSchema, type
 	readonly inputSchema = GetPanelBoardInputSchema
 	readonly outputSchema = GetPanelBoardOutputSchema
 
-	constructor(private readonly driver: PgDatabaseDriver) {
+	constructor(
+		private readonly driver: PgDatabaseDriver,
+		private readonly logging: LoggingService,
+	) {
 		super()
 	}
 
@@ -82,6 +91,11 @@ export class GetPanelBoard extends Handler<typeof GetPanelBoardInputSchema, type
 			const parsed = BatchSchema.safeParse(row.batch)
 			return parsed.success ? [parsed.data] : []
 		})
+		const loops = parsePanelLoops(group.loops, (index, issues) =>
+			this.logging.warn({
+				content: { message: 'stored panel loop no longer parses — left off the board', threadId: group.threadId, index, issues },
+			}),
+		)
 		const asksByIssue = new Map<string, AskView[]>()
 		for (const stop of parseOpenStops(group.openStops ?? [])) {
 			if (!stop.ask) continue
@@ -98,6 +112,7 @@ export class GetPanelBoard extends Handler<typeof GetPanelBoardInputSchema, type
 			daemonLastSeenAt: daemon?.lastSeenAt.toISOString(),
 			...(health.success && { health: health.data }),
 			batches,
+			loops,
 			issues: issues.map(issue => ({
 				issueId: issue.issueId,
 				key: issue.key,

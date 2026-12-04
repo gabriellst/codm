@@ -1160,6 +1160,34 @@
 			"noDestination": "sem destino",
 			"empty": "Este lote não está mais no painel."
 		},
+		"loops": {
+			"title": "Loops ativos ({{count}})",
+			"paused_one": "· {{count}} pausado",
+			"paused_other": "· {{count}} pausados",
+			"active": "Ativo",
+			"pausedPill": "Pausado",
+			"pausedHint": "Pausado — retome no app ou peça no grupo",
+			"next": "{{cadence}} · próximo {{when}}",
+			"last": "Última: {{when}}",
+			"everyDay": "Todo dia às {{time}}",
+			"onDays": "{{days}} às {{time}}",
+			"everyMinutes": "A cada {{minutes}} min",
+			"everyHours": "A cada {{hours}} h",
+			"everyHoursMinutes": "A cada {{hours}} h {{minutes}} min",
+			"today": "hoje {{time}}",
+			"tomorrow": "amanhã {{time}}",
+			"yesterday": "ontem {{time}}",
+			"onDate": "{{weekday}} {{date}} {{time}}",
+			"weekday": {
+				"MONDAY": "seg",
+				"TUESDAY": "ter",
+				"WEDNESDAY": "qua",
+				"THURSDAY": "qui",
+				"FRIDAY": "sex",
+				"SATURDAY": "sáb",
+				"SUNDAY": "dom"
+			}
+		},
 		"errors": {
 			"generic": "Não deu certo. Tente de novo."
 		}

@@ -19,6 +19,7 @@ import {
 	ASK_DUE_AT,
 	ISSUE_APP12,
 	PANEL_BOARD,
+	PANEL_BOARD_LOOPS,
 	PANEL_GROUPS,
 	PANEL_GROUPS_ONE,
 	PANEL_ISSUE_APP12,
@@ -188,6 +189,51 @@ describe('PanelApp — the cloud panel', () => {
 		expect(all('[data-column="working"]')[0]?.textContent).toContain(i18n.t('task.cardMeta.artifacts', { count: 2 }))
 		expect(all('[data-column="stalled"]')[0]?.textContent).toContain(i18n.t('task.cardMeta.escalated'))
 		expect(document.title).toBe(i18n.t('panel.title', { group: 'Aurora Labs' }))
+	})
+
+	it('N9 — no loops, no strip: the board goes straight from the header to the columns', async () => {
+		await mount()
+		await waitFor(() => all('[data-column]').length === 6)
+		expect(document.querySelector('[data-testid="panel-loops"]')).toBeNull()
+	})
+
+	it('N9 — the loops strip counts active and paused, pills each card and lists active first, then by next run', async () => {
+		routes.board = { status: 200, body: PANEL_BOARD_LOOPS }
+		await mount()
+		const strip = await waitFor(() => document.querySelector<HTMLElement>('[data-testid="panel-loops"]'))
+		expect(strip.querySelector('h2')?.textContent).toBe(
+			`${i18n.t('panel.loops.title', { count: 2 })} ${i18n.t('panel.loops.paused', { count: 1 })}`,
+		)
+		const cards = all('[data-testid="panel-loop"]')
+		expect(cards.map(card => card.dataset.enabled)).toEqual(['true', 'true', 'false'])
+		expect(cards.map(card => card.querySelector('[data-slot="status-pill"]')?.textContent)).toEqual([
+			i18n.t('panel.loops.active'),
+			i18n.t('panel.loops.active'),
+			i18n.t('panel.loops.pausedPill'),
+		])
+		expect(cards.map(card => card.querySelector('span')?.textContent)).toEqual([
+			'Resumo do dia no grupo',
+			'Conferir pedidos travados no checkout',
+			'Relatório de vendas da semana',
+		])
+		// Each card says its cadence with the next run (fixtures: every day at 13:00, next today; every 2 h, next today 15:20).
+		expect(cards[0]?.textContent).toContain(
+			i18n.t('panel.loops.next', {
+				cadence: i18n.t('panel.loops.everyDay', { time: '13:00' }),
+				when: i18n.t('panel.loops.today', { time: '13:00' }),
+			}),
+		)
+		expect(cards[1]?.textContent).toContain(
+			i18n.t('panel.loops.next', {
+				cadence: i18n.t('panel.loops.everyHours', { hours: 2 }),
+				when: i18n.t('panel.loops.today', { time: '15:20' }),
+			}),
+		)
+		expect(cards[0]?.textContent).toContain(i18n.t('panel.loops.last', { when: i18n.t('panel.loops.yesterday', { time: '13:00' }) }))
+		expect(cards[2]?.textContent).toContain(i18n.t('panel.loops.pausedHint'))
+		expect(cards[0]?.textContent).not.toContain(i18n.t('panel.loops.pausedHint'))
+		// The board keeps its columns under the strip.
+		expect(all('[data-column]').length).toBe(6)
 	})
 
 	it('opens the task the hash names (#APP-12) and closing it clears the hash', async () => {

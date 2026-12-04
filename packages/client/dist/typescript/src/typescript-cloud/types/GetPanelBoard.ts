@@ -5,6 +5,7 @@
 
 import type { AskOption } from "./AskOption.ts";
 import type { Batch } from "./Batch.ts";
+import type { DayOfWeek } from "./DayOfWeek.ts";
 import type { IssueLifeState } from "./IssueLifeState.ts";
 import type { IssueStatus } from "./IssueStatus.ts";
 import type { PanelHealth } from "./PanelHealth.ts";
@@ -15,6 +16,18 @@ export type GetPanelBoardPathParams = {
     */
     token: string;
 };
+
+export const ScheduleKindEnum3 = {
+    DAILY: "DAILY"
+} as const;
+
+export type ScheduleKindEnum3Key = (typeof ScheduleKindEnum3)[keyof typeof ScheduleKindEnum3];
+
+export const ScheduleKindEnum4 = {
+    INTERVAL: "INTERVAL"
+} as const;
+
+export type ScheduleKindEnum4Key = (typeof ScheduleKindEnum4)[keyof typeof ScheduleKindEnum4];
 
 export const OpenAsksKindEnum = {
     DECISION_REQUESTED: "DECISION_REQUESTED"
@@ -62,6 +75,65 @@ export type GetPanelBoard200 = {
      * @type array
     */
     batches: Batch[];
+    /**
+     * @type array
+    */
+    loops: {
+        /**
+         * @type string, uuid
+        */
+        loopId: string;
+        /**
+         * @minLength 1
+         * @maxLength 80
+         * @type string
+        */
+        title: string;
+        schedule: ({
+            /**
+             * @type string
+            */
+            kind: ScheduleKindEnum3Key;
+            /**
+             * @pattern ^\d{2}:\d{2}$
+             * @type string
+            */
+            timeOfDay: string;
+            /**
+             * @type array
+            */
+            weekdays: DayOfWeek[];
+            /**
+             * @minLength 1
+             * @maxLength 64
+             * @type string
+            */
+            timezone: string;
+        } | {
+            /**
+             * @type string
+            */
+            kind: ScheduleKindEnum4Key;
+            /**
+             * @minLength 1
+             * @maxLength 10080
+             * @type integer
+            */
+            everyMinutes: number;
+        });
+        /**
+         * @type boolean
+        */
+        enabled: boolean;
+        /**
+         * @type string | undefined, date-time
+        */
+        nextRunAt?: string;
+        /**
+         * @type string | undefined, date-time
+        */
+        lastFiredAt?: string;
+    }[];
     /**
      * @type array
     */
