@@ -7,6 +7,7 @@ import { statusDotVariants } from '@codm/app-ui/status-pill'
 import { groupByTaskColumn, TASK_COLUMNS, type TaskColumn } from '@/lib/task/issueBoard'
 import { cn } from '@/lib/utils'
 import { BatchChips, GroupSwitcher, GroupTitle, HealthLine, IdentityChip } from './PanelHeader'
+import { PanelLoops } from './PanelLoops'
 import { PanelTaskCard } from './PanelTaskCard'
 import { usePanelToken } from './panelToken'
 
@@ -14,7 +15,7 @@ const columnId = (column: TaskColumn) => `panel-column-${column}`
 
 /**
  * THE BOARD (N6 wide, N7 phone — one tree, the cut is `md`): the group's header (name and counts, health, the
- * batches, the person's other groups and who this device is) and the six columns by live state, "Precisa de você" emphasized. On a phone the
+ * batches, the person's other groups and who this device is), the group's loops (N9, only when it has any) and the six columns by live state, "Precisa de você" emphasized. On a phone the
  * columns become a horizontal snap strip, one column at a time, with tabs above it that jump to a column.
  */
 export function PanelBoard({ className, ...props }: ComponentProps<'div'>) {
@@ -31,6 +32,7 @@ export function PanelBoard({ className, ...props }: ComponentProps<'div'>) {
 					<BatchChips />
 				</div>
 			</header>
+			<PanelLoops />
 			<PanelColumns className="min-h-0 flex-1" />
 		</div>
 	)
