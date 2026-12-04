@@ -7,6 +7,7 @@ import {
 	PanelIdentityStore,
 	type PanelCodeRequestRow,
 	type PanelIdentityGroup,
+	type PanelLoop,
 	type PanelMember,
 	type PanelOpenStop,
 	type PanelOwnerGroup,
@@ -49,12 +50,17 @@ export class PgPanelIdentityStore extends PanelIdentityStore {
 	async replaceRoster(
 		ownerId: string,
 		threadId: string,
-		roster: { members: readonly PanelMember[]; openStops: readonly PanelOpenStop[] },
+		roster: { members: readonly PanelMember[]; openStops: readonly PanelOpenStop[]; loops?: readonly PanelLoop[] },
 		tx?: PgTransaction,
 	): Promise<boolean> {
 		const rows = await (tx ?? this.driver.db)
 			.update(panelGroups)
-			.set({ members: [...roster.members], openStops: [...roster.openStops] })
+			// `loops` only when the roster carries it — spread, not `undefined`, so an older daemon's push keeps them.
+			.set({
+				members: [...roster.members],
+				openStops: [...roster.openStops],
+				...(roster.loops !== undefined && { loops: [...roster.loops] }),
+			})
 			.where(and(eq(panelGroups.threadId, threadId), eq(panelGroups.ownerId, ownerId)))
 			.returning({ threadId: panelGroups.threadId })
 		return rows.length > 0

@@ -3,6 +3,7 @@ import {
 	PanelIdentityStore,
 	type PanelCodeRequestRow,
 	type PanelIdentityGroup,
+	type PanelLoop,
 	type PanelMember,
 	type PanelOpenStop,
 	type PanelOwnerGroup,
@@ -12,7 +13,7 @@ import {
 /** In-memory twin with the same conditional rules (owner-scoped roster, capped attempts, single use). */
 @injectable()
 export class MockPanelIdentityStore extends PanelIdentityStore {
-	readonly groups = new Map<string, PanelIdentityGroup & { token: string; name: string }>()
+	readonly groups = new Map<string, PanelIdentityGroup & { token: string; name: string; loops?: PanelLoop[] }>()
 	private readonly requests = new Map<string, PanelCodeRequestRow>()
 	private readonly sessions = new Map<string, PanelSessionRow>()
 
@@ -29,12 +30,13 @@ export class MockPanelIdentityStore extends PanelIdentityStore {
 	async replaceRoster(
 		ownerId: string,
 		threadId: string,
-		roster: { members: readonly PanelMember[]; openStops: readonly PanelOpenStop[] },
+		roster: { members: readonly PanelMember[]; openStops: readonly PanelOpenStop[]; loops?: readonly PanelLoop[] },
 	): Promise<boolean> {
 		const group = this.groups.get(threadId)
 		if (!group || group.ownerId !== ownerId) return false
 		group.members = [...roster.members]
 		group.openStops = [...roster.openStops]
+		if (roster.loops !== undefined) group.loops = [...roster.loops]
 		return true
 	}
 

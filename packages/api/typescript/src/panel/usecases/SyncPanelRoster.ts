@@ -2,7 +2,7 @@ import { injectable } from 'tsyringe-neo'
 import { Handler, z } from '@codm/core-typescript'
 import type { Transaction } from '@codm/core-typescript'
 import type Z from 'zod'
-import { PanelActionDeliverySchema, PanelActionOutcomeSchema, PanelOpenStopSchema } from '@shared/schemas'
+import { PANEL_LOOPS_MAX, PanelActionDeliverySchema, PanelActionOutcomeSchema, PanelLoopSchema, PanelOpenStopSchema } from '@shared/schemas'
 import { PanelIdentityStore, type PanelMember } from '../services/PanelIdentityStore'
 import { PanelActionStore } from '../services/PanelActionStore'
 import { PANEL_IDENTITY, newPanelCode, panelCodeHash } from '../utils/panelIdentity'
@@ -52,6 +52,11 @@ export const SyncPanelRosterInputSchema = z.object({
 				members: z.array(PanelRosterMemberSchema).max(1024),
 				/** The group's open stops the panel may answer (fase 2, item 6b). Absent = none. */
 				openStops: z.array(PanelOpenStopSchema).max(200).optional(),
+				/**
+				 * The group's loops (N9 — `.specs/2026-12-04-loops-no-painel-design.md`). Absent = a daemon that
+				 * does not report them: the stored loops are KEPT. Present, even empty, = they replace the stored ones.
+				 */
+				loops: z.array(PanelLoopSchema).max(PANEL_LOOPS_MAX).optional(),
 			}),
 		)
 		.max(200),
@@ -111,7 +116,13 @@ export class SyncPanelRoster extends Handler<typeof SyncPanelRosterInputSchema, 
 	protected async handle(input: this['input'], tx?: Transaction): Promise<this['output']> {
 		return this.withTransaction(tx, async tx => {
 			for (const group of input.groups) {
-				await this.store.replaceRoster(input.ownerId, group.threadId, { members: group.members, openStops: group.openStops ?? [] }, tx)
+				// `loops` passes through as it came — undefined is "not reported" (keep), never "none" (clear).
+				await this.store.replaceRoster(
+					input.ownerId,
+					group.threadId,
+					{ members: group.members, openStops: group.openStops ?? [], loops: group.loops },
+					tx,
+				)
 			}
 
 			const now = new Date()

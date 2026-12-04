@@ -2,7 +2,11 @@ import type { Transaction } from '@codm/core-typescript'
 import type { PanelMember } from '@codm/contracts/db/pg'
 // The open stops as the shared schema types them (with the parsed `ask`), not as the jsonb column's loose
 // row type: every store parses the column on read (`PanelOpenStopSchema`), so the panel works on validated data.
-import type { PanelOpenStop } from '@shared/schemas'
+import type { PanelOpenStop, PanelLoopSchema } from '@shared/schemas'
+import type Z from 'zod'
+
+/** One loop of a group as the panel shows it (N9) — the shared `PanelLoopSchema`, which the board parses on read. */
+export type PanelLoop = Z.output<typeof PanelLoopSchema>
 
 export type { PanelMember, PanelOpenStop }
 
@@ -65,11 +69,15 @@ export abstract class PanelIdentityStore {
 	 * caller filters the rosters in memory (the `members` jsonb is never queried inside).
 	 */
 	abstract groupsOfOwner(ownerId: string, tx?: Transaction): Promise<PanelOwnerGroup[]>
-	/** Replace a group's roster and open stops — only when the group is the caller's. Returns whether it was. */
+	/**
+	 * Replace a group's roster and open stops — and its loops when the roster carries them (N9: `loops` absent =
+	 * a daemon that does not report them, the stored ones are KEPT; present, even empty, = replaced) — in ONE
+	 * statement, only when the group is the caller's. Returns whether it was.
+	 */
 	abstract replaceRoster(
 		ownerId: string,
 		threadId: string,
-		roster: { members: readonly PanelMember[]; openStops: readonly PanelOpenStop[] },
+		roster: { members: readonly PanelMember[]; openStops: readonly PanelOpenStop[]; loops?: readonly PanelLoop[] },
 		tx?: Transaction,
 	): Promise<boolean>
 
