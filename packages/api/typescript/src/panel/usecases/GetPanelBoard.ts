@@ -1,5 +1,5 @@
 import { injectable } from 'tsyringe-neo'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, or } from 'drizzle-orm'
 import { Handler, LoggingService, PgDatabaseDriver, z, BaseError } from '@codm/core-typescript'
 import { panelBatches, panelDaemons, panelIssues } from '@codm/contracts/db/pg'
 import { IssueLifeState, IssueStatus, IssueTimelineItemKind } from '@codm/contracts-typescript/wire/enums'
@@ -55,7 +55,11 @@ export const GetPanelBoardOutputSchema = z.object({
 /** The most batches the board carries — the newest. */
 export const PANEL_BOARD_BATCHES_MAX = 50
 
-/** Query — the board of ONE group, by its link token (public). Archived issues are off the board. */
+/**
+ * Query — the board of ONE group, by its link token (public). Archived issues are off the board — except the
+ * COMPLETED ones: the daemon auto-archives a finished task after 24h (AUTO_24H), and "Concluída" keeps listing
+ * every task the group finished, not only the last day's. Newest first.
+ */
 @injectable()
 export class GetPanelBoard extends Handler<typeof GetPanelBoardInputSchema, typeof GetPanelBoardOutputSchema> {
 	readonly name = 'get_panel_board' as const
@@ -76,7 +80,14 @@ export class GetPanelBoard extends Handler<typeof GetPanelBoardInputSchema, type
 			this.driver.db
 				.select()
 				.from(panelIssues)
-				.where(and(eq(panelIssues.threadId, group.threadId), eq(panelIssues.ownerId, group.ownerId), eq(panelIssues.archived, false))),
+				.where(
+					and(
+						eq(panelIssues.threadId, group.threadId),
+						eq(panelIssues.ownerId, group.ownerId),
+						or(eq(panelIssues.archived, false), eq(panelIssues.status, IssueStatus.COMPLETED)),
+					),
+				)
+				.orderBy(desc(panelIssues.updatedAt)),
 			this.driver.db.select().from(panelDaemons).where(eq(panelDaemons.ownerId, group.ownerId)).limit(1),
 			this.driver.db
 				.select()
