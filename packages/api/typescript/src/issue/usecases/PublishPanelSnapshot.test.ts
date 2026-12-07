@@ -1,11 +1,14 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, setSystemTime } from 'bun:test'
 import { container, type DependencyContainer } from 'tsyringe-neo'
 import { TestBed, givenIssue, givenThread } from '@test/support'
 import { DomainEventRepository } from '@codm/core-typescript'
+import { IssueRepository } from '../repositories/IssueRepository'
 import {
 	BatchItemDestinationKind,
 	BatchStatus,
+	IssueArchiveReason,
 	IssueLifeState,
+	IssueStatus,
 	IssueTimelineItemKind,
 	MailboxClaimClass,
 	MailboxDeferCause,
@@ -235,5 +238,30 @@ describe('PublishPanelSnapshot', () => {
 		await testBed.resolve(BatchRepository).save(batch)
 		expect((await run()).batches).toBe(1)
 		expect(publisher.batches.at(-1)?.batches?.[0]?.batch.status).toBe(BatchStatus.RECORDED)
+	})
+
+	it('a finished task archived after 24h still goes to the panel ("Concluída" lists them all) — once, not every run', async () => {
+		const thread = await givenThread(testBed, { ownerId: MOCK_CLOUD_OWNER_ID })
+		const done = await givenIssue(testBed, { threadId: thread.id.value, key: 'APP-5', status: IssueStatus.COMPLETED })
+		const abandoned = await givenIssue(testBed, { threadId: thread.id.value, key: 'APP-6' })
+		const repo = testBed.resolve(IssueRepository)
+		done.archive(IssueArchiveReason.AUTO_24H)
+		abandoned.archive(IssueArchiveReason.MANUAL)
+		await repo.save(done)
+		await repo.save(abandoned)
+		// A week later — far past the archived-report window.
+		setSystemTime(new Date(Date.now() + 7 * 24 * 60 * 60 * 1000))
+		const publisher = testBed.resolve(PanelPublisher) as MockPanelPublisher
+		const run = () => testBed.resolve(PublishPanelSnapshot).execute({})
+		try {
+			expect(await run()).toMatchObject({ sent: true, issues: 1 })
+			const sent = publisher.batches.at(-1)?.issues ?? []
+			expect(sent.map(row => [row.key, row.archived, row.lifeState])).toEqual([['APP-5', true, IssueLifeState.DONE]])
+
+			// Settled: an archived finished task does not change, so it is not re-assembled nor resent.
+			expect(await run()).toMatchObject({ sent: true, issues: 0 })
+		} finally {
+			setSystemTime()
+		}
 	})
 })

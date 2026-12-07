@@ -227,6 +227,28 @@ describe('panel — sync, public reads, rotation', () => {
 		expect((await testBed.resolve(GetPanelBoard).execute({ token })).issues[0]?.artifactCount).toBe(3)
 	})
 
+	it('Concluída lists every finished task — archived after 24h too — newest first; other archived tasks stay off', async () => {
+		const DONE_OLD = '019e4d24-6524-7041-9e1c-8108180cde32'
+		await sync(
+			OWNER,
+			[{ threadId: GROUP, name: 'A' }],
+			[
+				issue({ key: 'APP-1', status: IssueStatus.COMPLETED, lifeState: IssueLifeState.DONE, updatedAt: '2026-11-13T12:00:00.000Z' }),
+				issue({
+					issueId: DONE_OLD,
+					key: 'APP-2',
+					status: IssueStatus.COMPLETED,
+					lifeState: IssueLifeState.DONE,
+					archived: true,
+					updatedAt: '2026-11-10T10:00:00.000Z',
+				}),
+				issue({ issueId: OTHER_ISSUE, key: 'APP-3', archived: true, updatedAt: '2026-11-13T11:00:00.000Z' }),
+			],
+		)
+		const board = await testBed.resolve(GetPanelBoard).execute({ token: await tokenOf(OWNER, GROUP) })
+		expect(board.issues.map(row => row.key)).toEqual(['APP-1', 'APP-2'])
+	})
+
 	it('a late retry never overwrites a newer snapshot', async () => {
 		await sync(OWNER, [{ threadId: GROUP, name: 'A' }], [issue({ lifeState: IssueLifeState.DONE, updatedAt: '2026-11-13T11:00:00.000Z' })])
 		await sync(

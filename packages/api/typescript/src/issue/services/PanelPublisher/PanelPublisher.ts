@@ -81,6 +81,11 @@ export abstract class PanelPublisher {
 		return this.sent.get(issueId) !== fingerprint
 	}
 
+	/** Whether this issue was sent at least once since the daemon started. */
+	hasSent(issueId: string): boolean {
+		return this.sent.has(issueId)
+	}
+
 	rememberSent(issueId: string, fingerprint: string): void {
 		this.sent.set(issueId, fingerprint)
 	}

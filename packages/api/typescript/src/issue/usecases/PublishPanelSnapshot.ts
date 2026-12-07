@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { and, asc, eq, gt, inArray, isNull, or } from 'drizzle-orm'
 import { Handler, LibSqlDatabaseDriver, LoggingService, z } from '@codm/core-typescript'
 import { batchItems, batches, issues, threads } from '@codm/contracts/db'
-import type { IssueStatus } from '@codm/contracts-typescript/wire/enums'
+import { IssueStatus } from '@codm/contracts-typescript/wire/enums'
 import { BatchItemDestinationSchema, type PanelHealth } from '@shared/objects'
 import { PanelPublisher, type PanelBatchSnapshot, type PanelIssueSnapshot } from '../services/PanelPublisher'
 import { lifeStateByIssue } from '../utils/issueLifeState'
@@ -22,7 +22,11 @@ export const PublishPanelSnapshotOutputSchema = z.object({
 	batches: z.number().int(),
 })
 
-/** How long an archived issue keeps being reported — long enough for the panel to drop its card. */
+/**
+ * How long an archived issue keeps being reported — long enough for the panel to drop its card. A COMPLETED one is
+ * reported past it (the panel's "Concluída" lists every finished task, archived after 24h or not), but only until it
+ * was sent once: an archived finished task no longer changes, so it is not re-assembled every 15 s.
+ */
 const ARCHIVED_REPORT_WINDOW_MS = 48 * 60 * 60 * 1000
 /** The cloud accepts at most this many timeline items per issue; the newest are kept. */
 const TIMELINE_LIMIT = 2000
@@ -63,7 +67,8 @@ export class PublishPanelSnapshot extends Handler<typeof PublishPanelSnapshotInp
 	}
 
 	protected async handle(): Promise<this['output']> {
-		const rows = await this.driver.db
+		const archivedWindowStart = new Date(Date.now() - ARCHIVED_REPORT_WINDOW_MS)
+		const reported = await this.driver.db
 			.select({
 				issueId: issues.id,
 				threadId: issues.threadId,
@@ -71,13 +76,16 @@ export class PublishPanelSnapshot extends Handler<typeof PublishPanelSnapshotInp
 				title: issues.title,
 				status: issues.status,
 				archived: issues.archived,
+				updatedAt: issues.updatedAt,
 				threadName: threads.contactDisplayName,
 			})
 			.from(issues)
 			.innerJoin(threads, and(eq(issues.threadId, threads.id), isNull(threads.deletedAt)))
-			.where(or(eq(issues.archived, false), gt(issues.updatedAt, new Date(Date.now() - ARCHIVED_REPORT_WINDOW_MS))))
+			.where(or(eq(issues.archived, false), eq(issues.status, IssueStatus.COMPLETED), gt(issues.updatedAt, archivedWindowStart)))
+		// An archived issue past the window that was already sent is settled: nothing left to tell the cloud.
+		const rows = reported.filter(row => !(row.archived && row.updatedAt <= archivedWindowStart && this.publisher.hasSent(row.issueId)))
 
-		const groups = [...new Map(rows.map(row => [row.threadId, { threadId: row.threadId, name: row.threadName }])).values()]
+		const groups = [...new Map(reported.map(row => [row.threadId, { threadId: row.threadId, name: row.threadName }])).values()]
 		const [life, waiting, retrying, escalated] = await Promise.all([
 			lifeStateByIssue(
 				this.driver,
