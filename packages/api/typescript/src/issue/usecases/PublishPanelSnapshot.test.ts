@@ -4,7 +4,15 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { TestBed, givenArtifact, givenIssue, givenThread, givenWorkspace } from '@test/support'
-import { ArtifactKind, IssueTimelineItemKind, TranscriptKind } from '@codm/contracts-typescript/wire/enums'
+import {
+	ArtifactKind,
+	IssueArchiveReason,
+	IssueLifeState,
+	IssueStatus,
+	IssueTimelineItemKind,
+	TranscriptKind,
+} from '@codm/contracts-typescript/wire/enums'
+import { IssueRepository } from '../repositories/IssueRepository'
 import { ArtifactLinkServer, type MockArtifactLinkServer } from '@artifact/services/ArtifactLinkServer'
 import { LINK_BUCKET_S } from '@artifact/services/ArtifactLinkSigner'
 import {
@@ -210,5 +218,39 @@ describe('PublishPanelSnapshot — artifact access', () => {
 
 		origin.origin = new URL('https://c-d.trycloudflare.com')
 		expect((await run()).issues).toBe(1)
+	})
+
+	it('a finished task archived after 24h still goes to the panel ("Concluída" lists them all) — once, then re-checked hourly so its links refresh', async () => {
+		const workspace = await givenWorkspace(testBed, { path: join(scratch, 'ws') })
+		const thread = await givenThread(testBed, { ownerId: MOCK_CLOUD_OWNER_ID, workspaceId: workspace.id.value })
+		const done = await givenIssue(testBed, { threadId: thread.id.value, key: 'ART-5', status: IssueStatus.COMPLETED })
+		const abandoned = await givenIssue(testBed, { threadId: thread.id.value, key: 'ART-6' })
+		const image = await givenArtifact(testBed, thread.id.value, { issueId: done.id.value, ref: join(scratch, 'ws', 'tela.png') })
+		done.archive(IssueArchiveReason.AUTO_24H)
+		abandoned.archive(IssueArchiveReason.MANUAL)
+		await testBed.resolve(IssueRepository).save(done)
+		await testBed.resolve(IssueRepository).save(abandoned)
+		origin.origin = new URL('https://a-b.trycloudflare.com')
+		listener.isListening = true
+
+		// Three days later — far past the archived-report window; still bucket start + 1 h.
+		const later = T0 + 3 * 24 * 60 * 60 * 1000
+		setSystemTime(new Date(later))
+		expect((await run()).issues).toBe(1)
+		const sent = publisher().batches.at(-1)?.issues ?? []
+		expect(sent.map(row => [row.key, row.archived, row.lifeState])).toEqual([['ART-5', true, IssueLifeState.DONE]])
+		const firstLink = accessOf(image.id.value)?.url
+		expect(firstLink).toBeDefined()
+
+		// Settled: not resent run after run.
+		expect((await run()).issues).toBe(0)
+		setSystemTime(new Date(later + 2 * 60 * 60 * 1000))
+		expect((await run()).issues).toBe(0)
+
+		// Next link bucket: the hourly re-check sees the re-signed link and resends it.
+		setSystemTime(new Date(later + BUCKET_MS))
+		expect((await run()).issues).toBe(1)
+		expect(accessOf(image.id.value)?.url).not.toBe(firstLink)
+		expect((await run()).issues).toBe(0)
 	})
 })

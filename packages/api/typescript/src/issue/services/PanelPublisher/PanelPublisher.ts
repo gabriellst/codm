@@ -37,6 +37,8 @@ export interface PanelBatch {
 export abstract class PanelPublisher {
 	private readonly tokens = new Map<string, string>()
 	private readonly sent = new Map<string, string>()
+	/** When each settled issue was last looked at (`settledDue`). */
+	private readonly lookedAt = new Map<string, number>()
 
 	/**
 	 * Send a batch. `undefined` when it was NOT sent — no cloud credential (not logged in) — so the caller
@@ -65,6 +67,19 @@ export abstract class PanelPublisher {
 	/** Whether this issue's card or timeline changed since it was last sent. */
 	changed(issueId: string, fingerprint: string): boolean {
 		return this.sent.get(issueId) !== fingerprint
+	}
+
+	/**
+	 * Whether a settled issue (archived, past the report window) is due to be looked at again: always until it was
+	 * sent once, then at most once per `everyMs` — often enough for its artifact links (re-signed per 6 h bucket) to
+	 * be refreshed, rarely enough not to re-assemble every finished task every 15 s.
+	 */
+	settledDue(issueId: string, now: Date, everyMs: number): boolean {
+		if (!this.sent.has(issueId)) return true
+		const last = this.lookedAt.get(issueId)
+		if (last !== undefined && now.getTime() - last < everyMs) return false
+		this.lookedAt.set(issueId, now.getTime())
+		return true
 	}
 
 	rememberSent(issueId: string, fingerprint: string): void {
